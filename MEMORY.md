@@ -145,3 +145,15 @@ in 399/399 halves -- so a one-half-cycle registration skew is the prime suspect 
 **unmeasured**. Do that first; do not conclude anything about the model from 27.7% until it is done.
 Also note db0..7 are not in the 1725-node compare at all (they are inputs), so this is the first gate
 that ever looked at the data bus.
+
+## Synthesis is proven equivalent; X is the real risk (SPEC 9.11)
+
+- Gate 1: CPU 3300 cells, MAC 802/615, ZP-ALU 431 -- all **proven** equivalent to the RTL with every
+  input free (183 resid_in + 410 q_init included). abc did not change the machine.
+- Gate 2: 245 of 410 latches can be X in the flat core and the pads that carry them (ab[15:8], sync,
+  db0..7) are X in ~80 of 80 halves. A netlist cannot carry X, so simulation and silicon may differ
+  **there** -- close it with q_init (FPGA) or a reset (ASIC), not by re-running abc.
+- MAC/ZP-ALU: X-free from the reset edge, 0 differences vs the mapped netlist in every cycle.
+- Two bugs recorded, not fixed: nl6502_seq.v indexes dout/oe by node number (`dout_r[82]`), so they are
+  X forever in the shipped model; and the CPU model has 13 unloaded registers + 2 combinational loops,
+  which is why its proof needs `load` for the base state.

@@ -837,3 +837,48 @@ Two facts that do survive the skew question: `rw`/`sync` are exact on `m2` (0/40
 `db` pads are **not in the 1725-node compare list at all** (they are model inputs, `v[db]=din`), so
 this gate is the first one that measures them -- 208/219 of the `m2` db mismatches are `x`, i.e. the
 model's data bus is undriven where the trace has a value.
+
+### 9.11 Are the synthesised netlists what we simulated? (gates 1 and 2, answered)
+
+**Gate 1 -- proven equivalent, all three blocks, in one SAT sweep each.** Each flow regenerates the
+mapped netlist with the project's own commands (`synth -flatten`, `read_liberty -lib`, `dfflibmap`,
+`abc -liberty`), miters it against the same RTL (`miter -equiv`, `chtype -set $eq t:$eqx` so no `x` can
+match an `x`), and runs `sat -seq 4 -prove-skip 1`. Every input is a free miter input -- for the CPU
+that is 610 bits including **all 183 `resid_in`** and all 410 `q_init`, no trace and no assumption about
+the residue. Controls: gold-vs-gold passes, one flipped cell fails.
+
+| block | cells (DFF) | vars / clauses | cones | verdict |
+|---|---|---|---|---|
+| CPU core | 3300 (423) | 444253 / 1158717 | 7/7 proven, 0 skipped | **equivalent** |
+| MAC `array` | 802 (37) | 46136 / 122693 | 3/3 | **equivalent** |
+| MAC `serial` | 615 (74) | 38681 / 101626 | 3/3 | **equivalent** |
+| ZP-ALU | 431 (55) | 30680 / 80827 | 6/6 | **equivalent** |
+
+So the answer to "can we trust what synthesis produces" is: **yes, the gate-level netlist is the plane
+core we simulated, bit for bit** -- the risk was never in `abc`.
+
+**Gate 2 -- the risk is X, and it is now measured.** In the shipped model (`nl6502_seq.v`) X never
+reaches an output except `dout`/`oe` (see the bug below). In the flat plane core it does:
+
+| model | X at half 1 | max X | ever-X of 410 | X on outputs | cosim errors |
+|---|---|---|---|---|---|
+| flat core | 146 | 224 (half 14) | **245** | `ab[15:8]`, `sync`, 8 db pads (78-80 of 80 halves) | 52091 |
+| `nl6502_seq.v` (shipped) | 0 | 21 (half 57) | 44 | only `dout`/`oe` (model bug) | 12694 |
+
+245 of 410 latches can be X, and the pads that carry them (`ab[15:8]`, `sync`, the data bus) are X in
+almost every half. A two-valued netlist must pick 0/1 there; gate 1 proves the pick is the correct
+two-valued function, so this is **information loss, not a mapping error** -- but it is exactly the
+"simulation says one thing, silicon does another" failure mode, and it must be closed by `q_init`
+constraints (FPGA) or a reset (ASIC). MAC and ZP-ALU are X-free from the reset edge on (0 state-X,
+0 output-X, 0 RTL-vs-netlist differences in every cycle after it).
+
+**Two real bugs found on the way, both recorded not fixed:**
+1. `gen/nl6502_seq.v` uses *node numbers* as bit indices on `reg [7:0]` (`dout_r[82]`, `oe_r[1005]`),
+   so `dout`/`oe` are X forever in the shipped model. Anything that reads the data bus through `dout`
+   in that model is reading X.
+2. The CPU model has 13 registers outside the load path (`loop_q`) and **two real combinational loops**
+   (`nl_buf.v` 25 cells, `nl_cloud.v` 4 cells); a free-start miter fails gold-vs-gold because of them,
+   which is why the proof needs the design's own `load` to establish the base state. No stronger
+   statement than §2 exists for that model.
+3. §7's X numbers (123 of 410, 34590) are stale: the shipped bench on the current files gives
+   146 / 224 / 245 and 52091 for the flat core.

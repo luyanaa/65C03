@@ -1,0 +1,162 @@
+# equiv_mac.ys -- GATE 1 (equivalence) for block (b), the 8x8 MAC.
+#
+#   docker run --rm -v /home/debian/6503:/work -v ~/TR10:/TR10 \
+#       hpretl/iic-osic-tools:latest --skip yosys -s /work/work/equiv_mac.ys
+#
+# Same flow as work/syn_mac_asic.ys: read work/mac/<wrapper>.v +
+# work/mac/nl6502_mac.v, `synth -flatten`, TR10 cmp_sc typ 5.0/25 C cells via
+# dfflibmap + abc.  Both IMPL variants are proven, array (the block the task
+# names) and serial, because syn_mac_asic.ys maps both.
+#
+# Cell functions: work/gen_cellmodels.py turns the liberty `function`/`ff`
+# attributes into Verilog modules (work/out/equiv_work/tr10_cellmodels.v) --
+# the PDK's own .v stubs carry no function, so a SAT proof needs this.
+#
+# Proof formulation: every register of nl6502_mac is inside an `if (rst)`
+# branch, so `rst = 1` at step 1 makes the state at step 2 the same known value
+# (all zero) on both sides, whatever the initial state was.  Steps 2..4 are the
+# proof targets with rst free, so both the output function (rdata, acc, busy)
+# and the next-state function are covered, and the completeness of the reset
+# itself is part of the proof (a register the netlist forgot to reset shows up
+# in acc/state at step 2).  Control A repeats the proof against gold itself;
+# control B flips one gate in the netlist and must fail.
+
+log ===== 1a. mapped netlist, IMPL="array" (work/syn_mac_asic.ys block 1) =====
+read_verilog /work/work/mac/mac_array.v /work/work/mac/nl6502_mac.v
+hierarchy -top mac_array
+synth -top mac_array -flatten
+read_liberty -lib /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+dfflibmap -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+abc -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+opt_clean -purge
+tee -o /work/work/out/equiv_work/mac_array_stat.txt stat
+rename mac_array mac_array_gate
+write_verilog -noexpr -noattr /work/work/out/equiv_work/mac_array_gate.v
+
+log ===== 1b. mapped netlist, IMPL="serial" (work/syn_mac_asic.ys block 2) =====
+design -reset
+read_verilog /work/work/mac/mac_serial.v /work/work/mac/nl6502_mac.v
+hierarchy -top mac_serial
+synth -top mac_serial -flatten
+read_liberty -lib /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+dfflibmap -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+abc -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+opt_clean -purge
+tee -o /work/work/out/equiv_work/mac_serial_stat.txt stat
+rename mac_serial mac_serial_gate
+write_verilog -noexpr -noattr /work/work/out/equiv_work/mac_serial_gate.v
+
+log ===== 2a. gold, IMPL="array" =====
+design -reset
+read_verilog /work/work/mac/mac_array.v /work/work/mac/nl6502_mac.v
+prep -top mac_array -flatten
+scc
+stat
+design -stash gold_a
+
+log ===== 2b. gold, IMPL="serial" =====
+read_verilog /work/work/mac/mac_serial.v /work/work/mac/nl6502_mac.v
+prep -top mac_serial -flatten
+scc
+stat
+design -stash gold_s
+
+log ===== 3a. gate, IMPL="array" =====
+read_verilog /work/work/out/equiv_work/tr10_cellmodels.v
+read_verilog /work/work/out/equiv_work/mac_array_gate.v
+prep -top mac_array_gate -flatten
+stat
+design -stash gate_a
+
+log ===== 3b. gate, IMPL="serial" =====
+read_verilog /work/work/out/equiv_work/tr10_cellmodels.v
+read_verilog /work/work/out/equiv_work/mac_serial_gate.v
+prep -top mac_serial_gate -flatten
+stat
+design -stash gate_s
+
+log ===== 4a. control A (array): gold vs gold, must pass =====
+design -reset
+design -copy-from gold_a -as mac_array mac_array
+design -copy-from gold_a -as mac_array_gate mac_array
+miter -equiv -flatten -make_outcmp mac_array mac_array_gate miter
+hierarchy -top miter
+chtype -set $eq t:$eqx
+delete t:$scopeinfo
+opt_clean -purge
+sat -seq 4 -prove-skip 1 -set-at 1 in_rst 1 -set-at 2 in_rst 0 -prove trigger 0
+
+log ===== 4b. control A (serial): gold vs gold, must pass =====
+design -reset
+design -copy-from gold_s -as mac_serial mac_serial
+design -copy-from gold_s -as mac_serial_gate mac_serial
+miter -equiv -flatten -make_outcmp mac_serial mac_serial_gate miter
+hierarchy -top miter
+chtype -set $eq t:$eqx
+delete t:$scopeinfo
+opt_clean -purge
+sat -seq 4 -prove-skip 1 -set-at 1 in_rst 1 -set-at 2 in_rst 0 -prove trigger 0
+
+log ===== 5a. control B (array): one NAND2 -> AND2_X1 in the netlist, must fail =====
+design -reset
+read_verilog /work/work/out/equiv_work/tr10_cellmodels.v
+read_verilog /work/work/out/equiv_work/mac_array_gate.v
+chtype -set AND2_X1 mac_array_gate/_0833_
+prep -top mac_array_gate -flatten
+design -stash gate_a_mut
+design -reset
+design -copy-from gold_a -as mac_array mac_array
+design -copy-from gate_a_mut -as mac_array_gate mac_array_gate
+miter -equiv -flatten -make_outcmp mac_array mac_array_gate miter
+hierarchy -top miter
+chtype -set $eq t:$eqx
+delete t:$scopeinfo
+opt_clean -purge
+sat -seq 4 -prove-skip 1 -set-at 1 in_rst 1 -set-at 2 in_rst 0 -prove trigger 0
+
+log ===== 5b. control B (serial): one INV_X1 (drives rdata[6]) -> BUF_X1, must fail =====
+design -reset
+read_verilog /work/work/out/equiv_work/tr10_cellmodels.v
+read_verilog /work/work/out/equiv_work/mac_serial_gate.v
+chtype -set BUF_X1 mac_serial_gate/_0652_
+prep -top mac_serial_gate -flatten
+design -stash gate_s_mut
+design -reset
+design -copy-from gold_s -as mac_serial mac_serial
+design -copy-from gate_s_mut -as mac_serial_gate mac_serial_gate
+miter -equiv -flatten -make_outcmp mac_serial mac_serial_gate miter
+hierarchy -top miter
+chtype -set $eq t:$eqx
+delete t:$scopeinfo
+opt_clean -purge
+sat -seq 4 -prove-skip 1 -set-at 1 in_rst 1 -set-at 2 in_rst 0 -prove trigger 0
+
+log ===== 6a. THE PROOF: IMPL="array" RTL vs mapped TR10 netlist =====
+design -reset
+design -copy-from gold_a -as mac_array mac_array
+design -copy-from gate_a -as mac_array_gate mac_array_gate
+miter -equiv -flatten -make_outcmp mac_array mac_array_gate miter
+hierarchy -top miter
+chtype -set $eq t:$eqx
+delete t:$scopeinfo
+opt_clean -purge
+tee -o /work/work/out/equiv_work/mac_array_miter_stat.txt stat
+tee -o /work/work/out/equiv_work/mac_array_prove_all.txt sat -seq 4 -prove-skip 1 -set-at 1 in_rst 1 -set-at 2 in_rst 0 -prove trigger 0
+tee -o /work/work/out/equiv_work/mac_array_prove_rdata.txt sat -seq 4 -prove-skip 1 -set-at 1 in_rst 1 -set-at 2 in_rst 0 -prove cmp_rdata 1
+tee -o /work/work/out/equiv_work/mac_array_prove_acc.txt   sat -seq 4 -prove-skip 1 -set-at 1 in_rst 1 -set-at 2 in_rst 0 -prove cmp_acc 1
+tee -o /work/work/out/equiv_work/mac_array_prove_busy.txt  sat -seq 4 -prove-skip 1 -set-at 1 in_rst 1 -set-at 2 in_rst 0 -prove cmp_busy 1
+
+log ===== 6b. THE PROOF: IMPL="serial" RTL vs mapped TR10 netlist =====
+design -reset
+design -copy-from gold_s -as mac_serial mac_serial
+design -copy-from gate_s -as mac_serial_gate mac_serial_gate
+miter -equiv -flatten -make_outcmp mac_serial mac_serial_gate miter
+hierarchy -top miter
+chtype -set $eq t:$eqx
+delete t:$scopeinfo
+opt_clean -purge
+tee -o /work/work/out/equiv_work/mac_serial_miter_stat.txt stat
+tee -o /work/work/out/equiv_work/mac_serial_prove_all.txt sat -seq 4 -prove-skip 1 -set-at 1 in_rst 1 -set-at 2 in_rst 0 -prove trigger 0
+tee -o /work/work/out/equiv_work/mac_serial_prove_rdata.txt sat -seq 4 -prove-skip 1 -set-at 1 in_rst 1 -set-at 2 in_rst 0 -prove cmp_rdata 1
+tee -o /work/work/out/equiv_work/mac_serial_prove_acc.txt   sat -seq 4 -prove-skip 1 -set-at 1 in_rst 1 -set-at 2 in_rst 0 -prove cmp_acc 1
+tee -o /work/work/out/equiv_work/mac_serial_prove_busy.txt  sat -seq 4 -prove-skip 1 -set-at 1 in_rst 1 -set-at 2 in_rst 0 -prove cmp_busy 1

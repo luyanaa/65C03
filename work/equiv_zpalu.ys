@@ -1,0 +1,94 @@
+# equiv_zpalu.ys -- GATE 1 (equivalence) for block (c), the zero-page ALU
+# coprocessor.
+#
+#   docker run --rm -v /home/debian/6503:/work -v ~/TR10:/TR10 \
+#       hpretl/iic-osic-tools:latest --skip yosys -s /work/work/equiv_zpalu.ys
+#
+# Same flow as work/syn_zpalu.ys block 1/2: read work/mac/zpalu_array.v +
+# work/mac/nl6502_zpalu.v, `synth -flatten`, TR10 cmp_sc typ 5.0/25 C cells via
+# dfflibmap + abc.  RDY_MODE = 0 (the wrapper default, the setting the measured
+# numbers come from); the RDY_MODE = 1 variant differs only in the `hold`
+# expression, which is inside the proven cone.
+#
+# Cell functions: work/gen_cellmodels.py turns the liberty `function`/`ff`
+# attributes into Verilog modules (work/out/equiv_work/tr10_cellmodels.v).
+#
+# Proof formulation: all 55 registers of nl6502_zpalu are inside `if (rst)`,
+# so `rst = 1` at step 1 gives both sides the same known state at step 2 and
+# steps 2..4 are the proof targets with rst free: output function (hold,
+# bus_req, bus_ab, bus_we, bus_do, busy) and next-state function both covered,
+# completeness of the reset included.  Control A = gold vs gold (must pass),
+# control B = one gate flipped in the netlist (must fail).
+
+log ===== 1. mapped netlist (same commands as work/syn_zpalu.ys) =====
+read_verilog /work/work/mac/zpalu_array.v /work/work/mac/nl6502_zpalu.v
+hierarchy -top zpalu_array
+synth -top zpalu_array -flatten
+read_liberty -lib /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+dfflibmap -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+abc -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+opt_clean -purge
+tee -o /work/work/out/equiv_work/zpalu_stat.txt stat
+rename zpalu_array zpalu_array_gate
+write_verilog -noexpr -noattr /work/work/out/equiv_work/zpalu_gate.v
+
+log ===== 2. gold: RTL, only prep =====
+design -reset
+read_verilog /work/work/mac/zpalu_array.v /work/work/mac/nl6502_zpalu.v
+prep -top zpalu_array -flatten
+scc
+stat
+design -stash gold
+
+log ===== 3. gate: mapped netlist + liberty cell models =====
+read_verilog /work/work/out/equiv_work/tr10_cellmodels.v
+read_verilog /work/work/out/equiv_work/zpalu_gate.v
+prep -top zpalu_array_gate -flatten
+stat
+design -stash gate
+
+log ===== 4. control A: gold vs gold (must pass) =====
+design -reset
+design -copy-from gold -as zpalu_array zpalu_array
+design -copy-from gold -as zpalu_array_gate zpalu_array
+miter -equiv -flatten -make_outcmp zpalu_array zpalu_array_gate miter
+hierarchy -top miter
+chtype -set $eq t:$eqx
+delete t:$scopeinfo
+opt_clean -purge
+sat -seq 4 -prove-skip 1 -set-at 1 in_rst 1 -set-at 2 in_rst 0 -prove trigger 0
+
+log ===== 5. control B: one INV_X1 (drives bus_req) -> BUF_X1, must fail =====
+design -reset
+read_verilog /work/work/out/equiv_work/tr10_cellmodels.v
+read_verilog /work/work/out/equiv_work/zpalu_gate.v
+chtype -set BUF_X1 zpalu_array_gate/_526_
+prep -top zpalu_array_gate -flatten
+design -stash gate_mut
+design -reset
+design -copy-from gold -as zpalu_array zpalu_array
+design -copy-from gate_mut -as zpalu_array_gate zpalu_array_gate
+miter -equiv -flatten -make_outcmp zpalu_array zpalu_array_gate miter
+hierarchy -top miter
+chtype -set $eq t:$eqx
+delete t:$scopeinfo
+opt_clean -purge
+sat -seq 4 -prove-skip 1 -set-at 1 in_rst 1 -set-at 2 in_rst 0 -prove trigger 0
+
+log ===== 6. THE PROOF: RTL vs mapped TR10 netlist =====
+design -reset
+design -copy-from gold -as zpalu_array zpalu_array
+design -copy-from gate -as zpalu_array_gate zpalu_array_gate
+miter -equiv -flatten -make_outcmp zpalu_array zpalu_array_gate miter
+hierarchy -top miter
+chtype -set $eq t:$eqx
+delete t:$scopeinfo
+opt_clean -purge
+tee -o /work/work/out/equiv_work/zpalu_miter_stat.txt stat
+tee -o /work/work/out/equiv_work/zpalu_prove_all.txt      sat -seq 4 -prove-skip 1 -set-at 1 in_rst 1 -set-at 2 in_rst 0 -prove trigger 0
+tee -o /work/work/out/equiv_work/zpalu_prove_hold.txt     sat -seq 4 -prove-skip 1 -set-at 1 in_rst 1 -set-at 2 in_rst 0 -prove cmp_hold 1
+tee -o /work/work/out/equiv_work/zpalu_prove_busreq.txt   sat -seq 4 -prove-skip 1 -set-at 1 in_rst 1 -set-at 2 in_rst 0 -prove cmp_bus_req 1
+tee -o /work/work/out/equiv_work/zpalu_prove_busab.txt    sat -seq 4 -prove-skip 1 -set-at 1 in_rst 1 -set-at 2 in_rst 0 -prove cmp_bus_ab 1
+tee -o /work/work/out/equiv_work/zpalu_prove_buswe.txt    sat -seq 4 -prove-skip 1 -set-at 1 in_rst 1 -set-at 2 in_rst 0 -prove cmp_bus_we 1
+tee -o /work/work/out/equiv_work/zpalu_prove_busdo.txt    sat -seq 4 -prove-skip 1 -set-at 1 in_rst 1 -set-at 2 in_rst 0 -prove cmp_bus_do 1
+tee -o /work/work/out/equiv_work/zpalu_prove_busy.txt     sat -seq 4 -prove-skip 1 -set-at 1 in_rst 1 -set-at 2 in_rst 0 -prove cmp_busy 1

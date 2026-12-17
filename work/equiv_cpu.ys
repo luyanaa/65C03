@@ -1,0 +1,130 @@
+# equiv_cpu.ys -- GATE 1 (equivalence) for block (a), the CPU core.
+#
+# Design under test: work/gen/nl6502_flat.v + nl_cloud.v + nl_buf.v +
+# nl6502_synth_ff.v, i.e. exactly the four files work/syn_flat_asic.ys reads,
+# mapped with exactly the commands of work/syn_flat_asic.ys (yosys 0.68,
+# TR10 cmp_sc typ 5.0 V / 25 C) to the TR10 cell level.
+#
+# gate = the mapped netlist written by that flow  (renamed nl6502_flat_gate so
+#        that the RTL and the netlist can live in one yosys session).
+# gold = the same four RTL files, only `prep`ed (`proc`/`flatten`/`opt`), so it
+#        still is the RTL as written.
+#
+# The TR10 cells have no function in the PDK's Verilog stubs, so the liberty
+# `function`/`ff` attributes are turned into Verilog modules first:
+#     python3 work/gen_cellmodels.py \
+#         ~/TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib \
+#         work/out/equiv_work/tr10_cellmodels.v
+#
+# Run:
+#     docker run --rm -v /home/debian/6503:/work -v ~/TR10:/TR10 \
+#         hpretl/iic-osic-tools:latest --skip yosys -s /work/work/equiv_cpu.ys
+#
+# Proof formulation.  The design has no reset on the 410 q latches (they are
+# loaded: `load ? q_init : d`) and none at all on the 13 loop_q latches, and it
+# contains 2 real combinational loops (nl_buf.v:12, nl_buf.v:123 and
+# nl_cloud.v:544 -- see `scc` in the log).  A plain "same start state" miter is
+# therefore not decidable: with a free initial state the two copies of the
+# *same* design disagree (13 unloadable latches).  So the theorem proven is:
+#
+#   for every value of every primary input, including all 183 resid_in bits and
+#   all 410 q_init bits, and for a common initial state on both sides, the
+#   mapped netlist and the RTL produce the same ab[15:0], dout[7:0], oe[7:0],
+#   we, sync, q_dbg[409:0] (the 410 latch outputs) and nd_dbg[1724:0] (every
+#   internal node of the flat model) at the post-load cycle and two cycles
+#   later -- so both the output function and the next-state function agree.
+#
+# `-set-init-zero` pins the common initial state (all 423 latches 0 on both
+# sides; the RTL has no initial values for them either).  `setundef -undriven
+# -zero` + `setundef -zero` force the two nets the model leaves undriven
+# (`nd[558]`, `nd[657]`) and the 29 x constants the netlist writer emitted for
+# the nets ABC merged away (cpu_gate.v:20875-20876) to 0 on BOTH sides, so no
+# compared bit can be x there and no cone can pass by an x matching an x.  `-set-at 1 in_load 1`
+# then makes both machines take q_init, which is a free input, so the state at
+# step 2 is arbitrary and equal.  Steps 2..4 are the proof targets.
+# `chtype -set $eq t:$eqx` turns the miter's x-tolerant compare into a strict
+# one, so an x on either side cannot make a cone pass vacuously.
+
+log ===== 1. mapped netlist (same commands as work/syn_flat_asic.ys) =====
+read_verilog /work/work/gen/nl6502_flat.v /work/work/gen/nl_cloud.v /work/work/gen/nl_buf.v /work/work/gen/nl6502_synth_ff.v
+hierarchy -top nl6502_flat
+synth -top nl6502_flat -flatten
+read_liberty -lib /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+dfflibmap -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+abc -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+opt_clean -purge
+tee -o /work/work/out/equiv_work/cpu_gate_stat.txt stat
+rename nl6502_flat nl6502_flat_gate
+write_verilog -noexpr -noattr /work/work/out/equiv_work/cpu_gate.v
+
+log ===== 2. gold: RTL, only prep =====
+design -reset
+read_verilog /work/work/gen/nl6502_flat.v /work/work/gen/nl_cloud.v /work/work/gen/nl_buf.v /work/work/gen/nl6502_synth_ff.v
+prep -top nl6502_flat -flatten
+setundef -undriven -zero
+setundef -zero
+scc
+stat
+design -stash gold
+
+log ===== 3. gate: mapped netlist + liberty cell models =====
+read_verilog /work/work/out/equiv_work/tr10_cellmodels.v
+read_verilog /work/work/out/equiv_work/cpu_gate.v
+prep -top nl6502_flat_gate -flatten
+setundef -undriven -zero
+setundef -zero
+stat
+design -stash gate
+
+log ===== 4. control A: gold vs gold (must pass -- the harness is consistent) =====
+design -reset
+design -copy-from gold -as nl6502_flat nl6502_flat
+design -copy-from gold -as nl6502_flat_gate nl6502_flat
+miter -equiv -flatten -make_outcmp nl6502_flat nl6502_flat_gate miter
+hierarchy -top miter
+chtype -set $eq t:$eqx
+delete t:$scopeinfo
+opt_clean -purge
+sat -seq 4 -prove-skip 1 -set-init-zero -set-at 1 in_load 1 -set-at 2 in_load 0 -prove trigger 0
+
+log ===== 5. control B: one INV_X1 flipped to BUF_X1 in the gate netlist (must fail) =====
+# INV_X1 _2395_ drives ab[9] directly in cpu_gate.v; the flip is applied to the
+# netlist as written and before `prep`, because prep inlines the cell.
+design -reset
+read_verilog /work/work/out/equiv_work/tr10_cellmodels.v
+read_verilog /work/work/out/equiv_work/cpu_gate.v
+chtype -set BUF_X1 nl6502_flat_gate/_2395_
+prep -top nl6502_flat_gate -flatten
+setundef -undriven -zero
+setundef -zero
+design -stash gate_mut
+design -reset
+design -copy-from gold -as nl6502_flat nl6502_flat
+design -copy-from gate_mut -as nl6502_flat_gate nl6502_flat_gate
+miter -equiv -flatten -make_outcmp nl6502_flat nl6502_flat_gate miter
+hierarchy -top miter
+chtype -set $eq t:$eqx
+delete t:$scopeinfo
+opt_clean -purge
+sat -seq 4 -prove-skip 1 -set-init-zero -set-at 1 in_load 1 -set-at 2 in_load 0 -prove trigger 0
+
+log ===== 6. THE PROOF: RTL vs mapped TR10 netlist =====
+design -reset
+design -copy-from gold -as nl6502_flat nl6502_flat
+design -copy-from gate -as nl6502_flat_gate nl6502_flat_gate
+miter -equiv -flatten -make_outcmp -make_outputs nl6502_flat nl6502_flat_gate miter
+hierarchy -top miter
+chtype -set $eq t:$eqx
+delete t:$scopeinfo
+opt_clean -purge
+tee -o /work/work/out/equiv_work/cpu_miter_stat.txt stat
+tee -o /work/work/out/equiv_work/cpu_prove_all.txt sat -seq 4 -prove-skip 1 -set-init-zero -set-at 1 in_load 1 -set-at 2 in_load 0 -prove trigger 0
+
+log ===== 7. per output cone (same conditions) =====
+tee -o /work/work/out/equiv_work/cpu_prove_ab.txt    sat -seq 4 -prove-skip 1 -set-init-zero -set-at 1 in_load 1 -set-at 2 in_load 0 -prove cmp_ab 1
+tee -o /work/work/out/equiv_work/cpu_prove_dout.txt  sat -seq 4 -prove-skip 1 -set-init-zero -set-at 1 in_load 1 -set-at 2 in_load 0 -prove cmp_dout 1
+tee -o /work/work/out/equiv_work/cpu_prove_oe.txt    sat -seq 4 -prove-skip 1 -set-init-zero -set-at 1 in_load 1 -set-at 2 in_load 0 -prove cmp_oe 1
+tee -o /work/work/out/equiv_work/cpu_prove_we.txt    sat -seq 4 -prove-skip 1 -set-init-zero -set-at 1 in_load 1 -set-at 2 in_load 0 -prove cmp_we 1
+tee -o /work/work/out/equiv_work/cpu_prove_sync.txt  sat -seq 4 -prove-skip 1 -set-init-zero -set-at 1 in_load 1 -set-at 2 in_load 0 -prove cmp_sync 1
+tee -o /work/work/out/equiv_work/cpu_prove_qdbg.txt  sat -seq 4 -prove-skip 1 -set-init-zero -set-at 1 in_load 1 -set-at 2 in_load 0 -prove cmp_q_dbg 1
+tee -o /work/work/out/equiv_work/cpu_prove_nddbg.txt sat -seq 4 -prove-skip 1 -set-init-zero -set-at 1 in_load 1 -set-at 2 in_load 0 -prove cmp_nd_dbg 1
