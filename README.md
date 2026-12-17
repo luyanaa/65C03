@@ -210,7 +210,16 @@ cc -O3 -I../src/perfect6502 -o sweep7 sweep7.c \
 ```bash
 cd ~/6503/work && yosys -s syn_xc7.ys      # FPGA：394 FDRE / 1064 LUT / 78 MUXF
 cd ~/6503/work && yosys -s syn_flat.ys     # TR10 1um：3108 单元 / 4.87 mm²
+
+# FEAT=zw（zero-page windows，SPEC.md §9.6）：先带特性重新生成平面核
+cd ~/6503/work && FEAT=zw OUT_SUFFIX=_zw python3 gen_flat.py
+cd ~/6503/work && yosys -s syn_xc7_zw.ys       # 同一镜像下 +10 FDRE / +10 LUT / +16 MUXF / +7 CARRY4
+cd ~/6503/work && yosys -s syn_flat_asic_zw.ys # 同一镜像下 +98 单元 / +10 DFF / +0.169 mm²
 ```
+
+注：上面两行基线数是旧版 yosys 记的；当前镜像（Yosys 0.68）下基线本身是
+407 FDRE / 1492 LUT / 205 MUXF、3592 单元 / 5.307 mm²（面积用 `stat -liberty` 取），
+所以 `FEAT=zw` 的代价按**同一镜像的前后差**记，详见 `SPEC.md` §9.6。
 
 ---
 
@@ -222,7 +231,8 @@ cd ~/6503/work && yosys -s syn_flat.ys     # TR10 1um：3108 单元 / 4.87 mm²
 | 想找 | 去这里 |
 |---|---|
 | 生成行为参考模型（唯一入口） | `work/gen_seq.py`（`SEQ_MODE`/`SLOT_CSV`/`ENUNION`/`DOUBLE` 都在文件头注释里） |
-| 生成 assign 平面核 / 可综合基线 / FPGA 版 | `work/gen_flat.py`、`work/gen_synth.py`、`work/gen_cloud.py` |
+| 生成 assign 平面核 / 可综合基线 / FPGA 版 | `work/gen_flat.py`（`FEAT=` 特性开关同 `gen_seq.py`）、`work/gen_synth.py`、`work/gen_cloud.py` |
+| 综合脚本（xc7 / TR10，另有 `FEAT=zw` 版） | `work/syn_xc7.ys`、`work/syn_flat_asic.ys`、`work/syn_xc7_zw.ys`、`work/syn_flat_asic_zw.ys` |
 | 教师强制测量（状态位 next-state） | `work/gen_force_tb.py`（含"为什么误差不能累积"的说明） |
 | 自由跑 cosim 测试台 | `work/gen_cosim_tb.py` |
 | 残余构成分析 | `work/gen_resid_tb.py` + `work/analyze_resid.py` |
@@ -235,6 +245,7 @@ cd ~/6503/work && yosys -s syn_flat.ys     # TR10 1um：3108 单元 / 4.87 mm²
 | 非法指令的历史依赖实验 | `work/sweep7.c` |
 | 开关级轨迹（含逐周期节点 dump） | `work/trace.c`、`work/regtrace.c` |
 | 定义可综合模块的边界 | `SPEC.md` |
+| zero-page windows（`FEAT=zw`）的门禁 | `work/zw_gate.py`（说明见 `SPEC.md` §9.6） |
 
 约定：新发现写进**脚本 docstring** 与 `SPEC.md`，不再新建 markdown 过程记录。
 

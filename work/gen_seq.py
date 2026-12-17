@@ -32,26 +32,40 @@ DOUBLE = int(os.environ.get('DOUBLE', '0'))
 ENUNION = int(os.environ.get('ENUNION', '0'))
 
 # ---------------------------------------------------------------- features
-# Enhancement switches (SPEC.md §9).  A feature is a set of "node -> replacement
-# equation" patches applied at generation time; it must be *off by default*, so
-# `FEAT=` reproduces the baseline byte for byte (17244 free / 1966 teacher-forced).
+# Enhancement switches (SPEC.md §9).  A feature is applied at generation time and
+# must be *off by default*, so `FEAT=` reproduces the baseline byte for byte
+# (17244 free / 1966 teacher-forced).
+#
+# A feature is a dict with:
+#   'patch' : {'N<node>': '<expr over v[]/en*/d_*>'}  replacement netlist equations
+#   'ports' : extra module ports (SPEC.md §9.1 allows a feature to add ports)
+#   'decl'  : extra declarations, one string per line
+#   'out'   : lines run at the output stage, before ab_r is computed
+#   'ab'    : expression driving ab_r (default: the netlist's own ab nodes)
+# 'patch' may only replace node equations, never the schedule (§4).  The other
+# keys exist for features that need state the netlist does not have (a counter,
+# a register file ...) plus a rewrite of the address output; such a feature must
+# leave every netlist node untouched, so nd_dbg stays bit-identical to the
+# baseline for the same pad stimulus.  A feature's own state is not part of the
+# netlist, so `load` (the teacher-forcing crutch) must not touch it.
 #
 # To add a feature:
-#   1. put its patch in FEATURES below: {name: {'N<node>': '<expr over v[]/en*/d_*>'}}
+#   1. put it in FEATURES below (build it after the port maps are parsed if it
+#      needs them, like 'zw' does)
 #   2. give it a gate in work/ (single-instruction case + the two regression runs)
-#   3. document it in SPEC.md §9.2 next to the other candidates
-# A feature patch may only replace node equations, never the schedule (§4).
+#   3. document it in SPEC.md §9.2 / §9.6
 FEAT = [x for x in os.environ.get('FEAT', '').split(',') if x]
 # PLANNED: features that already have an RTL switch (=0) but no patch yet, so the
 # name is reserved and synthesis sees a constant to optimise on.  A patch is still
 # required to enable one -- see the FEAT validation below.
 PLANNED = ['stz', 'bra']
 FEATURES = {
-    # 'stz': {'N...': '...'}   # 65C02 STZ: decode row + zero source, see SPEC.md §9.2
+    # 'stz': {'patch': {'N...': '...'}}   # 65C02 STZ: decode row + zero source, §9.2
+    'zw': None,   # zero-page windows, filled in below (needs ab_map / NAMES), §9.6
 }
 for _f in FEAT:
     if _f not in FEATURES:
-        sys.exit('FEAT %r has no patch in FEATURES (see SPEC.md §9.1)' % _f)  # latch captures if en was high anywhere in the half cycle   # commit every slot twice (ripple)
+        sys.exit('FEAT %r is not in FEATURES (see SPEC.md §9.1)' % _f)  # latch captures if en was high anywhere in the half cycle   # commit every slot twice (ripple)
 
 flat, cloud, buf, ff = (open(f).read() for f in (FLAT, CLOUD, BUF, FF))
 
@@ -296,13 +310,69 @@ for n in sorted(ext):
     item['N%d' % n] = ext[n]
 # power rails are netlist nodes too: vss = 0, vcc = 1
 rail = {}
+NAMES = {}                                  # netlist node name -> node number
 for line in open('gen/name_table.csv'):
     p = line.strip().split(',')
-    if len(p) >= 2 and p[0].isdigit() and p[1] in ('vss', 'vcc'):
-        rail[int(p[0])] = "1'b0" if p[1] == 'vss' else "1'b1"
+    if len(p) >= 2 and p[0].isdigit():
+        NAMES[p[1]] = int(p[0])
+        if p[1] in ('vss', 'vcc'):
+            rail[int(p[0])] = "1'b0" if p[1] == 'vss' else "1'b1"
 for n, val in rail.items():
     item['N%d' % n] = val
 print('power rails: %s' % {n: item['N%d' % n] for n in rail})
+
+
+def _zw_feature():
+    """FEAT=zw -- zero-page windows, after hatsugai/Fenestra6502 (SPEC.md §9.6).
+
+    Zero page $00-$BF is a window that moves by 128 bytes per nesting level;
+    $C0-$FF and everything above $00FF stay put.  Physical address (17 bit):
+
+        SEL  = A15..A8 == 0 and not (A7 and A6)          (ADDR22.GAL)
+        RA   = SEL ? {(fc + A7), A6..A0} : A15..A0       (74283 adder + 74257)
+        phys = {SEL, RA}                                 (A16 = SEL)
+
+    fc is an 8 bit up/down frame counter (two 74191s): +1 when a JSR finishes,
+    -1 when an RTS finishes.  Fenestra sniffs the opcode fetch (SYNC * DB==$20 /
+    $60, INST22.GAL); here the netlist's own end-of-instruction decode lines are
+    used instead, so the whole JSR/RTS still runs in the caller's frame and the
+    callee gets the new one from its first opcode fetch.  Each line is high for
+    the two half cycles of T5 (see out/zw.nodes), hence the edge detect.
+
+    No netlist node equation is touched: the feature is 10 extra state bits, the
+    zw_sel output register and a rewrite of the address output.
+    """
+    ab = '{%s}' % ', '.join('v[%d]' % ab_map[i] for i in range(15, -1, -1))
+    jsr, rts = NAMES['op-T5-jsr'], NAMES['op-T5-rts']
+    return {
+        'patch': {},
+        'ports': ['output zw_sel'],
+        'decl': [
+            '  // ---- FEAT_ZW: zero-page windows (after Fenestra6502), SPEC.md §9.6',
+            '  //      frame counter (2 x 74191) + adder (74283: fc + A7) + selector (74257)',
+            '  localparam ZW_FC_BITS = 8;',
+            "  reg [ZW_FC_BITS-1:0] zw_fc = {ZW_FC_BITS{1'b0}};   // nesting depth (wraps)",
+            "  reg zw_jsr_d = 1'b0, zw_rts_d = 1'b0;   // previous level of the two decode lines",
+            '  reg zw_sel_r;   // A16: 1 = zero-page window area ($10000 + ab)',
+            '  reg [15:0] zw_a;',
+            '  reg [ZW_FC_BITS:0] zw_ba;',
+            '  assign zw_sel = zw_sel_r;',
+        ],
+        'out': [
+            '      zw_a = %s;' % ab,
+            '      if (v[%d] & ~zw_jsr_d) zw_fc = zw_fc + 1\'b1;        // JSR done: new frame' % jsr,
+            '      else if (v[%d] & ~zw_rts_d) zw_fc = zw_fc - 1\'b1;   // RTS done: frame released' % rts,
+            '      zw_jsr_d = v[%d];' % jsr,
+            '      zw_rts_d = v[%d];' % rts,
+            "      if (!res) zw_fc = {ZW_FC_BITS{1'b0}};   // the reset pin clears the counter",
+            "      zw_ba = zw_fc + {{(ZW_FC_BITS-1){1'b0}}, zw_a[7]};   // adder: frame counter + A7",
+            "      zw_sel_r = (zw_a[15:8] == 8'h00) & ~(zw_a[7] & zw_a[6]);   // ADDR22.GAL SEL",
+        ],
+        'ab': 'zw_sel_r ? {zw_ba, zw_a[6:0]} : zw_a',
+    }
+
+
+FEATURES['zw'] = _zw_feature()
 resid_of = {n: i for i, n in resid_map.items()}
 for n in sorted(drv_res):
     item['N%d' % n] = 'resid_in[%d]' % resid_of[n]
@@ -311,7 +381,7 @@ for name, rhs in cloud_w.items():
 for name, rhs in ff_wire.items():
     item['W' + name] = rewrite(rhs)
 for _f in FEAT:
-    for _key, _expr in FEATURES[_f].items():
+    for _key, _expr in FEATURES[_f].get('patch', {}).items():
         if _key not in item:
             sys.exit('FEAT %s: %s is not a node equation' % (_f, _key))
         item[_key] = _expr
@@ -530,7 +600,8 @@ w.append('// cycle-accurate model of the flat 6502 netlist (single clocked block
 w.append('// generated by work/gen_seq.py -- topological sweep per clock edge')
 w.append('// %d node equations, %d temporaries, %d latches, %d loop regs, %d feedback items'
          % (len(n_items), len(w_items), len(d_items), len(l_items), sum(len(c) for c in loops)))
-w.append('module nl6502_flat(' + ports + ');')
+w.append('module nl6502_flat(' + ports
+         + ''.join(', ' + p for _f in FEAT for p in FEATURES[_f].get('ports', [])) + ');')
 w.append('  parameter SETTLE_ITER = %d;    // Gauss-Seidel passes (M23 fixpoint was 4)'
          % int(os.environ.get('SETTLE_ITER', '4')))
 w.append('  parameter PHASE_ITER = 1;     // same-phase transparent passes (ripple)')
@@ -544,7 +615,7 @@ w.append("  localparam [%d:0] DYN_INIT = %d'b%s;  // clock chain / hold node ini
          % (len(dyn_vec) - 1, len(dyn_vec), dyn_vec))
 w.append("  localparam [7:0] ANE_CONST = 8'hC0;  // floating-bus level (variant, see header)")
 w.append("  localparam [7:0] LXA_CONST = 8'h00;")
-for _f in sorted(set(PLANNED) | set(FEATURES)):
+for _f in sorted(set(PLANNED) | set(FEAT)):
     w.append("  localparam FEAT_%s = %d;  // enhancement switch (SPEC.md §9)"
              % (_f.upper(), 1 if _f in FEAT else 0))
 w.append('  reg [1724:0] v;')
@@ -561,6 +632,8 @@ w.append('  reg [7:0] dout_r, oe_r;')
 w.append('  reg [15:0] ab_r;')
 w.append('  reg we_r, sync_r;')
 w.append('  integer it, it2;')
+for _f in FEAT:
+    w += FEATURES[_f].get('decl', [])
 w.append('')
 for nm in ('dout', 'oe', 'ab', 'we', 'sync'):
     w.append('  assign %s = %s_r;' % (nm, nm))
@@ -725,8 +798,14 @@ elif SEQ_MODE == 4:
 else:
     sys.exit('unknown SEQ_MODE %d' % SEQ_MODE)
 w.append('      // ---- outputs')
-for i2 in sorted(ab_map):
-    w.append('      ab_r[%d] = v[%d];' % (i2, ab_map[i2]))
+for _f in FEAT:
+    w += FEATURES[_f].get('out', [])
+_ab_expr = [FEATURES[_f]['ab'] for _f in FEAT if 'ab' in FEATURES[_f]]
+if _ab_expr:
+    w.append('      ab_r = %s;' % _ab_expr[-1])
+else:
+    for i2 in sorted(ab_map):
+        w.append('      ab_r[%d] = v[%d];' % (i2, ab_map[i2]))
 w.append('      we_r = v[%d];' % we_node)
 w.append('      sync_r = v[%d];' % sync_node)
 for i2 in sorted(pad):

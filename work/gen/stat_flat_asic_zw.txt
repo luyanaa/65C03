@@ -1,0 +1,35 @@
+12. Printing statistics.
+
+=== nl6502_flat ===
+
+        +----------Local Count, excluding submodules.
+        | 
+     2937 wires
+     5826 wire bits
+      217 public wires
+     3106 public wire bits
+       20 ports
+     2780 port bits
+     3690 cells
+       57   AND2_X1
+       27   AND3_X1
+       16   AND4_X1
+      299   AOI21
+      278   AOI22
+      433   DFF
+      585   INV_X1
+      115   MUX2
+      421   NAND2
+      134   NAND3
+       64   NAND4
+      426   NOR2
+      146   NOR3
+       62   NOR4
+      413   OAI21
+       76   OAI22
+       66   OR2
+       27   OR3
+       24   OR4
+       16   XNOR2
+        5   XOR2
+

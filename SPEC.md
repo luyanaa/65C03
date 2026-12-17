@@ -59,7 +59,8 @@
 | `din[7:0]` | in | 8 | 数据总线 pad 输入（`nd[1005, 82, 945, 650, 1393, …]`） |
 | `dout[7:0]` | out | 8 | 数据总线输出值（`~do_dn_n`） |
 | `oe[7:0]` | out | 8 | 输出使能（`do_up_n \| do_dn_n`） |
-| `ab[15:0]` | out | 16 | 地址总线 |
+| `ab[15:0]` | out | 16 | 地址总线（`FEAT=zw` 时是物理地址的低 16 位，见 §9.6） |
+| `zw_sel` | out | 1 | **仅 `FEAT=zw`**：物理地址的 A16；1 = 本次访问落在 zero-page window 区（物理地址 = `$10000 + ab`） |
 | `we` / `sync` | out | 1 ×2 | 读写 / 取指同步 |
 | `resid_in[182:0]` | in | 183 | 预充/电荷节点（§4） |
 | `q_init[409:0]` `load` `rst` | in | | 状态载入（用于教师强制与 cosim） |
@@ -158,20 +159,40 @@ teacher-forced 误差 **12.45% vs 9.48%**，更差。提交点从 2 个加到 4 
 
 ## 9 增强接口（新功能往哪里加）
 
-原则：**增强不得改变 §4 的三条硬约束**。在这颗 6502 上，任何新功能最终都只能是
-"网表方程的替代项"——即在生成期把某个节点的方程换掉，而不是在模型外面加一层包装。
-否则 §7.3 记录的精度结论（1966/32800）立刻失效，回归门禁也就没意义了。
+原则：**增强不得改变 §4 的三条硬约束**。在这颗 6502 上，新功能要么是
+"网表方程的替代项"——即在生成期把某个节点的方程换掉；要么是**网表里根本不存在的状态**
+（计数器、寄存器堆……）加上对地址输出的改写，此时**一个网表节点方程都不许动**：
+`nd_dbg` 必须与基线逐位相同，否则 §7.3 记录的精度结论（1966/32800）立刻失效，
+回归门禁也就没意义了。§9.6 的 `FEAT=zw` 属于后者。
 
 ### 9.1 机制：生成期特性开关
 
 ```
 work/gen_seq.py        读环境变量 FEAT（逗号分隔，如 FEAT=stz,bra）
-                       每个特性 = 一组 "node -> 替换方程" 的补丁 + 一组 port/输出
+                       每个特性是一个 dict：
+                         patch  {'N<node>': '<expr>'}  替换网表节点方程（可为空）
+                         ports  额外的模块端口（文本）
+                         decl   额外的声明（reg/wire/assign/localparam）
+                         out    输出级（最终 settle 之后、ab_r 之前）执行的行
+                         ab     驱动 ab_r 的表达式（缺省 = 网表自己的 ab 节点）
                        RTL 里落成 localparam FEAT_<NAME> = 1，便于综合时裁掉未用的逻辑
 ```
 
 特性必须是**可关闭**的：`FEAT=` 为空时，`gen_seq.py` 的输出必须逐字节回到当前基线，
-两条尺子仍是 17244 / 1966。
+两条尺子仍是 17244 / 1966（`FEAT_*` localparam 只为已启用的特性发射，所以基线不会多出
+`FEAT_ZW = 0` 这一行）。
+
+特性自己的状态位不是网表 latch：它们没有 `LATCH_SLOT`，每个半周期在输出级提交一次；
+`load`（教师强制的拐杖）**不得**碰它们，否则教师强制下计数会被每条记录清零。
+
+`work/gen_flat.py`（可综合基线：nl_cloud + nl_buf + 410 个 latch 的平面核，也就是
+`syn_xc7.ys` / `syn_flat_asic.ys` 综合的顶层）用**同一个** `FEAT` 变量和同一套键
+（`ports` / `decl` / `ab`），区别只有两点：
+
+- 没有 `patch`：平面核自己一条节点方程都没有（方程在 `nl_cloud` / `nl_buf` /
+  `nl6502_synth_ff` 里），要替换网表方程的特性只能走 `gen_seq.py`；
+- 输出文件名带后缀（`FEAT=zw` → `gen/nl6502_flat_zw.v`、`gen/fpga/nl6502_fpga_zw.v`，
+  `OUT_SUFFIX` 可覆盖），带特性的生成**永远不会覆盖基线文件**。
 
 ### 9.2 首批候选（按代价从低到高）
 
@@ -185,6 +206,8 @@ work/gen_seq.py        读环境变量 FEAT（逗号分隔，如 FEAT=stz,bra）
 
 注意：A/X/Y 已定稿为**逻辑寄存器**（§6），所以"读 X 到总线"这类特性要显式**新增**一条
 数据通路，而不是指望找到现成的网表节点。
+
+上表是"加新指令"一类。已实现的特性只有一个：`zw`（zero-page windows），见 §9.6。
 
 ### 9.3 每个特性必须自带的门禁
 
@@ -221,3 +244,107 @@ lit6=603 lit13=909 lit20=1320 lit27=1576   lit28=UNRESOLVED
 `notir7 · ir6 · ir5 · notir4 · notir3 · ir2 · notir1 · notir0` × 相应 T 拍，
 对应 literal 集合为 `{lit4/lit12(ir6), …}`（具体索引按上表取），
 再把这行挂到 `op-store` 一族的 store 通路上。之后走 §9.3 的四条门禁。
+
+### 9.6 `FEAT=zw`：zero-page windows（已实现，参考 hatsugai/Fenestra6502）
+
+动机：6502 没有指针寄存器，高级语言的 stack frame 要靠 zero-page 间接寻址 + Y 来做。
+按 Fenestra6502 README 的对比表，6502 的 prologue 18 clocks、epilogue 24 clocks、
+load/store 各 7 clocks；zero-page windows 把它变成 0 / 6（只剩 RTS）/ 3 / 3。
+
+**几何**（与 Fenestra6502 相同）：zero page 分四段，每层调用整体平移 128 字节。
+
+| 逻辑地址 | 段 | 平移 |
+|---|---|---|
+| `$00-$3F` | 入参（= 调用者的 `$80-$BF`） | 是 |
+| `$40-$7F` | 本帧局部 | 是 |
+| `$80-$BF` | 出参（= 被调者的 `$00-$3F`） | 是 |
+| `$C0-$FF` | 固定（栈指针 / 帧指针放这里） | 否 |
+
+**映射**（`ADDR22.GAL` 的 SEL + 74283 加法器 + 74257 选择器）：
+
+```
+SEL  = (A15..A8 == 0) && !(A7 && A6)          // $0000-$00BF
+RA   = SEL ? {fc + A7, A6..A0} : A15..A0
+phys = {SEL, RA}                               // 17 位：A16 = SEL，window 区在 $10000
+```
+
+`fc` 是 8 位帧计数器（两片 74191，回绕），所以窗口区最大 32K+128 字节
+（物理 `$10000-$1807F`）。可用层数是 128：每层 JSR 在栈上压 2 字节，栈只有 256 字节，
+实际用到其中的 16K+128。
+
+**触发**：网表自己的指令尾译码线 `op-T5-jsr`（节点 776）/ `op-T5-rts`（节点 0）的**上升沿**
+→ `fc ± 1`。开关级轨迹 `out/zw.nodes` 里这两条线各高 2 个半周期（T5 的两个相位），
+所以必须做边沿检测。
+
+与 Fenestra 的差别：它用 `SYNC * (DB == $20 / $60)` 在**取指时**计数（`INST22.GAL`），
+这里在**指令结束时**计数。正常代码下两者等价——JSR/RTS 自己的访存全在栈页 `$01xx`
+（固定区），被调者的第一条指令取指时窗口已经切好；差别只在"代码本身放在窗口里"的边角情形。
+不在 pad 级照搬 `SYNC * DB` 的原因：L2 模型里取指的第一个半周期 `din` 还是上一条指令的
+数据，而 `SYNC` 已经为高，照搬会重复计数。
+
+**实现**（`work/gen_seq.py` 的 `_zw_feature()`）：10 个状态位（`zw_fc[7:0]`、`zw_jsr_d`、
+`zw_rts_d`），在输出级每个半周期提交一次；`res` 为低时计数器清零；新增输出端口 `zw_sel`。
+**没有替换任何网表节点方程**，`ab_r` 在输出级改写。
+
+**可综合基线**（`work/gen_flat.py` 的 `_zw_feature()`，ASIC `gen/nl6502_flat_zw.v` 与
+FPGA `gen/fpga/nl6502_fpga_zw.v` 两个 flavour）：同一段语义落在平面核的输出级。
+行为模型在一个时钟块里"先让网络稳定、再在输出级读新节点"，可综合核做不到——latch array
+在时钟沿采样，cloud 在沿之后才稳定——所以：
+
+```
+zw_fc_n = !res ? 0 : (op-T5-jsr & ~zw_jsr_d) ? zw_fc + 1 : (op-T5-rts & ~zw_rts_d) ? zw_fc - 1 : zw_fc
+always @(posedge clk) if (!load) begin zw_fc <= zw_fc_n; zw_jsr_d <= nd[776]; zw_rts_d <= nd[0]; end
+assign ab = zw_sel_w ? {zw_fc_n + A7, A[6:0]} : A;      // A = 网表自己的 ab 节点
+```
+
+`zw_fc_n` 用**当前半周期已稳定的节点**组合算出、在下一个时钟沿进寄存器，输出直接用
+`zw_fc_n`：每个真实时钟沿之后，组合路径看到的状态与行为模型输出级那个"已经加过"的
+`zw_fc` 相同（自由跑时逐半周期等价）。寄存器只在 `!load` 时动——教师强制下 `load` 沿
+冻结计数器，否则每条记录都会被清零（§9.1）；FPGA flavour 里 latch array 的 `load` 接的是
+`rst`，核复位期间计数器同样冻结。**仍然没有替换任何网表节点方程**：
+`gen/nl6502_flat_zw.v` 里 `assign nd[...] = ...` 的每一行都与基线逐字相同。
+
+**门禁**（`cd work && python3 zw_gate.py`，约 4 分钟；平面核那一段是 10 s/条记录的开关级仿真）：
+
+| 检查 | 结果 |
+|---|---|
+| `FEAT=` 逐字节回到基线 | PASS（与 git HEAD 比） |
+| 两条尺子（`FEAT=zw`） | 自由跑 17244 / 教师强制 1966，与基线相同 |
+| 网表节点透明性 | 320/320 条记录的 `nd_dbg` 与基线逐位相同 |
+| 帧计数器 | 黄金轨迹 4 JSR / 4 RTS，模型 4/4 个脉冲，最多偏 1 个半周期，末值 0 |
+| 地址映射 | 320/320 条记录符合公式；其中 168 条与黄金地址一致，13 条落在窗口内 |
+| 复位 | 第 100 条记录（fc=2）后把 `res` 拉低一个边沿，fc → 0 |
+| 平面核 `FEAT=` 逐字节回到基线 | PASS（`nl6502_flat.v` / `fpga/nl6502_fpga.v` / `flat_residual.csv` 三个文件与 git HEAD 相同） |
+| 平面核接线 | PASS（1723 行 `assign nd[...] = ...` 与基线逐字相同；`zw_a` 取网表自己的 ab 节点；译码线 776/0） |
+| 特性块 ≡ 行为模型 | PASS（从 `nl6502_flat_zw.v` 原样抽出的块，用行为模型自己的节点逐半周期打拍：319/319 条记录的 `fc` / `zw_sel` / `ab` 与 `nl6502_seq_zw.v` 相同；`load` 沿不动计数器） |
+| 平面核内（第 41-48 条记录） | PASS（核里的块与抽出的块都符合公式；fc 0 → 1 = 第一条 JSR；`res` 拉低 → 0） |
+
+黄金轨迹 `out/zw.nodes` 是 `work/trace.c` 跑 `zw_gate.py` 里那个三层嵌套调用程序
+（入参走 `$80 → $00`、局部 `$40`、固定段 `$C0/$C1`，外加一次深度 0 的调用）得到的。
+门禁是**教师强制**的：L2 模型不能自由跑（183 个 residual 要从轨迹喂，自由跑误差会累积），
+所以没有"程序 + RAM 闭环"的 RTL 演示；闭环验证要等开关级仿真器上挂总线级的窗口电路。
+
+**综合代价**（`FEAT=zw OUT_SUFFIX=_zw python3 gen_flat.py` 后跑 `syn_xc7_zw.ys` /
+`syn_flat_asic_zw.ys`；Docker `hpretl/iic-osic-tools:latest`，Yosys 0.68，TR10 面积用
+`stat -liberty` 取）：
+
+| 流程 | 基线 | `FEAT=zw` | 差 |
+|---|---|---|---|
+| xc7（`synth_xilinx`） | 407 FDRE / 1492 LUT / 205 MUXF | 417 FDRE / 1502 LUT / 221 MUXF / 7 CARRY4 | +10 FDRE / +10 LUT / +16 MUXF / +7 CARRY4 |
+| TR10 1 µm（`synth` + `abc`） | 3592 单元 / 423 DFF / 5.307 mm² | 3690 单元 / 433 DFF / 5.476 mm² | +98 单元 / +10 DFF / +0.169 mm²（+3.2%） |
+
+10 个状态位 + 一个 8 位加减器 + 16 位选择器，符合预期。**注意**：README §1 记的
+394 FDRE / 1064 LUT / 78 MUXF 与 3108 单元 / 4.87 mm² 是旧版 yosys 的数，当前镜像复现不出来
+（同一份 RTL 在 Yosys 0.68 下是 407 FDRE / 1492 LUT / 205 MUXF、3592 单元 / 5.307 mm²），
+所以上表只报**同一镜像下的前后差**，不要和 README §1 的绝对数混着比。
+
+**已知限制**
+
+- 计数器**回绕**（74191 也是），没有 SPARC 那样的 window overflow 陷阱；超过 128 层是软件 bug。
+- 只有 JSR/RTS 改映射；IRQ/NMI/BRK/RTI **不开新窗口**（与 Fenestra6502 相同），
+  中断处理程序仍要自己保存/恢复它用到的窗口字节。
+- 可综合基线里没有给 `zw_fc` 单独做复位：ASIC 上电状态未定义，靠 `res` 引脚清零
+  （FPGA 的 `init` 值由综合器带进 bitstream）。
+- 可综合基线已加入（`FEAT=zw OUT_SUFFIX=_zw python3 gen_flat.py`，两个 flavour）；
+  `gen_synth.py` 的 latch array **不需要**改——它拿不到 `op-T5-jsr` / `op-T5-rts` / ab 节点
+  （那些在 `nl_cloud` / `nl_buf` 里），特性只能放在平面核的输出级。

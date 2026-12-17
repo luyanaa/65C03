@@ -1,0 +1,10 @@
+read_verilog /work/work/gen/nl6502_flat_zw.v /work/work/gen/nl_cloud.v /work/work/gen/nl_buf.v /work/work/gen/nl6502_synth_ff.v
+hierarchy -top nl6502_flat
+synth -top nl6502_flat -flatten
+read_liberty -lib /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+dfflibmap -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+abc -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+opt_clean -purge
+stat
+tee -o /work/work/gen/stat_flat_asic_zw.txt stat
+write_verilog -noexpr -noattr /work/work/gen/nl6502_flat_zw_mapped.v

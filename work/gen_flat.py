@@ -20,6 +20,24 @@ Two outputs:
                              di/do/oe (no tristate inside the core) and one extra
                              phase register implements the two-phase discipline
                              with a single clock (phase = clk/2).
+
+Enhancement switches (SPEC.md §9) work exactly as in work/gen_seq.py: read the
+environment variable FEAT, apply the feature at generation time, keep it off by
+default so that `FEAT=` reproduces the baseline byte for byte.  A feature is a
+dict with
+
+    'ports' : extra module ports (text)
+    'decl'  : declarations + the feature's own state and output logic
+    'ab'    : expression driving the whole address bus (default: one assign per
+              netlist ab node)
+
+There is no 'patch' key here: the flat core owns no node equation of its own
+(they live in nl_cloud / nl_buf / nl6502_synth_ff), so a feature that has to
+replace a netlist equation cannot be built in this generator -- it has to go
+through gen_seq.py.  The one implemented feature, `zw` (zero-page windows,
+§9.6), needs no patch: it adds state of its own and rewrites the address output.
+A feature's state is not a netlist latch, so `load` (the teacher-forcing crutch)
+must not touch it.
 """
 import csv
 import os
@@ -28,6 +46,72 @@ import sys
 from collections import defaultdict
 
 NODES = 1725
+
+# ---------------------------------------------------------------- features
+FEAT = [x for x in os.environ.get('FEAT', '').split(',') if x]
+# A feature never overwrites the baseline files: the output names get a suffix
+# (`FEAT=zw` -> gen/nl6502_flat_zw.v), which OUT_SUFFIX overrides.
+SUFFIX = os.environ.get('OUT_SUFFIX', '_' + '_'.join(FEAT) if FEAT else '')
+
+
+def _zw_feature(load_sig, ab_nodes, jsr, rts):
+    """FEAT=zw -- zero-page windows, after hatsugai/Fenestra6502 (SPEC.md §9.6).
+
+    Same semantics as work/gen_seq.py's _zw_feature(), in the shape the flat core
+    needs.  Zero page $00-$BF is a window that moves by 128 bytes per nesting
+    level; $C0-$FF and everything above $00FF stay put.  Physical address:
+
+        SEL  = A15..A8 == 0 and not (A7 and A6)          (ADDR22.GAL)
+        RA   = SEL ? {fc + A7, A6..A0} : A15..A0         (74283 + 74257)
+        phys = {SEL, RA}                                 (A16 = SEL, zw_sel)
+
+    fc is an 8 bit up/down frame counter: +1 on the rising edge of the netlist's
+    own end-of-instruction decode line op-T5-jsr, -1 on op-T5-rts (each is high
+    for the two half cycles of T5, hence the edge detect), cleared while the res
+    pin is low.
+
+    Timing.  The behavioural model updates everything inside one clocked block:
+    the network settles, then the output stage reads the *new* nodes.  A
+    synthesizable core cannot do that -- the latch array captures at the clock
+    edge and the cloud settles after it -- so the counter's next value is
+    computed combinationally from the settled nodes of the half cycle that is
+    ending (zw_fc_n), registered at the next edge, and used directly by the
+    output: after every real edge the combinational path sees the same state the
+    behavioural model has at its output stage.  The registers only move on a real
+    clock edge (`load` must not touch feature state, SPEC.md §9.1).
+    """
+    a = ', '.join('nd[%d]' % ab_nodes[i] for i in range(15, -1, -1))
+    return {
+        'ports': ['output zw_sel'],
+        'decl': [
+            '  // ---- FEAT_ZW: zero-page windows (after Fenestra6502), SPEC.md §9.6',
+            '  //      frame counter (2 x 74191) + adder (74283: fc + A7) + selector (74257)',
+            '  localparam ZW_FC_BITS = 8;',
+            "  reg [ZW_FC_BITS-1:0] zw_fc = {ZW_FC_BITS{1'b0}};   // nesting depth (wraps)",
+            "  reg zw_jsr_d = 1'b0, zw_rts_d = 1'b0;   // previous level of the two decode lines",
+            "  wire [15:0] zw_a = {%s};   // the netlist's own address bus" % a,
+            "  wire [ZW_FC_BITS-1:0] zw_fc_n = !res ? {ZW_FC_BITS{1'b0}} :"
+            "      (nd[%d] & ~zw_jsr_d) ? zw_fc + 1'b1 :" % jsr,
+            "      (nd[%d] & ~zw_rts_d) ? zw_fc - 1'b1 : zw_fc;" % rts,
+            "  wire [ZW_FC_BITS:0] zw_ba = zw_fc_n + {{(ZW_FC_BITS-1){1'b0}}, zw_a[7]};"
+            "   // adder: frame counter + A7",
+            "  wire zw_sel_w = (zw_a[15:8] == 8'h00) & ~(zw_a[7] & zw_a[6]);   // ADDR22.GAL SEL",
+            '  assign zw_sel = zw_sel_w;   // A16: 1 = zero-page window area ($10000 + ab)',
+            '  always @(posedge clk) if (!%s) begin   // load must not touch feature state'
+            % load_sig,
+            '    zw_fc <= zw_fc_n;',
+            '    zw_jsr_d <= nd[%d];' % jsr,
+            '    zw_rts_d <= nd[%d];' % rts,
+            '  end',
+        ],
+        'ab': 'zw_sel_w ? {zw_ba, zw_a[6:0]} : zw_a',
+    }
+
+
+FEATURE_BUILDERS = {'zw': _zw_feature}
+for _f in FEAT:
+    if _f not in FEATURE_BUILDERS:
+        sys.exit('FEAT %r is not in FEATURE_BUILDERS (see SPEC.md §9.1)' % _f)
 
 
 def read_ports(path):
@@ -94,6 +178,16 @@ def main():
             pad_out[nm] = nd
     print('pads: db=%s ab=%s' % (sorted(pad_in), len(pad_out)))
 
+    # node numbers of the signals a feature may look at (SPEC.md §9.6)
+    ab_nodes = {int(nm[2:]): nd for nm, nd in pad_out.items()}
+    nt = {}
+    for line in open('gen/name_table.csv'):
+        p = line.strip().split(',')
+        if len(p) >= 2 and p[0].isdigit():
+            nt[p[1]] = int(p[0])
+    jsr, rts = nt['op-T5-jsr'], nt['op-T5-rts']
+    print('features: %s' % (FEAT or 'none (baseline)'))
+
     owner = {}
     def take(nodes, who):
         got = 0
@@ -133,6 +227,10 @@ def main():
           % (len(loop_nodes), [names.get(x, '') for x in loop_nodes]))
 
     def emit(path, fpga):
+        # the signal that holds the latch array in reset / teacher forcing
+        load_sig = 'rst' if fpga else 'load'
+        feats = [FEATURE_BUILDERS[_f](load_sig, ab_nodes, jsr, rts) for _f in FEAT]
+        feat_ports = ''.join(', ' + p for f in feats for p in f.get('ports', []))
         with open(path, 'w') as f:
             f.write('// flat 6502 model: cloud(1096) + push-pull(123) + %d latches\n' % n_lat)
             f.write('// ownership: latch > buf > cloud > pad > residual\n')
@@ -143,14 +241,16 @@ def main():
                         '                    input clk0, input irq, input nmi, input res, input rdy, input so,\n'
                         '                    output [15:0] ab, output we, output sync,\n'
                         '                    input [%d:0] resid_in,\n'
-                        '                    output [409:0] q_dbg, output [1724:0] nd_dbg);\n' % (len(resid) - 1))
+                        '                    output [409:0] q_dbg, output [1724:0] nd_dbg%s);\n'
+                        % (len(resid) - 1, feat_ports))
             else:
                 f.write('module nl6502_flat(input clk, input rst, input load, input [409:0] q_init,\n'
                         '                    input [7:0] din, output [7:0] dout, output [7:0] oe,\n'
                         '                    input clk0, input irq, input nmi, input res, input rdy, input so,\n'
                         '                    output [15:0] ab, output we, output sync,\n'
                         '                    input [%d:0] resid_in,\n'
-                        '                    output [409:0] q_dbg, output [1724:0] nd_dbg);\n' % (len(resid) - 1))
+                        '                    output [409:0] q_dbg, output [1724:0] nd_dbg%s);\n'
+                        % (len(resid) - 1, feat_ports))
             f.write('  wire [%d:0] nd;\n' % (NODES - 1))
             f.write('  wire [%d:0] q;\n' % (n_lat - 1))
 
@@ -219,8 +319,16 @@ def main():
                         % (nd, k, k, k))
                 f.write('  assign dout[%d] = ~do_dn%d;\n' % (k, k))
                 f.write('  assign oe[%d] = do_up%d | do_dn%d;\n' % (k, k, k))
-            for nm, nd in sorted(pad_out.items()):
-                f.write('  assign ab[%d] = nd[%d];\n' % (int(nm[2:]), nd))
+            for feat in feats:
+                f.write('\n')
+                for line in feat.get('decl', []):
+                    f.write(line + '\n')
+            _ab = [feat['ab'] for feat in feats if 'ab' in feat]
+            if _ab:
+                f.write('\n  assign ab = %s;\n' % _ab[-1])
+            else:
+                for nm, nd in sorted(pad_out.items()):
+                    f.write('  assign ab[%d] = nd[%d];\n' % (int(nm[2:]), nd))
             for nm, nd in sorted(ext_in.items()):
                 f.write('  assign nd[%d] = %s;   // external pad %s\n' % (nd, nm, nm))
             f.write('  wire ' + ', '.join('do_up%d, do_dn%d' % (i, i) for i in range(8)) + ';\n')
@@ -229,14 +337,17 @@ def main():
             f.write('endmodule\n')
 
     os.makedirs('gen/fpga', exist_ok=True)
-    emit('gen/nl6502_flat.v', fpga=False)
-    emit('gen/fpga/nl6502_fpga.v', fpga=True)
-    with open('gen/flat_residual.csv', 'w', newline='') as f:
+    flat_v = 'gen/nl6502_flat%s.v' % SUFFIX
+    fpga_v = 'gen/fpga/nl6502_fpga%s.v' % SUFFIX
+    resid_csv = 'gen/flat_residual%s.csv' % SUFFIX
+    emit(flat_v, fpga=False)
+    emit(fpga_v, fpga=True)
+    with open(resid_csv, 'w', newline='') as f:
         w = csv.writer(f)
         w.writerow(['node', 'name', 'owner'])
         for nd in range(NODES):
             w.writerow([nd, names.get(nd, ''), owner.get(nd, 'resid')])
-    print('wrote gen/nl6502_flat.v, gen/fpga/nl6502_fpga.v, gen/flat_residual.csv')
+    print('wrote %s, %s, %s' % (flat_v, fpga_v, resid_csv))
 
 
 if __name__ == '__main__':
