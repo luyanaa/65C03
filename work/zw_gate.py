@@ -62,7 +62,7 @@ RESID_BASE, RESID_ZW = 'gen/flat_residual.csv', 'gen/flat_residual_zw.csv'
 BLOCK_TB, FLAT_TB = 'gen/tb_zw_block.v', 'gen/tb_zw_flat.v'
 DUMP = 'out/zw.nodes'
 CYCLES = 160
-WANT_FREE, WANT_FORCED = 15557, 1878
+WANT_FREE, WANT_FORCED = 12694, 1829
 # window of the full-core integration check: the flat core simulates at ~10 s
 # per record, so only the records around the first JSR (pulse at record 43) are
 # replayed through it; the whole trace is covered by the extracted block.

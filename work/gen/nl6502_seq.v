@@ -6265,6 +6265,72 @@ module nl6502_flat(input clk, input rst, input load, input [409:0] q_init, input
       v[1341] = d_316;
       v[1565] = d_372;
       settle;
+      // ---- L1 sub-phase 1/1: precharge (cclk -> VCC device, level 1)
+      v[13] = 1'b1;   // precharged bus bit
+      v[52] = 1'b1;   // precharged bus bit
+      v[121] = 1'b1;   // precharged bus bit
+      v[166] = 1'b1;   // precharged bus bit
+      v[315] = 1'b1;   // precharged bus bit
+      v[407] = 1'b1;   // precharged bus bit
+      v[413] = 1'b1;   // precharged bus bit
+      v[483] = 1'b1;   // precharged bus bit
+      v[493] = 1'b1;   // precharged bus bit
+      v[684] = 1'b1;   // precharged bus bit
+      v[833] = 1'b1;   // precharged bus bit
+      v[892] = 1'b1;   // precharged bus bit
+      v[991] = 1'b1;   // precharged bus bit
+      v[1001] = 1'b1;   // precharged bus bit
+      v[1108] = 1'b1;   // precharged bus bit
+      v[1150] = 1'b1;   // precharged bus bit
+      v[1160] = 1'b1;   // precharged bus bit
+      v[1188] = 1'b1;   // precharged bus bit
+      v[1242] = 1'b1;   // precharged bus bit
+      v[1282] = 1'b1;   // precharged bus bit
+      v[1287] = 1'b1;   // precharged bus bit
+      v[1299] = 1'b1;   // precharged bus bit
+      v[1302] = 1'b1;   // precharged bus bit
+      v[1336] = 1'b1;   // precharged bus bit
+      v[1405] = 1'b1;   // precharged bus bit
+      v[1437] = 1'b1;   // precharged bus bit
+      v[1473] = 1'b1;   // precharged bus bit
+      v[1503] = 1'b1;   // precharged bus bit
+      v[1539] = 1'b1;   // precharged bus bit
+      v[1630] = 1'b1;   // precharged bus bit
+      v[1651] = 1'b1;   // precharged bus bit
+      settle;
+      // ---- L1 sub-phase 1/1: evaluate (drivers, charge retention)
+      v[13] = d_4;
+      v[52] = d_16;
+      v[121] = d_33;
+      v[166] = d_44;
+      v[315] = d_72;
+      v[407] = d_101;
+      v[413] = d_103;
+      v[483] = d_120;
+      v[493] = d_121;
+      v[684] = d_169;
+      v[833] = d_203;
+      v[892] = d_220;
+      v[991] = d_242;
+      v[1001] = d_245;
+      v[1108] = d_264;
+      v[1150] = d_275;
+      v[1160] = d_277;
+      v[1188] = d_281;
+      v[1242] = d_288;
+      v[1282] = d_302;
+      v[1287] = d_305;
+      v[1299] = d_310;
+      v[1302] = d_311;
+      v[1336] = d_314;
+      v[1405] = d_326;
+      v[1437] = d_335;
+      v[1473] = d_346;
+      v[1503] = d_352;
+      v[1539] = d_365;
+      v[1630] = d_390;
+      v[1651] = d_395;
+      settle;
       // ---- outputs
       ab_r[0] = v[268];
       ab_r[1] = v[451];

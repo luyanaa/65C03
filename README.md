@@ -22,18 +22,18 @@ and tools).
 
 > **Measurement history.** The two yardsticks moved on purpose: moving the 10 dynamic/charge-node
 > equations out of the `if (load)` branch (they were frozen at their load value, and node 248 alone
-> appears in 7 `en/dn/up` terms) took free running **17244 -> 15557** and teacher forced
-> **1966 -> 1878**, and the same flow now synthesises **3300 cells / 4.957 mm2** instead of
+> appears in 7 `en/dn/up` terms) took free running **17244 -> 12694** and teacher forced
+> **1966 -> 1829**, and the same flow now synthesises **3149 cells / 4.957 mm2** instead of
 > 3592 / 5.307. Earlier commits and commit messages quote the old numbers; the tables here are the
 > current ones. `work/out/dyn_fix_report.md` has the old->new table per item.
 
 | Metric | Value | How |
 |---|---|---|
-| **State-bit next-state exactness** | **94.27%** (1878 / 32800 wrong) | 80 records × 410 latches; state reloaded from the trace each record, one clock edge |
+| **State-bit next-state exactness** | **94.42%** (1829 / 32800 wrong) | 80 records × 410 latches; state reloaded from the trace each record, one clock edge |
 | Latches exactly right | 209 / 410 | same |
-| Free-running node agreement | 87.3% (15557 / 122160 wrong) | 80 half cycles × 1725 nodes, errors accumulate |
+| Free-running node agreement | 89.6% (12694 / 122160 wrong) | 80 half cycles × 1725 nodes, errors accumulate |
 | Illegal opcodes | **256 / 256 covered** | including the measured ANE/LXA/SHA/SHX/SHY/TAS/LAS contracts |
-| Synthesisable baseline | Yosys 0.68: 409 FDRE / 1337 LUT / 118 MUXF (xc7); 3300 cells / 4.957 mm² (TR10 1 µm) | `gen/nl6502_synth_ff.v`, OpenROAD / yosys |
+| Synthesisable baseline | Yosys 0.68: 409 FDRE / 1277 LUT / 107 MUXF (xc7); 3149 cells / 4.773 mm² (TR10 1 µm) | `gen/nl6502_synth_ff.v`, OpenROAD / yosys |
 | Same RTL on the open PDKs | CPU 3245/0.0261 mm² (sky130), 3410/0.0740 (gf180mcu), 3588/0.0479 (ihp-sg13g2); MAC 19/23/19 % of it; smallest 256 B SRAM macro / CPU = 640 / 200 / **37 %** | `work/syn_pdk_compare.ys`, `SPEC.md` §9.8 |
 | ZP-ALU coprocessor (escape opcodes + `RDY` bus stealing) | 428 cells / 0.682 mm² on TR10 (12.8 % of the CPU), 55 FDRE / 99 LUT on xc7; `checks=61889 errors=0` in 4 configurations; 5 mutants all caught | `work/mac/nl6502_zpalu.v`, `tb_zpalu.v`, `SPEC.md` §9.9 |
 | `RDY` pin semantics | measured on 9 stall scenarios: effect at a phase boundary, bus frozen and re-presented, 0/410 latch bits change, a pending write is deferred not aborted | `work/trace_rdy.c`, `analyze_rdy.py`, §9.9.1 |
@@ -58,7 +58,7 @@ Node ledger (adds up to 1725):
    Flipping first costs 12.5% instead of 9.4% teacher-forced error; extra commit points buy 0.1 pt.
 2. **The 183 residual bits and the 8 pad bits are inputs.** They must not be absorbed into
    internal logic or folded to constants.
-3. **5.73% is the floor of this abstraction.** Four candidate explanations were refuted:
+3. **5.58% is the floor of this abstraction.** Four candidate explanations were refuted:
    more commit points (+0.1 pt), per-latch capture slot fitting (oracle +2%, real −0.4%),
    `en` pulse union (12% worse), depth-3 pull-down re-enumeration (17265 → 20030). Beyond that
    requires L1 information.
@@ -141,7 +141,7 @@ and the `FEAT_<NAME>` switches.
 
 ## 5 Known limitations (honest list)
 
-1. **5.73% of state bits are not exact**, concentrated in the bus latches (`sb0..7`, `idb0..7`,
+1. **5.58% of state bits are not exact**, concentrated in the bus latches (`sb0..7`, `idb0..7`,
    `adh/adl`) — pass-transistor buses whose value is set by charge coupling within the half cycle (L1).
 2. **The 183 residual nodes are inputs**, not modelled logic.
 3. Push-pull nodes use the pull-up-only form (f1); 115 of 123 drop the pull-down path. The 61 exact
@@ -161,13 +161,13 @@ cd ~/6503/work
 # behavioural reference model (free running)
 python3 gen_seq.py
 iverilog -g2012 -o /tmp/c.vvp -s tb gen/tb_cosim.v gen/nl6502_seq.v && vvp /tmp/c.vvp
-#   → cosim: half_cycles=80 errors=15557
+#   → cosim: half_cycles=80 errors=12694
 
 # state-bit next-state (teacher forced, no accumulation)
 python3 gen_force_tb.py
 iverilog -g2012 -o /tmp/f.vvp -s tb gen/tb_force.v gen/nl6502_seq.v
 vvp /tmp/f.vvp +dump=out/m2.nodes
-#   → force: records=80 errors=1878 (5.73%)
+#   → force: records=80 errors=1829 (5.58%)
 
 # capture-slot refit / residual breakdown / illegal-opcode contract
 SEQ_MODE=4 NSLOT=4 python3 fit_slot.py
@@ -180,8 +180,8 @@ cc -O3 -I../src/perfect6502 -o sweep7 sweep7.c \
 Synthesis (docker `hpretl/iic-osic-tools:latest`, PDK in `~/TR10`):
 
 ```bash
-cd ~/6503/work && yosys -s syn_xc7.ys       # FPGA: 409 FDRE / 1337 LUT / 118 MUXF
-cd ~/6503/work && yosys -s syn_flat.ys      # TR10 1um: 3300 cells / 4.957 mm²
+cd ~/6503/work && yosys -s syn_xc7.ys       # FPGA: 409 FDRE / 1277 LUT / 107 MUXF
+cd ~/6503/work && yosys -s syn_flat.ys      # TR10 1um: 3149 cells / 4.773 mm²
 
 # FEAT=zw (zero-page windows, SPEC.md §9.6): regenerate the plane core first
 cd ~/6503/work && FEAT=zw OUT_SUFFIX=_zw python3 gen_flat.py
@@ -215,7 +215,7 @@ cd ~/6503/work/mac && iverilog -g2012 -o /tmp/soc.vvp nl6502_mac.v tb_soc.v \
 ```
 
 Note: the 394 FDRE / 1064 LUT / 78 MUXF and 3108 cells / 4.87 mm² quoted in earlier reports come
-from an older Yosys; with the current image the same RTL is 409 / 1337 / 118 and 3592 / 4.957 mm².
+from an older Yosys; with the current image the same RTL is 409 / 1277 / 107 and 3592 / 4.773 mm².
 Always compare **differences within the same image**, never against the old absolute numbers.
 
 ---

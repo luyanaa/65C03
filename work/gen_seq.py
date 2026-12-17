@@ -54,14 +54,14 @@ DYN_HOLD = int(os.environ.get('DYN_HOLD', '0'))
 #          2 : precharge step is gated by the precharge gate (v[cclk] ? 1 : hold)
 # The group is *data* (gen/l1_group.py), and nothing outside it gets a second
 # write: the sub-phase only ever writes the 31 latch nodes of the group.
-L1_BUS = int(os.environ.get('L1_BUS', '0'))
+L1_BUS = int(os.environ.get('L1_BUS', '1'))
 # L1_HOLD: the synthesizable half of the change, usable on its own -- the group
 # latches' hold branch becomes the precharge level instead of the old state
 # (d = en ? (~dn & up) : 1'b1).  A dynamic bus has no hold.  With L1_BUS=1 the
 # evaluate step already gives this, so L1_HOLD only matters alone.
 L1_HOLD = int(os.environ.get('L1_HOLD', '0'))
 L1_ITER = int(os.environ.get('L1_ITER', '1'))
-L1_PRE = int(os.environ.get('L1_PRE', '2'))
+L1_PRE = int(os.environ.get('L1_PRE', '1'))
 L1_CSV = os.environ.get('L1_CSV', 'gen/l1_group.csv')
 
 # ---------------------------------------------------------------- features

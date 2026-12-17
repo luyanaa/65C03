@@ -186,8 +186,12 @@ It *saves* area rather than costing it (the only synthesizable content is the im
 `d = en ? (~dn & up) : 1'b1`), because the "bus in cone" substitution rewired zero terms. Off is
 byte-identical to the committed file (md5-verified) for two no-env regenerations and an explicit
 `L1_BUS=0`; on adds 66 lines and provably writes exactly the group's 31 state bits, nothing outside.
-Not shipped as the default yet: flipping it is a one-liner, but it moves both rulers and therefore the
-`zw_gate.py` constants and every number in this file, and that re-verification has not been done.
+**Shipped as the default.** `L1_BUS=1` and `L1_PRE=1` are the defaults now (L1_PRE=2 defaults to the
+clock-gated precharge and measures 12984 / 1861, so the shipped pair is the measured-best one). The
+headline figures in this file are therefore **12694 free / 1829 forced (5.58%)**, synthesising
+**3149 cells / 4.773 mm2** on TR10 and **409 FDRE / 1277 LUT / 107 MUXF** on xc7; `L1_BUS=0` restores
+the previous 15557 / 1878 / 3300 / 4.957 / 118 exactly, and that is the switch to use when comparing
+against anything measured before this commit.
 The remaining 196 group errors are a keeper-vs-precharge *ratio* pattern (all 8 `adh` in halves 7 and
 9) -- a level **below** the sub-phase, not a schedule defect.
 
