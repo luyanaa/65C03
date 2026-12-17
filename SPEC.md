@@ -198,3 +198,26 @@ work/gen_seq.py        读环境变量 FEAT（逗号分隔，如 FEAT=stz,bra）
 增强（改功能）和 PPA（改实现）**分开提交**，否则无法判断回归数字的变化归因于哪一边。
 PPA 允许改的：寄存器实现形式、门级重构、时钟树；不允许改的：§4 的三条硬约束、
 `LATCH_SLOT` 的相位关系、`resid_in`/`din` 的输入属性。
+
+### 9.5 PLA 文字表（加新指令的前提，已就绪 28/29）
+
+`gen/pla.v` 的 `lit[28:0]` 此前无人驱动；现已用 `gen/pla_table.csv` 的 **`literal_ids` 列**
+（存的是节点号）与 `pla.v` 的 `lit[...]` 一一配对恢复，结果在 `gen/pla_literals.csv`：
+
+```
+lit0=26  lit7=660  lit14=971  lit21=1328   lit1=156  lit8=690  lit15=996  lit22=1329
+lit2=194 lit9=702  lit16=1050 lit23=1384   lit3=328  lit10=790 lit17=1112 lit24=1394
+lit4=337 lit11=791 lit18=1125 lit25=1536   lit5=517  lit12=895 lit19=1182 lit26=1567
+lit6=603 lit13=909 lit20=1320 lit27=1576   lit28=UNRESOLVED
+```
+
+- **配对方法必须是 `literal_ids`（节点号）**，不能按 `literals`（文字名）：`op-store`、
+  `op-T3-branch` 两行的 term 在导出时被压缩，按名字配对会错位。
+- `lit28` 唯一未定：`op-branch-done` 把 1 个节点铺成 6 个 literal 位置，无法从名字反推。
+  **加新指令时不要使用 `lit28`**；它不影响现有 122 行的行为（那 122 行的等价性早已验证）。
+- 文字 = IR 位 / T 状态 / clock 的乘积，操作码正是经 `ir0..ir7` 进入。
+
+**加一条新译码行（以 STZ `0x64` 为例）**：`0x64 = 0110_0100`，即
+`notir7 · ir6 · ir5 · notir4 · notir3 · ir2 · notir1 · notir0` × 相应 T 拍，
+对应 literal 集合为 `{lit4/lit12(ir6), …}`（具体索引按上表取），
+再把这行挂到 `op-store` 一族的 store 通路上。之后走 §9.3 的四条门禁。
