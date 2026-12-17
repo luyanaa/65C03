@@ -562,16 +562,19 @@ Every instruction is 2 bytes: escape opcode + one zero-page operand. A destinati
 (8 bit, inside the coprocessor, set by `LDZ`) supplies the second address, so no instruction needs a
 third byte -- the CPU would otherwise fetch it as an opcode.
 
-| opcode | mnemonic | semantics | program cycles (`RDY_MODE=0/1`) |
-|---|---|---|---|
-| `$04` | `LDZ zp` | `D <- zp` | 2 / 2 (3 / 3 with the real `NOP zp` dummy read) |
-| `$44` | `MOVZ zp` | `ZP[D] <- ZP[zp]` | 4 / 5 |
-| `$64` | `ADDZ zp` | `ZP[D] <- ZP[D] + ZP[zp]` | 5 / 6 |
-| `$80` | `SUBZ zp` | `ZP[D] <- ZP[D] - ZP[zp]` | 5 / 6 |
-| `$82` | `INCW zp` | `ZP16[zp] <- ZP16[zp] + 1` | 6 / 7 |
-| `$89` | `DECW zp` | `ZP16[zp] <- ZP16[zp] - 1` | 6 / 7 |
-| `$C2` | `ADDW zp` | `ZP16[D] <- ZP16[D] + ZP16[zp]` | 8 / 9 |
-| `$E2` | `SUBW zp` | `ZP16[D] <- ZP16[D] - ZP16[zp]` | 8 / 9 |
+| opcode | mnemonic | shape | semantics | program cycles (measured, §9.9.6) |
+|---|---|---|---|---|
+| `$04` | `LDZ zp` | NOP zp | `D <- zp` | 3 |
+| `$44` | `ADDZ zp` | NOP zp | `ZP[D] <- ZP[D] + ZP[zp]` | 6 |
+| `$64` | `SUBZ zp` | NOP zp | `ZP[D] <- ZP[D] - ZP[zp]` | 6 |
+| `$80` | `MOVZ zp` | NOP # | `ZP[D] <- ZP[zp]` | 4 |
+| `$82` | `INCW zp` | NOP # | `ZP16[zp] <- ZP16[zp] + 1` | 6 |
+| `$89` | `DECW zp` | NOP # | `ZP16[zp] <- ZP16[zp] - 1` | 6 |
+| `$C2` | `ADDW zp` | NOP # | `ZP16[D] <- ZP16[D] + ZP16[zp]` | 8 |
+| `$E2` | `SUBW zp` | NOP # | `ZP16[D] <- ZP16[D] - ZP16[zp]` | 8 |
+
+(The RTL and the C reference agree on this map; an earlier draft of this table had `MOVZ` on `$44`,
+which is what the first RTL decode used -- the map above is the one that is implemented and measured.)
 
 Against the software forms: `ADDZ` 6 vs 11, `MOVZ` 5 vs 6 (**and `A` stays live**, which is the real
 win -- it removes the `PHA`/`PLA` pairs around a live accumulator), `INCW` 7 vs 13-16,
@@ -587,12 +590,61 @@ constant, not a rewrite.
 
 | | value |
 |---|---|
-| TR10 1 um (`work/syn_zpalu.ys`) | **428 cells / 0.682 mm²** = 11.9% / 12.8% of the CPU, 55 DFF |
-| xc7 | 55 FDRE, 99 LUT, 33 MUXF, 8 CARRY4 |
+| TR10 1 um (`work/syn_zpalu.ys`), `RDY_MODE=0` (default) | **439 cells / 0.685 mm²** = 12.2% / 12.9% of the CPU, 55 DFF |
+| xc7, `RDY_MODE=0` | 55 FDRE, 89 LUT, 28 MUXF, 8 CARRY4 |
 | structure | 8 states (3 bit), one 9-bit adder, `D`/`zp`/four operand bytes/carry = exactly the 55 inferred flops |
 | TB (`work/mac/tb_zpalu.v`) | `checks=61889 errors=0` in 4 configurations (both `RDY_MODE`, with and without the dummy read); compares the **whole zero page after every instruction** and the exact bus transaction list |
 | mutation check | 5 mutants (ADDZ writing `ZP[zp]`, dropped INCW carry, MOVZ clobbering `D`, `hold` tied low, inverted SUBW borrow) all FAIL -- and the first RTL version really did have a `hold` bug that the TB caught |
 | yosys `check` | 0 problems, no latch, no memory |
+
+#### 9.9.6 First golden trace: the coprocessor inside the C reference (implemented)
+
+The verification chain §9.9.5 item 0 demands is now built: the coprocessor exists twice -- as RTL
+(`work/mac/nl6502_zpalu.v`) and as a C state machine inside the switch-level simulator
+(`work/zpalu_c.c`), attached through a 22-line hook in `perfect6502.c`
+(`work/perfect6502_peripheral_hook.patch`, the clone under `src/` is not committed). The C side drives
+`rdy` (node 89) itself, performs its accesses on the same `memory[]`, and logs every bus transaction.
+
+**The stock simulator is untouched when the peripheral is off** (this is the rule that makes the
+trace trustworthy):
+
+```
+fcc11df4d837f46b7c469ccf5043c145  work/out/a20k.nodes   (AllSuiteA, 20 k cycles, committed file)
+fcc11df4d837f46b7c469ccf5043c145  pristine model + trace.c
+fcc11df4d837f46b7c469ccf5043c145  patched  model + trace.c
+fcc11df4d837f46b7c469ccf5043c145  patched  model + trace_zpalu --no-zpalu
+```
+
+and on the golden program's own image all four paths agree (`5d875627…`, 321 records x 216 B, `.arch`
+also identical). With the coprocessor on, the trace differs (`5db59bc3…`) -- as it must.
+
+**The cycle table in §9.9.3 is now measured on the netlist, not predicted**, and it settles the open
+question: the freeze happens on the cycle in progress (**`RDY_MODE=0`**), the hold window is the steal
+cycles only, and **two half cycles per stolen bus cycle** (one whole cycle) is the minimum that works
+-- with one half cycle the CPU runs ahead and the instruction is skipped (`57 halves / 7 violations`
+vs `56 halves / 0` for n=2; n=3/4 only cost more cycles). Both the RTL and the wrapper now default to
+`RDY_MODE=0`; with `RDY_MODE=1` the C model latches the **opcode** as the operand and writes `$EA`
+into the window (`dummy_read_bad=2`), so the old default was not conservative, it was wrong.
+
+**The RTL replays the golden log exactly.** `work/mac/tb_zpalu_replay.v` reads
+`out/zpalu_trans.txt` (`I`/`T`/`Z` lines) plus the program image and drives `nl6502_zpalu` through all
+28 transactions of the reference: `ZPALU-REPLAY: PASS`, 456 checks, 0 errors, 6 coprocessor-written
+bytes and 250 untouched bytes verified; corrupting one `T` byte makes it `MISMATCH … FAIL`.
+
+Regenerate (also documented in `work/out/zpalu_report.txt`):
+
+```bash
+cd src/perfect6502 && make perfect6502.o netlist_sim.o && cd ../..
+cd work && cc -O3 -I../src/perfect6502 -o /tmp/trace_zpalu trace_zpalu.c zpalu_c.c \
+   ../src/perfect6502/perfect6502.o ../src/perfect6502/netlist_sim.o
+/tmp/trace_zpalu - 0 160 out/zpalu 400 --log out/zpalu_trans.txt --save-image out/zpalu_prog.bin
+cd mac && iverilog -g2012 -o /tmp/r.vvp -s tb_zpalu_replay tb_zpalu_replay.v nl6502_zpalu.v \\
+  && vvp /tmp/r.vvp +log=../out/zpalu_trans.txt +image=../out/zpalu_prog.bin
+```
+
+Cost with the shipped default (`RDY_MODE=0`): **433 cells / 0.680 mm²** on TR10 (the identical
+netlist elaborated through `chparam` instead of the wrapper gives 439 / 0.685 -- that +-1.4% is this
+flow's own spread, not a design change); xc7 **55 FDRE / 89 LUT / 28 MUXF / 8 CARRY4**.
 
 #### 9.9.5 Open items (honest)
 

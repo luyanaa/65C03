@@ -1,0 +1,506 @@
+================================================================================
+ZP-ALU COPROCESSOR IN THE C REFERENCE -- the first golden trace that executes it
+================================================================================
+
+Files added (all uncommitted; nothing was committed or pushed):
+
+  work/zpalu_c.h              the peripheral's C interface
+  work/zpalu_c.c              the coprocessor: RTL state machine + netlist glue
+  work/trace_zpalu.c          the driver (.nodes/.io/.arch/.sum/.ram + I/T/Z log)
+  work/analyze_zpalu.py       independent checker of a run (PASS/FAIL line)
+  work/mac/tb_zpalu_replay.v  replays the C log against nl6502_zpalu.v
+  work/out/zpalu.*            the golden trace, its .io/.arch/.sum/.ram + image
+  work/out/zpalu_trans.txt    the transaction log (I/T/Z)
+  work/out/zpalu_analysis.txt output of analyze_zpalu.py (ZPALU-C: PASS)
+  work/out/zpalu_replay.txt   output of tb_zpalu_replay.v (ZPALU-REPLAY: PASS)
+  work/out/zpalu_report.txt   this file
+
+Modified (one additive hook, see §1):
+
+  src/perfect6502/perfect6502.c  +16 lines: `peripheral_half_hook`
+  src/perfect6502/perfect6502.h   +6 lines: its declaration
+
+  NOTE: src/perfect6502 is a git *submodule* (mist64/perfect6502 at 09fc542), so
+  those two files make the submodule working tree dirty (2 files, +22 lines,
+  0 deletions).  The parent repo only records the submodule as modified.
+
+  Also present and NOT mine: work/gen/rdy_mem.hex, work/gen/tb_rdy_cosim.v,
+  work/gen_rdy_cosim_tb.py (another agent's RDY work, untracked, untouched).
+
+  .gitignore gained 8 lines that hide the bulky *regenerable* artifacts
+  (work/out/zpalu.nodes/.io/.arch/.sum/.ram, zpalu_prog.bin, zpalu_analysis.txt,
+  zpalu_replay.txt).  The golden log work/out/zpalu_trans.txt and this report are
+  deliberately left visible.
+
+SPEC.md / README.md / MEMORY.md were not touched.
+
+================================================================================
+1. THE HOOK IN THE C REFERENCE
+================================================================================
+
+perfect6502.c gains one function pointer and two lines in step():
+
+    void (*peripheral_half_hook)(state_t *state, int old_clk) = 0;
+    ...
+    if (!clk) handleMemory(state);
+    if (peripheral_half_hook) peripheral_half_hook(state, clk);
+
+It is called once per half cycle, after the clock edge and after handleMemory(),
+with old_clk = 1 for phi1 (no bus access) and 0 for phi2 (the half in which the
+access above happened).  That is exactly the SoC port list of nl6502_zpalu.v:
+the block sees (ab, r/w, data, sync) of every bus cycle and drives the chip's
+pads -- in the C model, node 89 (rdy) -- with setNode().
+
+With the pointer at NULL -- the default, and what work/trace.c,
+work/trace_rdy.c and work/opcode_bus.c get without being changed -- step()
+executes the same instructions as before.
+
+================================================================================
+2. STOCK IS UNCHANGED -- md5 EVIDENCE
+================================================================================
+
+2a. A trace that already existed in the repo, reproduced by both models.
+
+The committed work/out/a20k.nodes (AllSuiteA at $4000, 20000 cycles, 40000
+records -- the command in work/README.md) was re-generated three times; all
+four agree:
+
+  md5 fcc11df4d837f46b7c469ccf5043c145  /tmp/a20k/stk.nodes      pristine model, trace.c
+  md5 fcc11df4d837f46b7c469ccf5043c145  /tmp/a20k/mod.nodes      patched model, trace.c
+  md5 fcc11df4d837f46b7c469ccf5043c145  /tmp/a20k/zp_off2.nodes  patched model, trace_zpalu --no-zpalu
+  md5 fcc11df4d837f46b7c469ccf5043c145  work/out/a20k.nodes      the committed file
+
+  "pristine" = git archive of the submodule HEAD (09fc542) into /tmp/stock, so
+  perfect6502.o there is md5 30d24c23a65a1494e5f0d3ab17b4aad7 and
+  netlist_sim.o d908ee33f7647ed40262a7979f209c88;  the patched build is
+  perfect6502.o 6410480c403de02bb748bd573c4afb8c, netlist_sim.o unchanged
+  (same md5) -- i.e. only perfect6502.c/.h moved, and the trace did not.
+
+2b. The coprocessor's own program, four ways, on the same 64K RAM image
+    (work/out/zpalu_prog.bin, 65536 bytes, md5 9a56bed09e7e77c67d2683938be70ffe):
+
+  md5 5d87562746394ac6ae45055c49ea767a  f_stock.nodes  pristine model + trace.c
+  md5 5d87562746394ac6ae45055c49ea767a  f_mod.nodes    patched model + trace.c
+  md5 5d87562746394ac6ae45055c49ea767a  f_rdy.nodes    pristine model + trace_rdy.c
+  md5 5d87562746394ac6ae45055c49ea767a  f_off.nodes    patched model + trace_zpalu --no-zpalu
+  69336 bytes each = 321 records x 216 bytes.
+  .arch, all four: md5 edc7827fb235e5ff15eb96f3ab298c21.
+
+  So THE ONE RULE holds: with the coprocessor disabled, work/trace_zpalu.c
+  reproduces trace.c and trace_rdy.c byte for byte on the same RAM.  (For a
+  partial image trace_zpalu fills with $00 like trace.c, not with $EA like
+  trace_rdy.c -- that is why 2a and 2b both compare like with like.)
+
+2c. And it is not vacuous: the same program *with* the coprocessor produces a
+    different trace, as it must:
+
+  md5 5db59bc3990a92031eec7d280e5cdc14  work/out/zpalu.nodes   (coprocessor on)
+  md5 5d87562746394ac6ae45055c49ea767a  f_off.nodes            (coprocessor off)
+
+================================================================================
+3. THE GOLDEN TRACE
+================================================================================
+
+  work/out/zpalu.nodes       5db59bc3990a92031eec7d280e5cdc14  69336 B (321x216)
+  work/out/zpalu.io          cd8174061c6f74adf2f69715b310f5b6
+  work/out/zpalu.arch        f2cd5594e5bc81d7682af7daffe0e5d0
+  work/out/zpalu.sum         5d1b1f889da7c8048400f012ffeb542d
+  work/out/zpalu.ram         eb65ba4d8f1a6522ce052896e052ed82  (64K RAM dump)
+  work/out/zpalu_trans.txt   5464b21dfc0d5fae4716350717a3c14f  (I/T/Z log)
+  work/out/zpalu_prog.bin    9a56bed09e7e77c67d2683938be70ffe  (the 64K image)
+
+160 whole cycles = 320 half cycles (< 400 as asked), record 0 after reset plus
+one record per half cycle; run again it produces the same md5 (it was produced
+twice from two different builds of the same sources).
+
+The program (27 bytes at $4000, 2 bytes per escape; the escapes are written with
+the RTL's opcode map, see §8.1):
+
+  $4000  A9 55  LDA #$55          \  set up two zero-page cells
+  $4002  85 20  STA $20           |
+  $4004  A9 11  LDA #$11          |
+  $4006  85 21  STA $21           /
+  $4008  04 30  LDZ  $30          D = $30                0 stolen
+  $400A  80 32  MOVZ $32          ZP[$30] <- $F0         2 stolen
+  $400C  44 34  ADDZ $34          $F0 + $20 = $10        3 stolen
+  $400E  64 36  SUBZ $36          $10 - $30 = $E0        3 stolen
+  $4010  82 FF  INCW $FF          $20FF + 1 = $2100      4 stolen  (zp+1 wraps to $00)
+  $4012  89 E0  DECW $E0          $2000 - 1 = $1FFF      4 stolen  (borrow into the high pass)
+  $4014  C2 40  ADDW $40          $02E0 + $0220 = $0500  6 stolen  (carry into the high pass)
+  $4016  E2 42  SUBW $42          $0500 - $0130 = $03D0  6 stolen
+  $4018  4C 18 40  JMP $4018      halt loop, 3 cycles
+
+  zero page after the run (work/out/zpalu.ram): $30=$D0 $31=$03 $FF=$00 $00=$21
+  $E0=$FF $E1=$1F, and the two cells the CPU set up: $20=$55 $21=$11.
+  All 8 changed bytes are in the log's Z lines; 28 transactions in 8
+  instructions, of which 11 are writes (the other 17 are reads).
+
+  The .nodes bitmap itself carries the stall: node 89 (rdy) is low in 56 of the
+  320 records (decode node 89 from the 216-byte records -- analyze_zpalu.py §7
+  does this and finds 0 of 320 records disagreeing with the .io).
+
+  work/out/zpalu.sum is the run's own account; these are its lines, verbatim:
+
+    half_cycles_hooked=320
+    hold_halves=56
+    stalls=7
+    frozen_cpu_cycles=28
+    cpu_moved_in_steal=0
+    dummy_read_ok=3
+    dummy_read_bad=0
+    dptr=30
+
+  (7 of the 8 escapes stall; LDZ never asserts rdy, as the RTL says. 28 frozen
+  phi2 accesses = 28 stolen bus cycles.  dummy_read_ok=3: the three "NOP zp"
+  escapes really do present a read of ZP[operand] in their third cycle.)
+
+================================================================================
+4. ITEM 4 -- HOW MANY CYCLES EACH ESCAPE OPCODE REALLY TAKES
+================================================================================
+
+Measured from work/out/zpalu.io (one bus cycle = 2 halves: phi1 with no access
+and phi2, the half in which perfect6502 performs the access).  "cpu halves" are
+the halves in which rdy was high before the step, "stall halves" the halves with
+rdy low; the sum is the distance from the instruction's opcode fetch to the next
+opcode fetch, which is its program cost.  Numbers copied from
+work/out/zpalu_analysis.txt §3.
+
+  opcode  RTL mnemonic  what the CPU actually does   cpu_h  stall_h  total_h  program
+                                                                              cycles
+  $04     LDZ           NOP zp: fetch, oper, ZP read   6      0        6        3
+  $80     MOVZ          NOP #:  fetch, oper            4      4        8        4
+  $44     ADDZ          NOP zp: fetch, oper, ZP read   6      6       12        6
+  $64     SUBZ          NOP zp: fetch, oper, ZP read   6      6       12        6
+  $82     INCW          NOP #:  fetch, oper            4      8       12        6
+  $89     DECW          NOP #:  fetch, oper            4      8       12        6
+  $C2     ADDW          NOP #:  fetch, oper            4     12       16        8
+  $E2     SUBW          NOP #:  fetch, oper            4     12       16        8
+                                                       38     56       94       47
+
+  i.e. the answer in one line:
+
+    program cycles = (3 for $04/$44/$64 because "NOP zp" really spends a third
+    cycle on its dummy read, 2 for the five "NOP #" opcodes) + stolen cycles,
+    and each stolen bus cycle costs one whole CPU cycle = 2 half cycles.
+
+  Opcode     halves of CPU activity   halves of stall   total halves   cycles
+  $04 LDZ            6                      0                 6           3
+  $80 MOVZ           4                      4                 8           4
+  $44 ADDZ           6                      6                12           6
+  $64 SUBZ           6                      6                12           6
+  $82 INCW           4                      8                12           6
+  $89 DECW           4                      8                12           6
+  $C2 ADDW           4                     12                16           8
+  $E2 SUBW           4                     12                16           8
+
+Consequences, stated against the two documents:
+
+  * SPEC §9.9.3's table gives 2+stolen (RDY_MODE=0) and 3+stolen (RDY_MODE=1)
+    uniformly.  Neither column is what this chip does: the CPU's real cost is
+    per *addressing form* (3 for the three NOP-zp escapes, 2 for the five NOP-#
+    ones), and the stall is then exactly the stolen cycles.  For $04/$44/$64 the
+    measured 3 + stolen happens to equal SPEC's RDY_MODE=1 column, for a reason
+    that has nothing to do with RDY_MODE -- it is the dummy read.
+  * nl6502_zpalu.v's header predicts RDY_MODE=0 -> 2+stolen for all eight.  It
+    is right for the five NOP-# opcodes and one too low for $04/$44/$64, because
+    the RTL starts stealing in the dummy-read cycle (see §8.2).
+  * work/mac/tb_zpalu.v's own cross-reference ("RDYMODE=0 CPU_LAG=0 DUMMY_ZP=1
+    -> LDZ 3, MOVZ 4, ADDZ/SUBZ 6, INCW/DECW 6, ADDW/SUBW 8") is exactly the
+    measured column above.  That is a prediction of the TB, now a measurement of
+    the netlist.
+
+4b. WHICH RDY_MODE
+
+   RDY_MODE = 0, and it is measured in two steps:
+
+   (i)  the semantics: rdy low during the phi1 half of cycle C means C is not
+        started -- the CPU keeps the previous (address, R/W) pair and repeats it
+        once per phi2 (SPEC §9.9.1, and see §6 here).  So a hold seen in cycle C
+        freezes C: CPU_LAG = 0.
+
+   (ii) with CPU_LAG = 0 a hold that also covers the operand cycle defers that
+        cycle, so the byte on the bus while the block sits in ST_OPND is the
+        *opcode*, not the operand.  Run it:
+
+          /tmp/trace_zpalu - 0 160 /tmp/rm1 0 --rdy-mode 1  (the RTL's RDY_MODE=1
+                                                           hold expression)
+
+        and the log starts
+
+          I 4008 04 30       LDZ, correct (RDY_MODE=1 excludes OP_LDZ)
+          I 400A 80 80       MOVZ, operand = $80 = the OPCODE, not $32
+          T 0080 1 EA        ... so it reads ZP[$80] (the $EA sled)
+          T 0030 0 EA        ... and writes $EA to ZP[$30]
+
+        the run ends with $30 = $EA instead of $D0 and dummy_read_bad = 2.
+
+   RDY_MODE=1 is therefore wrong on this chip and the RTL's default (1) should
+   be changed to 0 -- flagged here, not changed: RTL and docs are the user's.
+
+================================================================================
+5. ITEM 3 -- HOW MUCH HOLD IS NEEDED (measured, and the address bus is frozen)
+================================================================================
+
+The block enters ST_S1 at the phi2 edge of the CPU's last own cycle (the dummy
+read for $04/$44/$64, the operand fetch for the other five).  hold = is_step is
+then combinational, so rdy goes low before the next phi1, and stays low for the
+whole of every stolen bus cycle.  That is 2 half cycles per stolen bus cycle --
+one whole CPU cycle, the cycle the block owns.
+
+The knob --hold-halves <n> sets the window to n halves per stolen bus cycle
+instead of 2 (0 = the model, which is also exactly n = 2):
+
+  n   final ZP[$30]  ZP[$31]   rdy-low halves  CPU moved while the block owned
+                                                             the bus (must be 0)
+  0   D0            03        56                0        <- the model
+  1   90            01        15                7        <- CPU runs ahead
+  2   D0            03        56                0        <- identical to 0
+  3   D0            03        84                0        <- correct, 1 wasted cycle/steal
+  4   D0            03       112                0        <- correct, 2 wasted cycles/steal
+
+  (--hold-halves 2 gives md5 5db59bc3990a92031eec7d280e5cdc14, identical to the
+  model's own .nodes, so 2 is not "close enough", it is the same run.)
+
+WHY 2 AND NOT 1.  Same instruction (MOVZ $32 at $400A), two runs, columns are
+ab, the data bus, sync, the block's state after the half (0 idle, 2 = S1, 3 =
+S2) and whether the block owned the bus in that half:
+
+  n = 1 (too short)                 n = 2 (the model)
+  half 44 ab=400B db=80 sync=0      44 ab=400B db=80 sync=0   <- zst=1, operand cycle
+  half 45 ab=400B db=32 sync=0      45 ab=400B db=32 sync=0   <- zst=2, operand read at phi2
+  half 46 ab=400B db=32 sync=0      46 ab=400B db=32 sync=0   \
+  half 47 ab=400B db=32 sync=0      47 ab=400B db=32 sync=0    | the CPU re-presents
+  half 48 ab=400C db=32 sync=1 <--  48 ab=400B db=32 sync=0    | 400B once per phi2:
+  half 49 ab=400C db=44 sync=1 <--  49 ab=400B db=32 sync=0   /  the bus is frozen
+  half 50 ab=400D db=44 sync=0      50 ab=400C db=32 sync=1   <- released, next fetch
+
+  with n = 1 the CPU presented the *next opcode fetch* at $400C (sync=1) in
+  halves 48/49 while the block was still in ST_S2 and owned the bus in both
+  halves (steal = 1; zst = 3 after half 48, and ST_S2 was still the state that
+  emitted half 49's write before it returned to idle).
+
+  Consequence in that run: the $44 at $400C was never executed at all (there is
+  no I line for it), the chain became $F0 -> $C0 instead of $F0 -> $10 -> $E0,
+  and the run ended with $30=$90 $31=$01.  The driver counts this by itself
+  (cpu_moved_in_steal = 7) instead of hoping somebody looks.
+
+FROZEN ADDRESS BUS, per instruction, read off work/out/zpalu.io
+(work/out/zpalu_analysis.txt §4): every phi2 of every stall window presents
+exactly one (ab, rw) pair:
+
+  PC 400A  400B rw=1   (MOVZ, frozen on its operand fetch)
+  PC 400C  0034 rw=1   (ADDZ, frozen on its own dummy read of ZP[$34])
+  PC 400E  0036 rw=1   (SUBZ)
+  PC 4010  4011 rw=1   (INCW, frozen on its operand fetch)
+  PC 4012  4013 rw=1   (DECW)
+  PC 4014  4015 rw=1   (ADDW)
+  PC 4016  4017 rw=1   (SUBW)
+
+and the half-by-half window for the ADDZ at $400C (analysis §5), where zst is
+the block's state after the half and steal says it owned the bus:
+
+  half  clk0->  mem  ab    db  rw  sync  pc    rdy_bef  zst  steal
+    52   1->0     0  400D  44   1    0  400D     1      1     0   CPU: operand fetch
+    53   0->1     1  400D  34   1    0  400D     1      1     0   CPU reads the operand
+    54   1->0     0  0034  34   1    0  400E     1      1     0   CPU: the dummy read
+    55   0->1     1  0034  20   1    0  400E     1      2     0   CPU reads ZP[$34]=$20
+    56   1->0     0  0034  20   1    0  400E     0      2     1   frozen, block in S1
+    57   0->1     1  0034  20   1    0  400E     0      3     1   block reads $34
+    58   1->0     0  0034  20   1    0  400E     0      3     1   frozen
+    59   0->1     1  0034  20   1    0  400E     0      4     1   block reads $30
+    60   1->0     0  0034  20   1    0  400E     0      4     1   frozen
+    61   0->1     1  0034  20   1    0  400E     0      0     1   block writes $30
+    62   1->0     0  400E  20   1    1  400E     1      0     0   released, next fetch
+
+  (ab = $0034 and rw = 1 for all six frozen halves: same address, same R/W,
+  once per phi2 -- the CPU never moved.  The block's own addresses are not on
+  the CPU's address bus at all: it reads memory[] directly.)
+
+================================================================================
+6. THE TRANSACTION LOG
+================================================================================
+
+Format (one event per line, replayable with $fscanf -- work/mac/tb_zpalu_replay.v
+does exactly that):
+
+  I <pc_hex4> <opcode_hex2> <operand_hex2>   header before each instruction
+  T <addr_hex4> <rw> <data_hex2>             rw 0 = write, 1 = read, in the
+                                             order the coprocessor drives them
+  Z <addr_hex4> <data_hex2>                  every zero-page byte that changed
+
+Excerpt, verbatim, work/out/zpalu_trans.txt lines 5-8 and 13-17 (ADDZ and
+INCW; the ... stands for the SUBZ at lines 9-12):
+
+  I 400C 44 34          ADDZ $34, D = $30
+  T 0034 1 20           S1: read ZP[$34]      -> blo = $20
+  T 0030 1 F0           S2: read ZP[$30]      -> alo = $F0
+  T 0030 0 10           S3: write ZP[$30] = $F0 + $20 = $10
+  ...
+  I 4010 82 FF          INCW $FF   (ZP16[$FF] = $20FF)
+  T 00FF 1 FF           S1: read ZP[$FF]      -> blo = $FF
+  T 0000 1 20           S2: read ZP[$00]      -> bhi = $20   (zp+1 wrapped)
+  T 00FF 0 00           S3: write ZP[$FF] = $FF + 1 = $00, carry registered
+  T 0000 0 21           S4: write ZP[$00] = $20 + carry = $21
+
+The whole Z section:
+
+  Z 0000 21     Z 0020 55     Z 0021 11     Z 0030 D0
+  Z 0031 03     Z 00E0 FF     Z 00E1 1F     Z 00FF 00
+
+Check of the log, independent of the C model (work/analyze_zpalu.py, plain
+Python integers, transaction order S1..SN, run against the image):
+
+  28 transactions checked against the reference: 0 mismatching instruction(s)
+  zero page rebuilt from the trace: 11 coprocessor writes + 2 CPU writes
+  changed zero-page bytes (8), Z lines match
+  ZPALU-C: PASS  checks=81 errors=0        (work/out/zpalu_analysis.txt)
+
+================================================================================
+7. DOES THE C MODEL MATCH THE RTL?
+================================================================================
+
+work/mac/tb_zpalu_replay.v reads the C model's log with $fscanf, drives
+work/mac/nl6502_zpalu.v through the same eight instructions (a 64K RAM model,
+the SoC bus mux, the CPU frozen whenever hold is high), and compares the stolen
+transactions one by one:
+
+  ZPALU-REPLAY: 8 instructions, 28 transactions (0 mismatching), 456 checks, 0 errors
+  ZPALU-REPLAY: PASS                                  (work/out/zpalu_replay.txt)
+
+  it also checks that every zero-page byte the coprocessor did not write is
+  unchanged (250 bytes) and that the 6 bytes it did write hold the last value
+  the RTL drove.
+
+  NOT vacuous: changing one write-data byte in the log (T 0030 0 10 -> 11) gives
+    MISMATCH 400c $44 #2: RTL 0030 rw=0 data=10, log 0030 rw=0 data=11
+    ZPALU-REPLAY: FAIL
+
+  per instruction, the RTL with RDY_MODE=0 costs (same testbench):
+    $04 2 cycles   $80 4   $44 5   $64 5   $82 6   $89 6   $C2 8   $E2 8  = 44
+  against the C model's 47 (3, 4, 6, 6, 6, 6, 8, 8).  The three cycles are the
+  difference in §8.2, not a mismatch in the datapath.
+
+================================================================================
+8. WHAT DOES NOT MATCH THE RTL (reported, not silently fixed)
+================================================================================
+
+8.1 THE OPCODE MAP DISAGREES BETWEEN THE RTL AND SPEC §9.9.3
+
+  nl6502_zpalu.v (its decode() and its own header table) and tb_zpalu.v use:
+
+    $04 LDZ   $80 MOVZ   $44 ADDZ   $64 SUBZ   $82 INCW   $89 DECW
+    $C2 ADDW  $E2 SUBW
+
+  SPEC.md §9.9.3 (and the task text) say:
+
+    $04 LDZ   $44 MOVZ   $64 ADDZ   $80 SUBZ   $82 INCW   $89 DECW
+    $C2 ADDW  $E2 SUBW
+
+  MOVZ/ADDZ/SUBZ are permuted.  This is not a detail: a program written to
+  SPEC's table executes ADDZ where MOVZ was meant and vice versa.  All three are
+  legal 2-byte NOP escape opcodes, so the CPU executes whatever byte is there
+  without complaint -- what comes out is the wrong arithmetic (and, since $80 is
+  a "NOP #" and $44/$64 are "NOP zp", also the wrong cycle count).
+  work/zpalu_c.c follows the *RTL* (that is what a reference model is for), and
+  the golden program above is written with the RTL's map.  One of the two has to
+  be changed; the docs are the user's, so nothing here is changed.
+
+8.2 THE RTL STEALS THE "NOP zp" DUMMY READ; THIS MODEL LETS THE CPU FINISH IT
+
+  For $04/$44/$64 the CPU has three bus cycles (fetch, operand, read of
+  ZP[operand] -- measured: work/out/opcode_bus_report.txt).  In the RTL with
+  RDY_MODE=0, hold goes high one cycle after the operand fetch, i.e. exactly in
+  that dummy-read cycle, so the block's S1 *replaces* it.  The C reference waits
+  one more cycle (one bit, `dummy_wait`, no extra state) and starts in the cycle
+  after, because the task's protocol says the CPU executes its own cycles first.
+  Cost: +1 cycle per such instruction (LDZ 3 not 2, ADDZ/SUBZ 6 not 5) -- this
+  is the whole 44 vs 47 above.  Everything else is identical, byte for byte, as
+  §7 shows.  The RTL's `busy` is also one cycle shorter here.
+
+  Note the *ordering* choice is safe either way for these three opcodes (a
+  dummy read has no side effect), so this is a cost difference, not a
+  correctness difference.  It is however what makes the cycle numbers equal to
+  tb_zpalu.v's DUMMY_ZP=1 prediction.
+
+8.3 RDY_MODE: SEE §4b -- the RTL's default (1) cannot work on this chip.
+
+(Also worth knowing, not a difference: the RTL's LDZ never asserts hold, and
+neither does this model; and the RTL's state count is 8 -- this model keeps the
+same 8 states and does not add a ninth, the extra wait is a separate bit.)
+
+================================================================================
+9. REPRODUCE EVERYTHING (exact commands, from /home/debian/6503)
+================================================================================
+
+Build (the objects are the submodule's own Makefile, so -Werror -Wall applies):
+
+  cd src/perfect6502 && make perfect6502.o netlist_sim.o && cd ../..
+  cd work
+  cc -O3 -I../src/perfect6502 -o /tmp/trace_zpalu trace_zpalu.c zpalu_c.c \
+     ../src/perfect6502/perfect6502.o ../src/perfect6502/netlist_sim.o
+
+The golden trace, its log and its image (this one command regenerates
+work/out/zpalu.nodes, .io, .arch, .sum, .ram, work/out/zpalu_trans.txt and
+work/out/zpalu_prog.bin; all seven md5s in §3 come from it):
+
+  /tmp/trace_zpalu - 0 160 out/zpalu 400 --log out/zpalu_trans.txt \
+                   --save-image out/zpalu_prog.bin
+
+Then:
+
+  python3 analyze_zpalu.py out/zpalu out/zpalu_trans.txt out/zpalu_prog.bin
+  cd .. && iverilog -g2012 -o /tmp/replay.vvp -s tb_zpalu_replay \
+       work/mac/tb_zpalu_replay.v work/mac/nl6502_zpalu.v && \
+       vvp /tmp/replay.vvp +log=work/out/zpalu_trans.txt \
+                          +image=work/out/zpalu_prog.bin
+
+Stock-comparison commands behind §2:
+
+  # pristine model
+  mkdir -p /tmp/stock && cd src/perfect6502 && git archive HEAD | tar -x -C /tmp/stock && cd /tmp/stock
+  gcc -O3 -c -o perfect6502.o perfect6502.c -I. && gcc -O3 -c -o netlist_sim.o netlist_sim.c -I.
+  cd /home/debian/6503/work
+  cc -O3 -I../src/perfect6502 -o /tmp/trace_stock_i trace.c netlist_sim_i.c /tmp/stock/perfect6502.o
+  cc -O3 -I../src/perfect6502 -o /tmp/trace_rdy_stock trace_rdy.c /tmp/stock/perfect6502.o /tmp/stock/netlist_sim.o
+  cc -O3 -I../src/perfect6502 -o /tmp/trace_mod_i trace.c netlist_sim_i.c ../src/perfect6502/perfect6502.o
+
+  IMG=work/out/zpalu_prog.bin       # 64K image: no fill-byte difference possible
+  /tmp/trace_stock_i $IMG 0 160 /tmp/f_stock 400
+  /tmp/trace_mod_i   $IMG 0 160 /tmp/f_mod   400
+  /tmp/trace_rdy_stock $IMG 0 160 /tmp/f_rdy 400 - 0 work/gen/latch_slot.csv
+  /tmp/trace_zpalu   $IMG 0 160 /tmp/f_off 400 --no-zpalu
+  md5sum /tmp/f_*.nodes             # 5d87562746394ac6ae45055c49ea767a x4
+
+  # the committed a20k trace
+  /tmp/trace_stock_i src/FPGA-netlist-tools/6502-test-code/AllSuiteA.bin 0x4000 20000 /tmp/a20k/stk 40000
+  /tmp/trace_mod_i   src/FPGA-netlist-tools/6502-test-code/AllSuiteA.bin 0x4000 20000 /tmp/a20k/mod 40000
+  /tmp/trace_zpalu   src/FPGA-netlist-tools/6502-test-code/AllSuiteA.bin 0x4000 20000 /tmp/a20k/zp 40000 --no-zpalu
+  md5sum /tmp/a20k/*.nodes work/out/a20k.nodes    # fcc11df4d837f46b7c469ccf5043c145 x4
+
+Diagnostics used in §4b/§5:
+
+  /tmp/trace_zpalu - 0 160 /tmp/rm1 0 --log /tmp/rm1.log --rdy-mode 1
+  /tmp/trace_zpalu - 0 160 /tmp/sw1 0 --hold-halves 1     # 7 "CPU moved" violations
+  /tmp/trace_zpalu - 0 160 /tmp/sw3 0 --hold-halves 3
+
+================================================================================
+10. NOT DONE / OPEN
+================================================================================
+
+  * RDY_MODE is still 1 in work/mac/nl6502_zpalu.v.  §4b measures that it must
+    be 0; the RTL is the user's, so it is only reported.
+  * The opcode-map disagreement (§8.1) needs a decision in SPEC.md §9.9.3 or in
+    the RTL -- not both.
+  * No new opcode has a netlist path: the eight escapes are legal NOPs and the
+    coprocessor is outside the netlist, so the CPU model is still bit-exact (the
+    a20k md5 above is that statement).  What the golden trace buys is the
+    peripheral's own microcode, not a new CPU instruction.
+  * Only one program is traced.  The escape *plumbing* is exercised by
+    tb_zpalu.v's 2000-operation random sweep at RTL level, and the C side by the
+    8 instructions here; a random C-side sweep against analyze_zpalu.py would be
+    the next step if this model is to be trusted beyond this program.
+  * The stall window was only measured in the situation this program produces:
+    the last CPU-owned cycle before the stall is always a read.  A stalled
+    *write* would be re-issued once per phi2 (SPEC §9.9.1) -- harmless for RAM,
+    but nothing here tests it, and the escape opcodes never write.
+================================================================================

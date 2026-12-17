@@ -6,3 +6,19 @@ work/*.vvp
 work/out/trace_rdy_*
 work/out/opcode_bus*
 !work/out/*_report.txt
+
+# ZP-ALU coprocessor reference model (deterministic; see work/trace_zpalu.c)
+# the golden log work/out/zpalu_trans.txt and work/out/zpalu_report.txt stay visible
+work/out/zpalu.nodes
+work/out/zpalu.io
+work/out/zpalu.arch
+work/out/zpalu.sum
+work/out/zpalu.ram
+work/out/zpalu_prog.bin
+work/out/zpalu_analysis.txt
+work/out/zpalu_replay.txt
+work/out/zpalu.nodes
+work/out/zpalu.io
+work/out/zpalu.arch
+work/out/zpalu.sum
+work/out/zpalu.ram

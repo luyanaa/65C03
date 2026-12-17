@@ -84,6 +84,13 @@ Any change in either number means the model was broken (or deliberately improved
 - `RDY` semantics are measured, not assumed (`work/trace_rdy.c`): boundary effect, bus frozen and
   re-presented every phi2, state survives, pending writes deferred. The one thing still open is which
   `RDY_MODE` the real integration needs.
+- **The chain is closed for data instructions**: the coprocessor lives in `perfect6502.c` too
+  (`work/zpalu_c.c`, hook patch in `work/`), the golden trace `out/zpalu.nodes` + `out/zpalu_trans.txt`
+  exists, and the RTL replays it exactly (`tb_zpalu_replay`, 456 checks). `RDY_MODE=0` and a 2-half
+  hold per stolen cycle are measured facts now, not parameters. Do not re-open them without a new
+  measurement.
+- **Still open**: the instruction-level cosim of CPU+coprocessor (the L2 core following a trace in
+  which `rdy` moves) -- that is the `gen_rdy_cosim_tb.py` line of work, not the coprocessor.
 - **The verification chain is now sharp** (SPEC §9.9.5 item 0): the L2 model replays the PC and the
   instruction length (`pipeT2out`/`pipeT-SYNC` are residual inputs), so the golden trace must be
   produced by the C simulator **with the coprocessor already inside `handleMemory`**. Plug the same

@@ -5,11 +5,11 @@
 // as work/mac/mac_array.v for the MAC's IMPL).  Ports are identical to
 // nl6502_zpalu; the parameter is the only difference.
 //
-// RDY_MODE is passed straight through, defaulting to 1, the module default: hold
-// covers the operand cycle as well, the only setting that cannot silently let
-// the CPU run ahead of the bus while the RDY semantics of the netlist are still
-// unmeasured.  work/syn_zpalu.ys synthesises both values (`chparam -set
-// RDY_MODE 0` for the one-cycle-cheaper variant) through this same wrapper, so
+// RDY_MODE is passed straight through, defaulting to 0, the module default: the
+// hold window is the steal cycles only, which is what the switch-level reference
+// measured (SPEC.md §9.9.6 -- with RDY_MODE=1 the C model latches the opcode as
+// the operand).  work/syn_zpalu.ys synthesises both values (`chparam -set
+// RDY_MODE 1` for the longer-hold variant) through this same wrapper, so
 // the two numbers differ in the RTL and not in the flow -- ABC gives ~1% fewer
 // cells for the identical netlist if the top is the bare chparam'd module
 // instead, which is why both blocks go through this file.
@@ -17,7 +17,7 @@
 // this block has a single implementation, there is nothing to choose.
 `timescale 1ns/1ps
 module zpalu_array #(
-    parameter integer RDY_MODE = 1
+    parameter integer RDY_MODE = 0
 )(
     input  wire        clk,
     input  wire        rst,

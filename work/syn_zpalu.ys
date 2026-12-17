@@ -31,7 +31,7 @@
 #
 # The numbers this prints are pasted into the header of work/mac/nl6502_zpalu.v.
 
-log "===== zpalu RDY_MODE=1 (default) : TR10 1um (synth + dfflibmap + abc) ====="
+log "===== zpalu default (RDY_MODE=0) : TR10 1um (synth + dfflibmap + abc) ====="
 read_verilog /work/work/mac/zpalu_array.v /work/work/mac/nl6502_zpalu.v
 hierarchy -top zpalu_array
 proc; opt -fast; check
@@ -46,7 +46,7 @@ stat -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
 
 design -reset
 
-log "===== zpalu RDY_MODE=0 : TR10 1um (same flow) ====="
+log "===== zpalu same design via chparam (elaboration-path spread) : TR10 1um ====="
 read_verilog /work/work/mac/zpalu_array.v /work/work/mac/nl6502_zpalu.v
 hierarchy -top zpalu_array -chparam RDY_MODE 0
 proc; opt -fast; check
@@ -61,7 +61,7 @@ stat -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
 
 design -reset
 
-log "===== zpalu RDY_MODE=1 (default) : xc7 (synth_xilinx -family xc7) ====="
+log "===== zpalu default (RDY_MODE=0) : xc7 (synth_xilinx -family xc7) ====="
 read_verilog /work/work/mac/zpalu_array.v /work/work/mac/nl6502_zpalu.v
 hierarchy -top zpalu_array
 proc; opt -fast; check
@@ -71,7 +71,7 @@ stat
 
 design -reset
 
-log "===== zpalu RDY_MODE=0 : xc7 (same flow) ====="
+log "===== zpalu same design via chparam : xc7 (same flow) ====="
 read_verilog /work/work/mac/zpalu_array.v /work/work/mac/nl6502_zpalu.v
 hierarchy -top zpalu_array -chparam RDY_MODE 0
 proc; opt -fast; check

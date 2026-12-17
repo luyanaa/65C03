@@ -1,0 +1,49 @@
+diff --git a/perfect6502.c b/perfect6502.c
+index 1960438..0d6cf2c 100644
+--- a/perfect6502.c
++++ b/perfect6502.c
+@@ -147,6 +147,19 @@ handleMemory(void *state)
+ 
+ unsigned long cycle;
+ 
++/* Optional peripheral in the memory path (work/zpalu_c.c, the zero-page ALU
++ * coprocessor of work/mac/nl6502_zpalu.v).  NULL is the default and the whole
++ * hook is then one load-and-branch: the model is stock and its traces are
++ * byte-identical (md5 evidence in work/out/zpalu_report.txt).
++ *
++ * It is called once per half cycle, after the clock edge and after
++ * handleMemory(), with `old_clk` = the clk0 value before the edge: 1 = phi1
++ * (no bus access), 0 = phi2 (the half in which the access above happened).
++ * A peripheral can therefore see the (address, R/W, data) of every bus cycle
++ * and drive the chip's input pads -- including rdy -- exactly like the RTL
++ * block in a real SoC would. */
++void (*peripheral_half_hook)(state_t *state, int old_clk) = 0;
++
+ void
+ step(void *state)
+ {
+@@ -160,6 +173,9 @@ step(void *state)
+ 	if (!clk)
+ 		handleMemory(state);
+ 
++	if (peripheral_half_hook)
++		peripheral_half_hook(state, clk);
++
+ 	cycle++;
+ }
+ 
+diff --git a/perfect6502.h b/perfect6502.h
+index 211df4e..63c80c3 100644
+--- a/perfect6502.h
++++ b/perfect6502.h
+@@ -20,4 +20,10 @@ extern unsigned char readIR(state_t *state);
+ 
+ extern unsigned char memory[65536];
+ extern unsigned long cycle;
++
++/* Optional peripheral in the memory path (work/zpalu_c.c + work/zpalu_c.h).
++ * NULL -- the default -- leaves the model exactly stock: step() then runs the
++ * same instructions as before the hook existed.  See work/out/zpalu_report.txt
++ * for the md5 evidence that a trace is byte-identical with it left at NULL. */
++extern void (*peripheral_half_hook)(state_t *state, int old_clk);
+ //extern unsigned int transistors;

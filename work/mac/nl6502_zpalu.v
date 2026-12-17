@@ -67,19 +67,23 @@
 // cycles owned by this block, the escape instruction itself costs the CPU
 // fetch + operand = 2 cycles)
 //
-//   instruction  stolen  program cycles         program cycles
-//                        RDY_MODE = 1 (default)  RDY_MODE = 0
-//   LDZ            0      2                      2
-//   MOVZ           2      5                      4
-//   ADDZ/SUBZ      3      6                      5
-//   INCW/DECW      4      7                      6
-//   ADDW/SUBW      6      9                      8
+//   instruction  stolen  program cycles (RDY_MODE=0, the default and the mode
+//                        measured on the switch-level reference)
+//   LDZ $04        0      3      (the NOP zp dummy read is real, see below)
+//   MOVZ $80       2      4
+//   ADDZ $44       3      6
+//   SUBZ $64       3      6
+//   INCW $82       4      6
+//   DECW $89       4      6
+//   ADDW $C2       6      8
+//   SUBW $E2       6      8
 //
-//   Both columns are measured too (tb_zpalu.v prints them per opcode):
-//   RDY_MODE=1 -> 3+stolen, RDY_MODE=0 -> 2+stolen.  A real 6502 spends a third
-//   cycle on the dummy read of a "NOP zp" (0x04/0x44/0x64); the stall starts in
-//   that cycle, so whether it is swallowed is a property of the chip's RDY
-//   input, not of this block (tb_zpalu.v has -DDUMMY_ZP for that model).
+//   RDY_MODE=1 -> one cycle more per instruction (2+stolen, 3+stolen).  Which
+//   one is right was decided by putting this block into the C reference
+//   (work/zpalu_c.c, SPEC.md §9.9.6): the netlist freezes on the cycle in
+//   progress, i.e. RDY_MODE=0.  With RDY_MODE=1 the C model latches the OPCODE
+//   as the operand and writes garbage -- so 1 is not "conservative", it is
+//   wrong.  tb_zpalu.v still sweeps both.
 //
 // MICRO-SEQUENCER: 8 states (3 bits), no microcode ROM -- every state emits a
 //   fixed micro-operation and only the bus-address / ALU selects depend on the
@@ -94,7 +98,7 @@
 //   on TR10, SPEC.md §9.6 -- this block is outside the netlist, so the numbers
 //   are additive.)
 //
-//   target     RDY_MODE=1 (default)            RDY_MODE=0 (cheaper, see A3)
+//   target     RDY_MODE=0 (default, correct)   RDY_MODE=1 (see A3)
 //   TR10 1um   428 cells / 681930 um^2         439 cells / 684817 um^2
 //              = 0.682 mm^2, 55 DFF, 31.0% seq = 0.685 mm^2, 55 DFF, 30.9% seq
 //              11.9% of the CPU cells,          12.2% / 12.9% of the CPU
@@ -186,7 +190,7 @@ module nl6502_zpalu #(
     // A5. rst is active high and synchronous (as in nl6502_mac); the chip's RES
     //     is active low, so the SoC inverts.
     // =====================================================================
-    parameter integer RDY_MODE = 1
+    parameter integer RDY_MODE = 0   // 0 = measured pairing with the netlist (SPEC.md §9.9.6)
 )(
     input  wire        clk,
     input  wire        rst,       // active high, synchronous
