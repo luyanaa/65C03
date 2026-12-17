@@ -23,7 +23,7 @@ and tools).
 > **Measurement history.** The two yardsticks moved on purpose: moving the 10 dynamic/charge-node
 > equations out of the `if (load)` branch (they were frozen at their load value, and node 248 alone
 > appears in 7 `en/dn/up` terms) took free running **17244 -> 12694** and teacher forced
-> **1966 -> 1829**, and the same flow now synthesises **3149 cells / 4.957 mm2** instead of
+> **1966 -> 1829**, and the same flow now synthesises **3149 cells / 4.773 mm2** instead of
 > 3592 / 5.307. Earlier commits and commit messages quote the old numbers; the tables here are the
 > current ones. `work/out/dyn_fix_report.md` has the old->new table per item.
 
