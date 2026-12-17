@@ -29,7 +29,29 @@ OUT = os.environ.get('SEQ_OUT', 'gen/nl6502_seq.v')
 SEQ_MODE = int(os.environ.get('SEQ_MODE', '4'))
 CITER = int(os.environ.get('COMMIT_ITER', '2'))
 DOUBLE = int(os.environ.get('DOUBLE', '0'))
-ENUNION = int(os.environ.get('ENUNION', '0'))  # latch captures if en was high anywhere in the half cycle   # commit every slot twice (ripple)
+ENUNION = int(os.environ.get('ENUNION', '0'))
+
+# ---------------------------------------------------------------- features
+# Enhancement switches (SPEC.md §9).  A feature is a set of "node -> replacement
+# equation" patches applied at generation time; it must be *off by default*, so
+# `FEAT=` reproduces the baseline byte for byte (17244 free / 1966 teacher-forced).
+#
+# To add a feature:
+#   1. put its patch in FEATURES below: {name: {'N<node>': '<expr over v[]/en*/d_*>'}}
+#   2. give it a gate in work/ (single-instruction case + the two regression runs)
+#   3. document it in SPEC.md §9.2 next to the other candidates
+# A feature patch may only replace node equations, never the schedule (§4).
+FEAT = [x for x in os.environ.get('FEAT', '').split(',') if x]
+# PLANNED: features that already have an RTL switch (=0) but no patch yet, so the
+# name is reserved and synthesis sees a constant to optimise on.  A patch is still
+# required to enable one -- see the FEAT validation below.
+PLANNED = ['stz', 'bra']
+FEATURES = {
+    # 'stz': {'N...': '...'}   # 65C02 STZ: decode row + zero source, see SPEC.md §9.2
+}
+for _f in FEAT:
+    if _f not in FEATURES:
+        sys.exit('FEAT %r has no patch in FEATURES (see SPEC.md §9.1)' % _f)  # latch captures if en was high anywhere in the half cycle   # commit every slot twice (ripple)
 
 flat, cloud, buf, ff = (open(f).read() for f in (FLAT, CLOUD, BUF, FF))
 
@@ -288,6 +310,12 @@ for name, rhs in cloud_w.items():
     item['W' + name] = rewrite(rhs, cloudview=True)
 for name, rhs in ff_wire.items():
     item['W' + name] = rewrite(rhs)
+for _f in FEAT:
+    for _key, _expr in FEATURES[_f].items():
+        if _key not in item:
+            sys.exit('FEAT %s: %s is not a node equation' % (_f, _key))
+        item[_key] = _expr
+print('features: %s' % (FEAT or 'none (baseline)'))
 for k, rhs in lat_next.items():
     if latch_class.get(k) == 'toggle':
         item['D%d' % k] = '~v[%d]' % q_map[k]     # clock chain: inverts each phase
@@ -516,6 +544,9 @@ w.append("  localparam [%d:0] DYN_INIT = %d'b%s;  // clock chain / hold node ini
          % (len(dyn_vec) - 1, len(dyn_vec), dyn_vec))
 w.append("  localparam [7:0] ANE_CONST = 8'hC0;  // floating-bus level (variant, see header)")
 w.append("  localparam [7:0] LXA_CONST = 8'h00;")
+for _f in sorted(set(PLANNED) | set(FEATURES)):
+    w.append("  localparam FEAT_%s = %d;  // enhancement switch (SPEC.md §9)"
+             % (_f.upper(), 1 if _f in FEAT else 0))
 w.append('  reg [1724:0] v;')
 w.append('  reg [409:0] nq;')
 if l_items:

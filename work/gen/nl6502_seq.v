@@ -49,6 +49,8 @@ module nl6502_flat(input clk, input rst, input load, input [409:0] q_init, input
   localparam [12:0] DYN_INIT = 13'b0001010000000;  // clock chain / hold node init
   localparam [7:0] ANE_CONST = 8'hC0;  // floating-bus level (variant, see header)
   localparam [7:0] LXA_CONST = 8'h00;
+  localparam FEAT_BRA = 0;  // enhancement switch (SPEC.md §9)
+  localparam FEAT_STZ = 0;  // enhancement switch (SPEC.md §9)
   reg [1724:0] v;
   reg [409:0] nq;
   reg cn_0, cn_3, cn_4, cn_5, cn_6, cn_8, cn_10, cn_11, cn_14, cn_16, cn_17, cn_19;
