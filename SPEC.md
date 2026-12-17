@@ -404,8 +404,25 @@ carry/borrow instead of signed overflow and is never saturated.
 |---|---|---|
 | `tb_mac.v` | directed corner cases (sign rows, wrap, both saturation rails, borrow, sticky clear, STAT) + 300 random MACs, both impls side by side | `checks=317 errors=0` |
 | `tb_mac_exh.v` | all 65536 operand pairs, unsigned **and** signed, both impls = 131072 MACs | `errors=0` (`MAC EXHAUSTIVE: PASS`) |
+| `tb_soc.v` `-DGEN_ONLY` | the exact bus protocol of the CPU (window steal, `mem[$C0]` untouched, STAT/OVF, reserved addresses, readback outside the window), both impls | `checks=25 errors=0` for both |
+| `tb_soc.v` CPU mode | `nl6502_flat` + RAM + MAC executing a hand-assembled program from `$4000` | **not runnable today** — see below |
 
-The reference in both testbenches is Verilog integer arithmetic, not a copy of the RTL.
+The reference in the unit testbenches is Verilog integer arithmetic, not a copy of the RTL.
+
+**Why there is no CPU-level program test.** The two yardsticks in §7 are not a free-running core: the
+model is *seeded* through `load`/`q_init` from a golden record, and the 183 residual nodes are inputs
+(SPEC §5, README §5). The gate-level core does run under iverilog (`gen/tb_cosim.v`, which is slow:
+1725 nodes with 27 combinational loops, so a full 80-half-cycle pass takes minutes, not seconds), but
+only with `resid_in` driven from the trace — there is no closed loop
+"CPU + RAM + program" anywhere in this repo, and adding one would mean modelling the residue, which
+is the L1 work that was deliberately out of scope. So the MAC is verified at the bus protocol level
+(`tb_soc.v -DGEN_ONLY`, which drives the identical memory model, window decode and timing) and the
+program-level test stays on the TODO list until the residue is modelled.
+
+**Integration rule found by `tb_soc.v`:** the CPU never stalls (`rdy` is tied high by the system), so
+with `IMPL="serial"` a program must poll `STAT.busy` before reading ACCL/ACCH — at the array's
+1-cycle latency the same program is correct without polling. Either poll, or drive `rdy` from
+`busy` in the SoC wrapper; the MAC does not pretend to be single-cycle when it is not.
 
 **Cost.** The MAC is additive: the CPU keeps its own area (the netlist is untouched), so the numbers
 below are simply added to the baseline of §9.6's table.
