@@ -805,3 +805,35 @@ next commit, not part of this one.
 Until then the honest status of the coprocessor is: **silicon semantics verified against the netlist'
 s own C model (the authoritative reference), RTL verified transaction-by-transaction against that
 model's log, but the RTL *pair* (CPU + coprocessor) cannot be co-simulated.**
+
+### 9.10 Architectural contract vs node fidelity (gate 4, and a correction)
+
+The "trust the synthesis" plan re-scoped the comparison from 1725 nodes to the 26 signals that any
+system actually depends on: `ab0..15`, `db0..7`, `rw`, `sync`, sampled once per phi2 memory-access half
+(each phi2 detected by the model's own `clk2out` node 421, which matched the trace in every half of
+every trace). Instruments: `work/gen_pad_cosim.py`, `work/analyze_pad_cosim.py`,
+`work/gen_pad_corpus.py`.
+
+| trace | halves | phi2 samples | contract mismatches | contract % | node % |
+|---|---|---|---|---|---|
+| `m2` (AllSuiteA, 80 halves) | 80 | 1040 | 650 | 62.50% | 10.39% |
+| `klaus` (functional test, 600 halves) | 600 | 7800 | 5632 | 72.21% | 12.58% |
+| `sweep256` (230-opcode sweep, 600 halves) | 600 | 7800 | 5744 | 73.64% | 13.44% |
+| **total** | 1280 | 16640 | **12026** | **72.27% wrong (27.73% correct)** | 12.85% wrong |
+
+**This contradicts the prediction made when the gate was set up** ("contract fidelity will be far
+better than 89.6%"). It is worse -- and it is worse for a specific, already-measured reason: the
+first contract failure is the address latch holding the *previous* address (`m2` half 8, `ab0`, with 7
+of 16 ABL/ABH bits stale, one per wrong pad), and the same instrument had already shown that on the
+no-stall control `AB_rtl(h) == AB_trace(h-1)` in **399/399** halves. In other words the model looks
+like it is **registered one half cycle late** relative to how this TB samples it, which would turn most
+of the 72.27% into an alignment artefact rather than a wrong value. That has NOT been measured yet:
+run the same comparison with the model sampled at `h+1` (and the reverse) before drawing any
+conclusion. Until that is done, the honest statement is "27.73% at the sampling convention currently
+used, cause unidentified but with a strong one-half-cycle-skew candidate".
+
+Two facts that do survive the skew question: `rw`/`sync` are exact on `m2` (0/40, 0/40) but not on
+`klaus` (`rw` 0/300 - i.e. no phi2 sample matches), which itself smells of the same offset; and the
+`db` pads are **not in the 1725-node compare list at all** (they are model inputs, `v[db]=din`), so
+this gate is the first one that measures them -- 208/219 of the `m2` db mismatches are `x`, i.e. the
+model's data bus is undriven where the trace has a value.

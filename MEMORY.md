@@ -135,3 +135,13 @@ Any change in either number means the model was broken (or deliberately improved
 - Still L1-adjacent and still not modelled: `pcl`/`pch` (charged through a pass gate, two hops) and the
   keeper/precharge ratio (the 196 remaining group errors). The AB-pad defect at half 7 is separate and
   unaffected.
+
+## Contract fidelity is 27.7% at the current sampling convention -- NOT the 90% I predicted
+
+Gate 4 (SPEC 9.10) says the model reproduces the 26 architectural signals on 27.73% of 640 phi2
+samples across three netlist traces, while scoring 87.15% on nodes. The first failure is the address
+latch holding the previous address, and the same instrument earlier found AB_rtl(h) == AB_trace(h-1)
+in 399/399 halves -- so a one-half-cycle registration skew is the prime suspect and it is
+**unmeasured**. Do that first; do not conclude anything about the model from 27.7% until it is done.
+Also note db0..7 are not in the 1725-node compare at all (they are inputs), so this is the first gate
+that ever looked at the data bus.
