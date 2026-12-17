@@ -1,0 +1,7 @@
+variant,label,env,free,forced,forced_pct,nodes_with_errors,first_half,first_node,first_name,group_errors,group_share_pct,asic_cells,asic_mm2,fdre,lut,muxf
+base,baseline (committed),(none),15557,1878,5.73,618,2,13,adh6,793,5.1,3300,4.956985,409,1337,118
+l1hold,L1_HOLD=1 only (the synthesizable half),L1_HOLD=1,15439,1878,5.73,618,2,13,adh6,763,4.9,3149,4.773191,409,1277,107
+l1pre0,L1_BUS=1 L1_PRE=0 (re-evaluate only),L1_BUS=1 L1_PRE=0 L1_ITER=1,14926,1861,5.67,621,2,109,n_109,579,3.9,,,,,
+l1pre2,L1_BUS=1 L1_PRE=2 (clock-gated precharge),L1_BUS=1 L1_PRE=2 L1_ITER=1,12984,1861,5.67,615,2,109,n_109,211,1.6,,,,,
+l1pre1i2,L1_BUS=1 L1_PRE=1 L1_ITER=2,L1_BUS=1 L1_PRE=1 L1_ITER=2,12694,1829,5.58,608,2,109,n_109,196,1.5,3149,4.773191,409,1277,107
+l1ship,L1_BUS=1 L1_PRE=1 L1_ITER=1 (shipped variant),L1_BUS=1 L1_PRE=1 L1_ITER=1,12694,1829,5.58,608,2,109,n_109,196,1.5,3149,4.773191,409,1277,107

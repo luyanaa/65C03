@@ -22,3 +22,6 @@ work/out/zpalu.io
 work/out/zpalu.arch
 work/out/zpalu.sum
 work/out/zpalu.ram
+work/synth_l1/
+work/out/ab_probe.nd
+work/out/ab_probe.txt

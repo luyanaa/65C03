@@ -1,0 +1,52 @@
+gen_l1_group.py -- L1 precharged-bus group (generated, not hand-typed)
+
+criterion: a node with a device to VCC gated by a clock-chain node (gen/loop_rule.csv rule=togg: dpc7_SS(654), cp1(710), cclk(943)) and no static pull-up.
+clock-gated rail devices overall: 32 precharge (-> VCC) + 36 clamp (-> VSS)
+
+group: 32 precharged nodes; 31 are model state (latches), 1 not state
+  buses: {'adh': 8, 'adl': 8, 'idb': 8, 'sb': 8}
+  not state: sb0(residual)
+  precharge device: [('cclk', 1)]
+  keepers (anti-precharge clamp, same node): ['', '0/ADL0', '0/ADL1', '0/ADL2', 'dpc28_0ADH0', 'dpc29_0ADH17']
+  slots of the 31 latches: [0]
+  q indices: 4 16 33 44 72 101 103 120 121 169 203 220 242 245 264 275 277 281 288 302 305 310 311 314 326 335 346 352 365 390 395
+
+extracted equations (gen/nl6502_synth_ff.v), per node:
+  up terms with the precharge gate as a bare term: 31 of 32
+  precharge gate also in the enable:                 31 of 32
+  (up,dn) term counts: [(0, 0), (5, 5), (7, 6), (7, 7), (8, 7), (12, 11), (13, 12)]
+  gates per node (pass gates): [4, 6, 7, 11, 12]
+
+consumers (latches whose next-state expression reads the node):
+  adh6   node   13  feeds  2 latches  314 367
+  adh1   node   52  feeds  0 latches  
+  sb0    node   54  feeds  2 latches  101 264
+  adl6   node  121  feeds  0 latches  
+  sb5    node  166  feeds  4 latches  120 129 259 352
+  adh3   node  315  feeds  0 latches  
+  adh0   node  407  feeds  0 latches  
+  adl0   node  413  feeds  1 latches  273
+  adh5   node  483  feeds  0 latches  
+  idb7   node  493  feeds  0 latches  
+  adl3   node  684  feeds  0 latches  
+  idb6   node  833  feeds  1 latches  314
+  idb4   node  892  feeds  1 latches  326
+  idb1   node  991  feeds  0 latches  
+  sb7    node 1001  feeds  4 latches  121 333 358 365
+  idb0   node 1108  feeds  0 latches  
+  sb1    node 1150  feeds  4 latches  16 47 242 290
+  adh4   node 1160  feeds  2 latches  232 326
+  sb3    node 1188  feeds  4 latches  72 311 362 403
+  adl2   node 1242  feeds  1 latches  158
+  adl1   node 1282  feeds  1 latches  247
+  sb2    node 1287  feeds  0 latches  
+  adl7   node 1299  feeds  0 latches  
+  idb3   node 1302  feeds  0 latches  
+  sb6    node 1336  feeds  0 latches  
+  sb4    node 1405  feeds  0 latches  
+  adl4   node 1437  feeds  0 latches  
+  idb2   node 1473  feeds  1 latches  305
+  idb5   node 1503  feeds  0 latches  
+  adh7   node 1539  feeds  0 latches  
+  adl5   node 1630  feeds  0 latches  
+  adh2   node 1651  feeds  2 latches  122 305
