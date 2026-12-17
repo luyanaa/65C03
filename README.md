@@ -237,3 +237,15 @@ cd ~/6503/work && yosys -s syn_flat.ys     # TR10 1um：3108 单元 / 4.87 mm²
 | 定义可综合模块的边界 | `SPEC.md` |
 
 约定：新发现写进**脚本 docstring** 与 `SPEC.md`，不再新建 markdown 过程记录。
+
+---
+
+## 8 许可证
+
+本项目（生成器、RTL、测试台、文档）以 **Apache License 2.0** 发布，见 `LICENSE`。
+
+**关于网表来源**：模型由 visual6502 / perfect6502 的晶体管网表推导而来，该网表数据由
+Greg James、Brian Silverman、Barry Silverman 以 **CC BY-NC-SA 3.0**（署名—非商业—相同方式共享）
+发布。网表本身不在本仓库内（`src/` 下的克隆仅作本地参考、不纳入提交）。
+若要把本模型用于**商业用途**，需要自行取得网表数据的相应授权——Apache-2.0 只覆盖本项目
+自己写的代码与文档，不改变上游数据集的条款。
