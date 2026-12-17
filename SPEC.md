@@ -148,6 +148,11 @@ Conclusion: **5.99% is the floor of the "one commit per half cycle" abstraction*
 
 ### 7.5 Still open
 
+- The branch-decision fanout (`v[1544]`) and the instruction-length outputs (`resid_in[2]`,
+  `resid_in[52]`) are missing from the extraction, so the model cannot decide a branch or a length;
+  see §9.9.5 item 0 for the measurements. This blocks every branch/"BRA"/BLT feature.
+
+
 - Nodes 695 / 700 are charge nodes classified as combinational (`q_C34_619` is 100% wrong);
   the fix belongs in the extractor.
 - 12 nodes are wrong in all 80 samples; the list is `out/resid_node.csv` (`errors==80`).
@@ -185,6 +190,10 @@ no-op. `PLANNED` reserves names (`FEAT_STZ`, `FEAT_BRA` = 0) before their patch 
 Because A/X/Y are **logical** registers (§6), a feature such as "read X onto the bus" must add a
 data path explicitly; there is no ready-made netlist node to hook onto.
 
+`STZ` status: **superseded** -- with `MOVZ` in the coprocessor ISA (§9.9) a zero store is
+`MOVZ` from a known-zero cell (or a `CLRZ` on a spare escape), so `$64` was released to `SUBZ`.
+The original analysis is kept below because the *data side* diagnosis is still the reason no
+instruction is patched into the netlist.
 `STZ` status: the decode hook is identified — `v[925]` is the live `op-store` (`v[517]` is a
 complementary output with no load) and the condition is
 `~v[1328]·v[337]·v[1329]·~v[1112]·~v[1576]·v[1384]·~v[1626]·~v[328]`. The **data side is not
@@ -587,6 +596,27 @@ constant, not a rewrite.
 
 #### 9.9.5 Open items (honest)
 
+0. **A new *branch* instruction cannot be modelled at L2 at all.** `work/branch_probe.py` located the
+   whole condition network -- flags `N=v[69]`, `V=v[1625]`, `C=v[32]`, `Z=v[627]`; the selected-flag
+   node `n[620]`; the branch-taken node `v[1544]` (`#BRtaken`, **active low**) = `flag XOR ir5`; PLA
+   rows `op-T2/T3-branch`, `op-branch-done` -- and then showed that **`v[1544]` has no consumer the
+   extraction resolves**: its only readers are `v[586]`, `v[1085]`, `v[1172]`, `q_n270_922`
+   (latch 230), `q_notR0_1365` (latch 321), none of which feeds a latch that reaches the address bus.
+   Forcing `v[1544] = 0` (taken) on a *not-taken* trace changes 38 records and **zero address-bus
+   bits**; the model's address bus is `trace ab(k-1)` on 80/80 records. The reason is the same 183
+   residual inputs as everywhere else: `pipeT2out = resid_in[2]` and `pipeT-SYNC = resid_in[52]` are
+   the instruction-length/T-state outputs, and they are **trace inputs, not computed**. So
+   `BLT/BGE/BLE/BGT` is an **extractor task, not a `FEAT=` task**: no node patch can reach the PC.
+   Had it worked, the opcode cost was already unacceptable -- the branch decode class accepts *only*
+   the eight legal branch opcodes, so signed branches would have to **replace** `BVC/BVS/BCC/BCS`
+   and break every existing binary (`src/klaus`, `AllSuiteA`, the MAC test programs). Same blocker
+   applies to the reserved `PLANNED` name `bra`. `CMPZ`/`CMPW` die with it (they only exist to feed a
+   branch).
+   Consequence for verification in general: **any feature that changes instruction length or the
+   program counter must appear in both the RTL and the C reference at the same time** -- the golden
+   trace has to be produced with the peripheral already in the simulator's memory handler
+   (`perfect6502.c`'s `handleMemory`), not with the stock one. That is the next milestone for §9.9,
+   not "model the residue".
 1. **`RDY_MODE` is not settled.** Only the bus protocol is verified; the coprocessor has never been
    wired to the real core, and the core cannot execute a program (SPEC §9.7), so the integration test
    is the next milestone and needs the SoC harness, not just a TB.

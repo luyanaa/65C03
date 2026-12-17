@@ -83,5 +83,12 @@ Any change in either number means the model was broken (or deliberately improved
   `STZ`, so nothing was lost, but the slot is gone.
 - `RDY` semantics are measured, not assumed (`work/trace_rdy.c`): boundary effect, bus frozen and
   re-presented every phi2, state survives, pending writes deferred. The one thing still open is which
-  `RDY_MODE` the real integration needs -- that needs the SoC harness, which needs a core that can
-  execute a program, which needs the residual nodes modelled. That chain is the next milestone.
+  `RDY_MODE` the real integration needs.
+- **The verification chain is now sharp** (SPEC §9.9.5 item 0): the L2 model replays the PC and the
+  instruction length (`pipeT2out`/`pipeT-SYNC` are residual inputs), so the golden trace must be
+  produced by the C simulator **with the coprocessor already inside `handleMemory`**. Plug the same
+  peripheral into `perfect6502.c`, dump a trace, and the RTL pair (CPU + coprocessor) can finally be
+  co-simulated. Do not try to "model the residue" first; it is the wrong task.
+- **Signed branches are not a `FEAT=` task.** `v[1544]` (`#BRtaken`) has no consumer in the extracted
+  model -- forcing it changes zero address-bus bits. `BLT/BGE/BLE/BGT`, `CMPZ`, `CMPW` and `BRA` all
+  wait for the extractor, and even then they would have to steal legal branch opcodes.
