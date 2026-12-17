@@ -22,7 +22,7 @@ and tools).
 
 > **Measurement history.** The two yardsticks moved on purpose: moving the 10 dynamic/charge-node
 > equations out of the `if (load)` branch (they were frozen at their load value, and node 248 alone
-> appears in 7 `en/dn/up` terms) took free running **17244 -> 12694** and teacher forced
+> appears in 7 `en/dn/up` terms) took free running **17244 -> 10826** and teacher forced
 > **1966 -> 1829**, and the same flow now synthesises **3149 cells / 4.773 mm2** instead of
 > 3592 / 5.307. Earlier commits and commit messages quote the old numbers; the tables here are the
 > current ones. `work/out/dyn_fix_report.md` has the old->new table per item.
@@ -31,7 +31,7 @@ and tools).
 |---|---|---|
 | **State-bit next-state exactness** | **94.42%** (1829 / 32800 wrong) | 80 records × 410 latches; state reloaded from the trace each record, one clock edge |
 | Latches exactly right | 209 / 410 | same |
-| Free-running node agreement | 89.6% (12694 / 122160 wrong) | 80 half cycles × 1725 nodes, errors accumulate |
+| Free-running node agreement | 91.1% (10826 / 122160 wrong) | 80 half cycles × 1725 nodes, errors accumulate |
 | Illegal opcodes | **256 / 256 covered** | including the measured ANE/LXA/SHA/SHX/SHY/TAS/LAS contracts |
 | Synthesisable baseline | Yosys 0.68: 409 FDRE / 1277 LUT / 107 MUXF (xc7); 3149 cells / 4.773 mm² (TR10 1 µm) | `gen/nl6502_synth_ff.v`, OpenROAD / yosys |
 | Same RTL on the open PDKs | CPU 3245/0.0261 mm² (sky130), 3410/0.0740 (gf180mcu), 3588/0.0479 (ihp-sg13g2); MAC 19/23/19 % of it; smallest 256 B SRAM macro / CPU = 640 / 200 / **37 %** | `work/syn_pdk_compare.ys`, `SPEC.md` §9.8 |
@@ -161,7 +161,7 @@ cd ~/6503/work
 # behavioural reference model (free running)
 python3 gen_seq.py
 iverilog -g2012 -o /tmp/c.vvp -s tb gen/tb_cosim.v gen/nl6502_seq.v && vvp /tmp/c.vvp
-#   → cosim: half_cycles=80 errors=12694
+#   → cosim: half_cycles=80 errors=10826
 
 # state-bit next-state (teacher forced, no accumulation)
 python3 gen_force_tb.py

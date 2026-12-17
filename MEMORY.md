@@ -161,3 +161,16 @@ that ever looked at the data bus.
 - Two bugs recorded, not fixed: nl6502_seq.v indexes dout/oe by node number (`dout_r[82]`), so they are
   X forever in the shipped model; and the CPU model has 13 unloaded registers + 2 combinational loops,
   which is why its proof needs `load` for the base state.
+
+## Pad export was silently constant (fixed): rulers 12694 -> 10826
+
+- Root cause was a chain of three: pad_wire() fell back to 1'b0 when its pattern missed (the flat core
+  says `assign do_dn0 = ...`, not `wire do_dn0 = ...`), the export loop used the pad NODE as the bit
+  index (16 out-of-range writes into reg [7:0]), and the pad was `din[k]` instead of the wired-OR.
+- Evidence that nothing else moved: teacher-forced 1829 and force_pair.csv byte-identical; the free
+  ruler's -1868 comes from 210 nodes, all downward, and from the harness loop becoming well-defined.
+- The data bus had never been measured before this. It is now 48.2% wrong with 0 x: 2349/2468 of the
+  misses are read halves (address chain's fault), 119/296 on write halves (59.8% of CPU-driven samples
+  right) -- that write-half number is the one to watch next.
+- Lesson worth keeping: a generator that silently degrades to a constant is worse than one that
+  crashes. Both pad_wire() and the bit-index loop now assert.

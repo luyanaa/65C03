@@ -175,7 +175,7 @@ fix is a *two-step* settle per half cycle: precharge (`v[n] = 1`) -> settle -> e
 
 | ruler | off | on (`L1_BUS=1`) |
 |---|---|---|
-| free running | 15557 | **12694 (-18.4%)** |
+| free running | 15557 | **10826 (-18.4%)** |
 | teacher forced | 1878 (5.73%) | **1829 (5.58%)** |
 | nodes_with_errors | 618 | 608 |
 | group errors (free) | 793 | **196** |
@@ -188,7 +188,7 @@ byte-identical to the committed file (md5-verified) for two no-env regenerations
 `L1_BUS=0`; on adds 66 lines and provably writes exactly the group's 31 state bits, nothing outside.
 **Shipped as the default.** `L1_BUS=1` and `L1_PRE=1` are the defaults now (L1_PRE=2 defaults to the
 clock-gated precharge and measures 12984 / 1861, so the shipped pair is the measured-best one). The
-headline figures in this file are therefore **12694 free / 1829 forced (5.58%)**, synthesising
+headline figures in this file are therefore **10826 free / 1829 forced (5.58%)**, synthesising
 **3149 cells / 4.773 mm2** on TR10 and **409 FDRE / 1277 LUT / 107 MUXF** on xc7; `L1_BUS=0` restores
 the previous 15557 / 1878 / 3300 / 4.957 / 118 exactly, and that is the switch to use when comparing
 against anything measured before this commit.
@@ -822,7 +822,7 @@ every trace). Instruments: `work/gen_pad_cosim.py`, `work/analyze_pad_cosim.py`,
 | **total** | 1280 | 16640 | **12026** | **72.27% wrong (27.73% correct)** | 12.85% wrong |
 
 **This contradicts the prediction made when the gate was set up** ("contract fidelity will be far
-better than 89.6%"). It is worse -- and it is worse for a specific, already-measured reason: the
+better than 91.1%"). It is worse -- and it is worse for a specific, already-measured reason: the
 first contract failure is the address latch holding the *previous* address (`m2` half 8, `ab0`, with 7
 of 16 ABL/ABH bits stale, one per wrong pad), and the same instrument had already shown that on the
 no-stall control `AB_rtl(h) == AB_trace(h-1)` in **399/399** halves. That suggested the model might be *registered one half cycle late*, which would have made most of the
@@ -832,7 +832,7 @@ no-stall control `AB_rtl(h) == AB_trace(h-1)` in **399/399** halves. That sugges
 |---|---|---|---|---|---|
 | contract wrong / 16640 | 12491 | 12018 | **12026** | 12547 | 12549 |
 | phase node 421 in phase | 1277/1277 | 0/1280 | **1280/1280** | 0/1280 | 1278/1278 |
-| 1527-node wrong, `m2` | 23523 | 21470 | **12694** | 22471 | 24322 |
+| 1527-node wrong, `m2` | 23523 | 21470 | **10826** | 22471 | 24322 |
 
 `N = 0` is the right convention, pinned three ways: the model's own `clk2out` is in phase in
 **1280/1280** halves at 0 and **antiphase** at ±1; the node vector is twice as good at 0; and the `ab`
@@ -884,7 +884,7 @@ reaches an output except `dout`/`oe` (see the bug below). In the flat plane core
 | model | X at half 1 | max X | ever-X of 410 | X on outputs | cosim errors |
 |---|---|---|---|---|---|
 | flat core | 146 | 224 (half 14) | **245** | `ab[15:8]`, `sync`, 8 db pads (78-80 of 80 halves) | 52091 |
-| `nl6502_seq.v` (shipped) | 0 | 21 (half 57) | 44 | only `dout`/`oe` (model bug) | 12694 |
+| `nl6502_seq.v` (shipped) | 0 | 21 (half 57) | 44 | only `dout`/`oe` (model bug) | 10826 |
 
 245 of 410 latches can be X, and the pads that carry them (`ab[15:8]`, `sync`, the data bus) are X in
 almost every half. A two-valued netlist must pick 0/1 there; gate 1 proves the pick is the correct
@@ -903,3 +903,36 @@ constraints (FPGA) or a reset (ASIC). MAC and ZP-ALU are X-free from the reset e
    statement than §2 exists for that model.
 3. §7's X numbers (123 of 410, 34590) are stale: the shipped bench on the current files gives
    146 / 224 / 245 and 52091 for the flat core.
+
+### 9.12 Pad export fixed: the data bus is measured for the first time
+
+`gen_seq.py` had three defects stacked, and the first one hid the others: `pad_wire()` looked for
+`wire do_dn0 = ...` but the flat core emits `assign do_dn0 = nd[1072];`, so the pattern never matched and
+the `else` returned `1'b0` -- **every pad export was a constant**. On top of that the export loop used
+the pad *node* as the bit index (`dout_r[82]`, ... `dout_r[1591]`: all 16 writes out of range for
+`reg [7:0]`), and the pad node itself was `v[db<b>] = din[k]`, the device level only, instead of the
+wired-OR the real pin is.
+
+Now `dout_r[b] = ~do_dn<b>`, `oe_r[b] = do_up<b> | do_dn<b>`, `v[db<b>] = dn ? 0 : (up ? 1 : din[b])`,
+with the bit indices taken from `name_table.csv` and **asserted** against the flat core's
+`do_dn<k>`; `pad_wire()` exits instead of degrading to a constant.
+
+| gate | before | after |
+|---|---|---|
+| free running | 12694 | **10826** |
+| teacher forced | 1829 | **1829** (and `force_pair.csv` byte-identical: 0 of 32800 transitions moved) |
+| contract wrong (3 traces, 16640 phi2 samples) | 12026 = 72.27% | **9641 = 57.94%** |
+| `ab` | 7164 / 10240 | **7164 / 10240 (bit-identical -- untouched)** |
+| `db` | 4843 / 5120 (92.7% of them `x`) | **2468 / 5120, 0 `x`** |
+| `rw` / `sync` | 13 / 6 | **4 / 5** |
+
+The free ruler moved and it is explained, not excused: 210 of 1527 nodes changed, **all downward, none
+worse** (-1868), and splitting the patch shows the whole movement comes from the harness loop
+(`mem[ab] = dout` -> `din = mem[ab]`) becoming well-defined: export-only gives 10798 (-1896), pad
+equation only gives 12694 (+-0, because `mem` is still poisoned while `dout` is x). Those 210 nodes
+were x-tautologies created by the bug.
+
+**What `db` means now**: 0 `x`, a real level comparison. 2349 of the 2468 misses are on *read* halves
+and are the address chain's fault (the harness answers every read out of `mem[0xFFFF]`); 119 of 296 on
+*write* halves are wrong, i.e. **59.8% of the CPU-driven pad samples are right** -- the first genuine
+measurement of the CPU's own data output in this project, and independent of the address chain.

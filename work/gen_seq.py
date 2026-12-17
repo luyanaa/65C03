@@ -203,8 +203,11 @@ def rewrite(expr, cloudview=False):
         if mm.group(1) is not None:          # wNNN temporary: keep the name
             return mm.group(1)
         kind, i = mm.group(2), int(mm.group(3))
-        if kind == 'n':
-            if cloudview and i in cloud_node:
+        if kind in ('n', 'nd'):
+            # `nd[i]` is the flat core's own node name; `n[i]` is the cloud's /
+            # buf's.  Both are the same node, and the cloudview rewrite only
+            # applies inside the cloud block.
+            if kind == 'n' and cloudview and i in cloud_node:
                 return 'cn_%d' % i
             return 'v[%d]' % i
         table = {'st': c_in, 'in': b_in, 'gin': gin_map, 'q': q_map}
@@ -213,16 +216,27 @@ def rewrite(expr, cloudview=False):
             sys.exit('unmapped %s[%d] in: %s' % (kind, i, expr[:80]))
         return 'v[%d]' % node
     expr = re.sub(r'\bd\[(\d+)\]', lambda mm: 'd_%s' % mm.group(1), expr)
-    return re.sub(r'\b(w\d+)\b|\b(n|st|gin|in|q)\[(\d+)\]', sub, expr)
+    return re.sub(r'\b(w\d+)\b|\b(nd|n|st|gin|in|q)\[(\d+)\]', sub, expr)
 
 
 pad_cache = {}
 
 
 def pad_wire(tag):
+    """`do_up<b>` / `do_dn<b>` of the flat core, as an expression over v[].
+
+    The flat core spells these `assign do_dn0 = nd[1072];   // db0 pull-down
+    gates` -- an *assign*, not a `wire` declaration -- so the old
+    `wire do_%s = ` pattern never matched and every pad export silently became
+    `1'b0`.  A missing wire is now a hard error (it would mean the pad bit does
+    not exist in the netlist), so the export cannot degrade to constants again.
+    """
     if tag not in pad_cache:
-        mm = re.search(r'wire do_%s = (.*?);' % tag, flat)
-        pad_cache[tag] = rewrite(mm.group(1).strip()) if mm else "1'b0"
+        mm = re.search(r'assign do_%s = (.*?);' % tag, flat)
+        if not mm:
+            sys.exit('gen_seq: no `assign do_%s = ...;` in %s -- pad export would '
+                     'be a constant' % (tag, FLAT))
+        pad_cache[tag] = rewrite(mm.group(1).strip())
     return pad_cache[tag]
 
 
@@ -361,8 +375,20 @@ for n in sorted(buf_node):
                 _g = ' | '.join('v[%d]' % g for g in pd1[n])
                 _e = '((%s) ? 1\'b0 : (%s))' % (_g, _e)
             item['N%d' % n] = _e
+# The 8 data-bus pads: a db pin is ONE node, driven by the CPU when its output
+# stage conducts and by the external device otherwise, i.e. the wired-OR
+#
+#     pad = dn ? 1'b0 : (up ? 1'b1 : din[k])        ==   oe ? dout : din[k]
+#
+# which is the flat core's own equation (`assign nd[1005] = do_dn0 ? 1'b0 :
+# do_up0 ? 1'b1 : din[0];   // pad`).  The previous form -- `pad = din[k]`, the
+# external level alone -- made the pad a tester echo: the CPU's drive never
+# reached the pin, so the data bus was unmeasurable (SPEC.md §9.10).  `din[k]`
+# is still an input (constraint 2 below): it is the value the *device* presents.
+# k is the pad bit of the flat core's own `do_dn<k>` line, never the node number.
 for n in sorted(drv_pad):
-    item['N%d' % n] = 'din[%d]' % pad[n]
+    item['N%d' % n] = "(%s) ? 1'b0 : ((%s) ? 1'b1 : din[%d])" % (
+        pad_wire('dn%d' % pad[n]), pad_wire('up%d' % pad[n]), pad[n])
 for n in sorted(ext):
     item['N%d' % n] = ext[n]
 # power rails are netlist nodes too: vss = 0, vcc = 1
@@ -377,6 +403,25 @@ for line in open('gen/name_table.csv'):
 for n, val in rail.items():
     item['N%d' % n] = val
 print('power rails: %s' % {n: item['N%d' % n] for n in rail})
+
+# ---- the 8 data-bus pads: din bit -> netlist node, straight from
+# gen/name_table.csv (1005 = db0, 82 = db1, 945 = db2, 650 = db3, 1393 = db4,
+# 175 = db5, 1591 = db6, 1349 = db7), cross-checked against the flat core's own
+# `do_dn<bit>` line (`pad`).  The pad export below is indexed by the *bit*; a
+# node number is not a bit index (82 -> bit 1, not bit 82), which is exactly the
+# out-of-range-write bug that left dout/oe at x (SPEC.md §9.10).
+db_pad = {}
+for _nm, _nd in NAMES.items():
+    _mm = re.match(r'db([0-7])$', _nm)
+    if _mm:
+        db_pad[int(_mm.group(1))] = _nd
+if sorted(db_pad) != list(range(8)):
+    sys.exit('gen/name_table.csv does not name db0..db7: %s' % sorted(db_pad))
+for _b, _nd in sorted(db_pad.items()):
+    if pad.get(_nd) != _b:
+        sys.exit('db%d: gen/name_table.csv says node %d, the flat core says pad bit %r'
+                 % (_b, _nd, pad.get(_nd)))
+print('data-bus pads (bit -> node): %s' % {b: db_pad[b] for b in sorted(db_pad)})
 
 
 def _zw_feature():
@@ -665,6 +710,8 @@ w.append('//        + %d clock-chain nodes flipped per phase (%s)'
 w.append('//   %4d residual inputs (precharge/charge nodes, driven from the environment)'
          % len(resid_map))
 w.append('//   %4d data-bus pads + 6 external pads + 2 power rails' % len(pad))
+w.append("//        (a db pad node is the pin itself: dn ? 1'b0 : up ? 1'b1 : din[k]")
+w.append('//         = oe ? dout : din[k], the wired-OR of CPU and device, not an echo)')
 w.append('//')
 w.append('// hard constraints -- violating any of these changes behaviour, not just PPA:')
 w.append('//   1. one commit per half cycle, and the order is  capture -> flip clock chain.')
@@ -924,9 +971,14 @@ else:
         w.append('      ab_r[%d] = v[%d];' % (i2, ab_map[i2]))
 w.append('      we_r = v[%d];' % we_node)
 w.append('      sync_r = v[%d];' % sync_node)
-for i2 in sorted(pad):
-    w.append('      dout_r[%d] = ~(%s);' % (i2, pad_wire('dn%d' % i2)))
-    w.append('      oe_r[%d] = (%s) | (%s);' % (i2, pad_wire('up%d' % i2), pad_wire('dn%d' % i2)))
+w.append('      // ---- data-bus pads db0..db7: the pin is one node (v[db<b>]), driven')
+w.append('      //      by the CPU when oe and by the external device otherwise:')
+w.append("      //      v[db<b>] = dn ? 1'b0 : (up ? 1'b1 : din[b]) = oe ? dout : din[b]")
+for _b in sorted(db_pad):
+    w.append('      dout_r[%d] = ~(%s);   // db%d = node %d, dout = ~do_dn%d'
+             % (_b, pad_wire('dn%d' % _b), _b, db_pad[_b], _b))
+    w.append('      oe_r[%d] = (%s) | (%s);'
+             % (_b, pad_wire('up%d' % _b), pad_wire('dn%d' % _b)))
 w.append('    end')
 w.append('  end')
 w.append('endmodule')
