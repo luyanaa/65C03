@@ -89,8 +89,13 @@ Any change in either number means the model was broken (or deliberately improved
   exists, and the RTL replays it exactly (`tb_zpalu_replay`, 456 checks). `RDY_MODE=0` and a 2-half
   hold per stolen cycle are measured facts now, not parameters. Do not re-open them without a new
   measurement.
-- **Still open**: the instruction-level cosim of CPU+coprocessor (the L2 core following a trace in
-  which `rdy` moves) -- that is the `gen_rdy_cosim_tb.py` line of work, not the coprocessor.
+- **Still open, and it is an extractor blocker**: the extracted L2 model does not honour RDY at all --
+  `n[89] = ~1'b0` in `gen/nl_cloud.v`, `cn_89 = ~1'b0` in the seq core, and the `rdy` port only drives
+  the observed pad bit (SPEC §9.9.7: driving it from the trace changes exactly node 89 and nothing
+  else; 248/958 are wrong exactly as many halves as `rdy` is low). Fix = classify node 89 as a
+  boundary input like `res/irq/nmi/so/clk0` **and** restore node 248's pull-down in `nl_buf`. Until
+  then the CPU+coprocessor RTL pair cannot be co-simulated; the design itself is verified against the
+  C model, which is the authoritative netlist simulator.
 - **The verification chain is now sharp** (SPEC §9.9.5 item 0): the L2 model replays the PC and the
   instruction length (`pipeT2out`/`pipeT-SYNC` are residual inputs), so the golden trace must be
   produced by the C simulator **with the coprocessor already inside `handleMemory`**. Plug the same

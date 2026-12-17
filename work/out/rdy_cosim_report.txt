@@ -1,0 +1,257 @@
+RDY co-simulation: does the L2 RTL core honour the RDY pin like the netlist?
+============================================================================
+generated 2026-12-17 by
+  work/gen_rdy_cosim_tb.py   (testbench generator)
+  work/analyze_rdy_cosim.py  (dump decoder / freeze analysis)
+No tracked file was written: SPEC.md, README.md, MEMORY.md and every model /
+testbench file keep their md5 (section 9).  The only new files are
+work/gen_rdy_cosim_tb.py, work/analyze_rdy_cosim.py, this report, and the two
+generator outputs work/gen/tb_rdy_cosim.v and work/gen/rdy_mem.hex.  Nothing was
+committed and nothing was pushed.
+
+RESULT (one sentence)
+---------------------
+The RTL does **not** reproduce the RDY stall, and the cause is the model, not
+the testbench: in the extracted equations the RDY pad node 89 is the literal
+constant 1 (`assign n[89] = ~1'b0;` in gen/nl_cloud.v:2295,
+`cn_89 = ~1'b0;` in gen/nl6502_seq.v:1086) and no cloud/buf/latch input reads
+nd[89] at all, so the `rdy` port only drives the observed pad bit.  Driving
+rdy from the trace instead of tying it high changes exactly that one compared
+node and nothing else.
+
+1. BUILD AND RUN (from ~/6503/work)
+-----------------------------------
+  python3 gen_rdy_cosim_tb.py            # -> gen/tb_rdy_cosim.v, gen/rdy_mem.hex
+
+  # the requested build (flat core)
+  iverilog -g2012 -o /tmp/rdy.vvp -s tb gen/tb_rdy_cosim.v \
+      gen/nl6502_flat.v gen/nl_cloud.v gen/nl_buf.v gen/nl6502_synth_ff.v
+
+  # the documented yardstick build (same TB, monolithic core: reproduces 17244)
+  iverilog -g2012 -o /tmp/rdy_seq.vvp -s tb gen/tb_rdy_cosim.v gen/nl6502_seq.v
+
+  for T in base s1_phi1_read s2_phi2_read s3_phi1_write s4_phi2_write \
+           s5_phi1_incwr s6_phi2_incwr s7_phi1_fetch s8_phi2_fetch s9_long_read; do
+      vvp /tmp/rdy.vvp     +dump=out/trace_rdy_$T.nodes +max=80 +rtl=/tmp/rtl_flat_$T.txt
+      vvp /tmp/rdy_seq.vvp +dump=out/trace_rdy_$T.nodes +max=80 +rtl=/tmp/rtl_seq_$T.txt
+      vvp /tmp/rdy_seq.vvp +dump=out/trace_rdy_$T.nodes +max=0  +rtl=/tmp/rtl_seqfull_$T.txt
+  done
+
+  # controls: does the core listen to rdy at all?
+  vvp /tmp/rdy_seq.vvp +dump=out/trace_rdy_base.nodes        +tie=0 +max=80
+  vvp /tmp/rdy_seq.vvp +dump=out/trace_rdy_s1_phi1_read.nodes +tie=1 +max=80
+  vvp /tmp/rdy.vvp     +dump=out/trace_rdy_base.nodes        +tie=0 +max=12
+  vvp /tmp/rdy.vvp     +dump=out/trace_rdy_base.nodes        +tie=1 +max=12
+
+  python3 analyze_rdy_cosim.py flat /tmp /tmp/rtl_flat
+  python3 analyze_rdy_cosim.py seq  /tmp /tmp/rtl_seq
+
+The TB is gen_cosim_tb.py with one behavioural change (rdy <- node 89 of the
+record being compared) plus a scalar per-half-cycle dump; the compare list
+(1527 nodes), the q_init/load seeding from record 0, the db-pad memory model,
+the 183 resid_in teacher-forced bits and the one-toggle-plus-one-pulse clocking
+are unchanged.  `+max=80` reproduces the 80-half-cycle window of README §1
+(every stall here ends at half 61, so the whole stall + release is inside it);
+`+max=0` runs the full 401-record traces (400 half cycles).
+
+Memory image: the traces were produced by trace_rdy.c's built-in program, not
+by AllSuiteA, so the TB reads gen/rdy_mem.hex (64K of $EA, $10=$33, $11=$00,
+the 9-byte loop at $4000, reset vector $4000).  Checked against the traces:
+replaying every recorded write through that image reproduces all recorded read
+data, 0 mismatches over 10 traces x 400 half cycles (1622 reads).
+
+2. TESTBENCH VALIDATION
+-----------------------
+  gen/tb_cosim.v   + gen/nl6502_seq.v + out/m2.nodes :  errors=17244, half_cycles=80
+  gen/tb_rdy_cosim.v + gen/nl6502_seq.v + out/m2.nodes: errors=17244, half_cycles=80,
+      compares=122160, same first mismatch (node 65 "(AxB)4.#C34" at half cycle 1).
+So the RDY plumbing did not change the documented number; the only differences
+are the extra report fields.  (The reference TB never initialises `nerr[]`, so
+its `nodes_with_errors` line always prints 0; the new TB initialises it.)
+
+RDY input alignment: with `+tie` absent the TB drives rdy from node 89 of the
+record it is about to compare, which is exactly the level that was in force
+during that step (trace_rdy.c sets RDY before step(s) and dumps record s+1
+after it).  This is confirmed by the compare itself: node 89 has **0**
+mismatches in all ten runs at both lengths, i.e. the TB's rdy is in phase with
+the trace in every half cycle.  In the base trace node 89 = 1 in all 401
+records, so the old `rdy = 1` tie-off is bit-identical to the trace there.
+
+3. PER-TRACE TABLE -- flat core as requested (80 half cycles, 1527 nodes/half)
+------------------------------------------------------------------------------
+trace             errors  nodes     delta   rdy=0   1st_AB  248_errs  958_errs
+base               34590   1050        +0       0        1        80         0
+s1_phi1_read       34245   1070      -345      10        1        70        10
+s2_phi2_read       34335   1069      -255      10        1        70        10
+s3_phi1_write      34369   1071      -221      10        1        70        10
+s4_phi2_write      34265   1069      -325      10        1        72        10
+s5_phi1_incwr      34405   1069      -185      10        1        70        10
+s6_phi2_incwr      34371   1069      -219      10        1        74        10
+s7_phi1_fetch      33474   1067     -1116      10        1        70        10
+s8_phi2_fetch      34180   1069      -410      10        1        70        10
+s9_long_read       33890   1054      -700      40        1        40        40
+first half with ANY wrong compared node = 1 in all ten runs (498 nodes
+already wrong at half 1).  1st_AB = first half cycle where the RTL's 16 address
+bits differ from the trace's.
+
+The flat core is **not** comparable with the documented 17244: on the same
+no-stall trace it gives 34590 where gen/nl6502_seq.v gives 17025, because its
+13 `loop_q` registers (gen/nl6502_flat.v:12, "dynamic nodes that close the
+cloud<->buf loop: registered", `always @(posedge clk) loop_q <= ...` with no
+load/reset) start as X and poison the net: 123 of the 410 latches are X after
+the first half cycle, and 79 of the 80 half cycles have an **undefined address
+bit** (seq core: 0 of 80).  A second flat-only defect: node 248 (notRdy0) is
+wrong in all 80 halves even with rdy high, because gen/nl_buf.v's equation for
+y[24] never uses in[25] (= node 198), i.e. it lost the depth-1 pull-down that
+nl6502_seq.v still has ("depth-1 pull-down repairs ... 248" in its header) —
+which is why the flat 248 column is inverted (wrong 80/80 on the no-stall trace,
+"right" only during the stalls).  Both of these are independent of RDY.
+
+4. PER-TRACE TABLE -- documented yardstick core (same TB, 80 half cycles)
+------------------------------------------------------------------------
+trace             errors  nodes     delta   rdy=0   1st_AB  248_errs  958_errs
+base               17025    717        +0       0        7         0         0
+s1_phi1_read       17886    796      +861      10        7        10        10
+s2_phi2_read       18257    793     +1232      10        7        10        10
+s3_phi1_write      18143    809     +1118      10        7        10        10
+s4_phi2_write      17683    793      +658      10        7         8        10
+s5_phi1_incwr      17900    784      +875      10        7        10        10
+s6_phi2_incwr      17681    784      +656      10        7         6        10
+s7_phi1_fetch      17041    792       +16      10        7        10        10
+s8_phi2_fetch      17550    787      +525      10        7        10        10
+s9_long_read       21142    764     +4117      40        7        40        40
+first half with ANY wrong node = 1 in all ten runs (15 nodes at half 1).
+
+5. SAME TEN TRACES, FULL LENGTH (400 half cycles, seq core)
+-----------------------------------------------------------
+trace             errors  nodes     delta   rdy=0  1st_AB  248_errs  958_errs
+base               94115    722        +0       0       7         0         0
+s1_phi1_read       95324    800     +1209      10       7        10        10
+s2_phi2_read       95695    798     +1580      10       7        10        10
+s3_phi1_write      95581    811     +1466      10       7        10        10
+s4_phi2_write      95243    797     +1128      10       7         8        10
+s5_phi1_incwr      95338    794     +1223      10       7        10        10
+s6_phi2_incwr      95353    788     +1238      10       7         6        10
+s7_phi1_fetch      94479    796      +364      10       7        10        10
+s8_phi2_fetch      94988    792      +873      10       7        10        10
+s9_long_read       98538    795     +4423      40       7        40        40
+The deltas are *not* a measure of "the RTL stalls wrongly": they measure how
+much extra mismatch the RTL accumulates because the golden trace stops for N
+half cycles while the RTL keeps executing, so the two trajectories are
+displaced by N halves afterwards: the largest delta is s9 (N=40, +4117) and the
+smallest is s7 (+16).  The ranking is not a clean function of N (s2 at N=10 gives
++1232, s7 at N=10 gives +16); the model's error rate is high enough that the
+displacement lands in differently-damaged parts of the trajectory.  None of the
+deltas can be attributed to the RTL reacting to rdy -- see section 7b, where
+forcing rdy low for 80 half cycles changes only the pad bit.
+
+6. THE DECISIVE CHECK: DOES THE RTL REPRODUCE THE STALL?  NO.
+--------------------------------------------------------------
+Window used below = the half cycles in which rdy is actually low (10 halves, 40
+for s9), i.e. 21..30, 22..31, 27..36, 28..37, 35..44, 36..45, 17..26, 18..27,
+22..61.  "2-lag" = |latches(h) xor latches(h-2)|, one whole cycle apart, so the
+clock-phase bits cancel; the reference value for a *running* CPU is the no-stall
+control over the same halves: golden 52-69, RTL 38-70 bits per cycle.
+
+Golden (switch level, decoded from the traces themselves):
+  * one address value for the whole window, one (AB,R/W) pair per phi2:
+      s1 4001/R  s2 0010/R  s3 4003/R  s4 0011/W then 4004/R  s5 0010/R
+      s6 0010/W then 4006/R  s7 FFFD/R  s8 4000/R  s9 0010/R
+  * 2-lag latch change per cycle:
+      s1 [47,1,0,0,0,0,0,0,0,44]        s2 [66,33,4,0,0,0,0,0,0,13]
+      s3 [52,3,0,0,0,0,0,0,0,44]        s4 [56,73,55,38,13,4,0,0,0,15]
+      s5 [51,2,0,0,0,0,0,0,0,31]        s6 [46,64,62,74,55,39,11,3,0,17]
+      s7 [65,1,0,0,0,0,0,0,0,84]        s8 [64,43,17,5,0,0,0,0,0,12]
+      s9 [66,33,4,0 x 36,13]
+    i.e. the state stops advancing within 3-8 halves of the stall starting and
+    stays stopped until release -- the 0/410 that SPEC 9.9.1 measured.
+RTL (seq core, same windows):
+  * the address bus is never the trace's value.  It leaves the trace at half 7
+    and sits at 0xFFFF from half 14 to the end of the run in every scenario
+    **and in the no-stall control**; the documented 17244 run on out/m2.nodes
+    does the same (00FF -> FFFF by half 14).  So "is AB frozen to one value"
+    cannot be answered from the RTL: the bus is stuck, not stalled, and it
+    never moves again -- there is no resume half cycle in any run, against
+    31/33/37/39/49/47/27/29/63 in the traces.
+    In the flat core the question is worse: 79 of 80 half cycles have an
+    undefined address bit, so the RTL's AB in the windows is "undefined".
+  * 2-lag latch change per cycle:
+      s1 [61,42,29,22,18,17,1,1,0,0]      s2 [41,56,51,31,11,0,0,0,0,0]
+      s3 [68,54,35,40,22,24,1,1,0,0]      s4 [57,59,70,48,29,12,4,0,0,0]
+      s5 [53,41,25,27,11,9,2,8,0,0]       s6 [58,48,47,58,54,40,29,12,6,0]
+      s7 [51,37,14,3,0,0,0,0,0,0]         s8 [50,41,13,2,1,0,0,0,0,0]
+      s9 [41,56,51,31,11,0 x 35]
+    The RTL keeps clocking for 3-8 halves after the golden has stopped (s6:
+    still 40 bits/cycle in the 6th stalled half, the golden is at 11), and the
+    later zeros are not an RDY response: (a) they arrive 4-6 halves too late,
+    (b) the same decay appears in the no-stall control whenever the teacher-
+    forced resid bits stop moving, (c) they are bit-identical when rdy is tied
+    low for the whole run (section 7b).  So this test can only say the RTL's
+    state advance is not aligned with the stall -- it cannot be read as "the
+    RTL stalls".
+  * the only node-level signal that is unambiguous: node 248 (notRdy0) and node
+    958 (the rdy pad's drain) are wrong exactly as many halves as rdy is low --
+    10 of 10 for the ten-half stalls, 40 of 40 for s9, 0 for the no-stall trace
+    (flat core: 248 is wrong in all 80 halves even with rdy high, section 3).
+
+7. CAUSE: THE MODEL, NOT THE TESTBENCH
+--------------------------------------
+(b) dynamic proof, rdy tied instead of driven (same trace, same resid_in):
+      seq, trace_rdy_base, +tie=0 : errors=17105, nodes_with_errors=718,
+          watch rdy89=80 notRdy0_248=0 n958=0 cp1=0 clk2out=0 sync539=21 rw1156=0
+      seq, trace_rdy_base,  rdy from node 89 (=1 everywhere): errors=17025,
+          nodes_with_errors=717, watch rdy89=0  (all other counters identical)
+      => forcing RDY low for 80 half cycles changes exactly 80 node-bits (the
+         pad itself) and one entry in nodes_with_errors; nothing else moves.
+      seq, trace_rdy_s1, +tie=1 : errors=17896 (traced: 17886), and again the
+      +10 is exactly the 10 halves in which the trace pulls rdy low (rdy89=10,
+      notRdy0_248=10, n958=10 unchanged).
+      flat, trace_rdy_base, +max=12: +tie=1 -> 5160 errors/877 nodes,
+      +tie=0 -> 5172 errors/878 nodes; +12 and +1 = the 12 pad bits again.
+(a) static proof: node 89 has no consumer.
+      gen/nl_cloud.v:2295   assign n[89] = ~1'b0;   // rdy
+      gen/nl_cloud.v:931    assign n[958] = ~((n[89]));   -> 958 = 0 always
+      gen/nl6502_seq.v:1086 cn_89 = ~1'b0;  and v[89] = rdy; only at line 3012
+                            (the port), no equation reads v[89].
+      gen/nl6502_flat.v:3025 is the only place nd[89] appears (`= rdy`); the
+      1029 nd[] bits that feed nl_cloud/nl_buf/nl6502_synth_ff do not include
+      89, and the cloud's copy co[881] = n[89] is not connected by the wrapper.
+(c) alignment is not the problem: node 89 compares clean in every run (0
+    mismatches at 80 and 400 half cycles, all ten traces), and the tie-off
+    experiments above show the input reaches the pad and nothing beyond it.
+    The first disagreement between RTL and trace is at half cycle 1 (seq: 15
+    nodes; flat: 498), i.e. six-and-a-half cycles before the first stall even
+    starts, so no per-half-cycle agreement statistic can be attributed to RDY.
+
+8. WHAT WOULD HAVE TO CHANGE (not done here; it is an extractor task)
+--------------------------------------------------------------------
+1. node 89 must be a boundary input of the cloud/buf stage (`st[k]`/`b_in[k]`
+   driven from the pad, as irq/nmi/res/so/clk0 already are) instead of
+   `~1'b0`;
+2. the 248 equation must keep its depth-1 pull-down through node 198 — the seq
+   core has it, gen/nl_buf.v lost it;
+3. res/irq/nmi/so/clk0 are already inputs, so this is a pad-list bug, not a
+   missing feature: `~1'b0` appears exactly for rdy.
+Until then any TB that "drives rdy" is only exercising the observed pad bit,
+and no testbench change can make the L2 core stall.
+
+9. FILES / MD5 EVIDENCE (nothing below was modified)
+---------------------------------------------------
+traces (gitignored, generated, unchanged before/after every run):
+  856c2c9af224a966920b5dc235cd24ec  work/out/trace_rdy_base.nodes
+  48c400a0b8d84a429426da8bf9bc4c30  work/out/trace_rdy_s1_phi1_read.nodes
+  ac54e3be71867118ac8613ba6418b96d  work/out/trace_rdy_s9_long_read.nodes
+model + reference TB (tracked, unmodified -- `git status --porcelain work/`
+lists only the four new files below):
+  b17dcb3d9ada71b55a6bd8e0597c7e8b  work/gen/nl6502_flat.v
+  2bd4d5c32b66794aead52be9ce20fe39  work/gen/nl_cloud.v
+  8b44a3bf237b8d4f3afa045690e9e28d  work/gen/nl_buf.v
+  1b7ee4cc16a18ac8b5a8d572696fb44f  work/gen/nl6502_synth_ff.v
+  df6d553dd46b45e7b72e0472d9d8c358  work/gen/nl6502_seq.v
+  412de23e3efa6c2737e1a67324d356ad  work/gen/tb_cosim.v
+  0589e78c6a46fdf93514384fabc84d04  work/gen/cosim_mem.hex
+  72092d1e9d7fd35efbb8732419fad077  work/out/m2.nodes
+new files (untracked): work/gen_rdy_cosim_tb.py, work/analyze_rdy_cosim.py,
+work/gen/tb_rdy_cosim.v, work/gen/rdy_mem.hex.
+src/perfect6502 shows as dirty in `git status`; that is a pre-existing local
+patch (peripheral_half_hook, the ZP-ALU work of SPEC §9.9) and was not touched.

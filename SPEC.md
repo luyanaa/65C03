@@ -420,9 +420,11 @@ The reference in the unit testbenches is Verilog integer arithmetic, not a copy 
 
 **Why there is no CPU-level program test.** The two yardsticks in §7 are not a free-running core: the
 model is *seeded* through `load`/`q_init` from a golden record, and the 183 residual nodes are inputs
-(SPEC §5, README §5). The gate-level core does run under iverilog (`gen/tb_cosim.v`, which is slow:
-1725 nodes with 27 combinational loops, so a full 80-half-cycle pass takes minutes, not seconds), but
-only with `resid_in` driven from the trace — there is no closed loop
+(SPEC §5, README §5). The trace-following run uses `gen/nl6502_seq.v` -- note that this file defines
+the *same module name* as the gate-level plane core, so `gen/tb_cosim.v` compiles against either and
+only the seq one reproduces 17244; the flat core gives 34590 because its 13 `loop_q` registers are
+never loaded (123 of 410 latches are X, 79 of 80 halves have an undefined address bit) and `nl_buf`
+lost node 248's depth-1 pull-down. Both cores run only with `resid_in` driven from the trace — there is no closed loop
 "CPU + RAM + program" anywhere in this repo, and adding one would mean modelling the residue, which
 is the L1 work that was deliberately out of scope. So the MAC is verified at the bus protocol level
 (`tb_soc.v -DGEN_ONLY`, which drives the identical memory model, window decode and timing) and the
@@ -683,3 +685,38 @@ flow's own spread, not a design change); xc7 **55 FDRE / 89 LUT / 28 MUXF / 8 CA
    `EAR` would cut `(zp),Y` from 5 to 4 in every sample fetch (about -15% on the FIR inner loop), but
    it changes cycle counts and the two yardsticks do not measure cycles, so it needs a reference
    model of its own -- after the coprocessor is integrated.
+
+#### 9.9.7 The RTL model does **not** honour `RDY` -- measured, and it blocks CPU-side co-sim
+
+The switch-level netlist does stall (9.9.1), and the C reference therefore implements the coprocessor
+correctly (9.9.6). The **extracted L2 model cannot**, because the pad was never turned into a boundary
+input:
+
+```
+gen/nl_cloud.v:2295   assign n[89] = ~1'b0;        // rdy: constant, not an input
+gen/nl_cloud.v:931    assign n[958] = ~((n[89]));  // 958 = 0 forever
+gen/nl6502_seq.v:1086 cn_89 = ~1'b0;               // v[89] = rdy exists at :3012 but no equation reads it
+```
+
+`work/gen_rdy_cosim_tb.py` + `work/analyze_rdy_cosim.py` drive `rdy` from the trace's own node 89 and
+compare; the result is unambiguous:
+
+| check | result |
+|---|---|
+| driving `rdy` from the trace vs tying it high, same trace, same `resid_in` | **exactly one node changes: 89 itself** (base 17025 vs 17105 = the 80 pad bits; s1 17886 vs 17896 = the 10 stalled pad bits) |
+| force `rdy`=0 for a whole run | nothing but the pad moves (`+tie=1`: 17105 -> 17105 apart from the pad) |
+| nodes 248/958 | wrong **exactly as many halves as `rdy` is low** (10/10, 40/40, 0 on the no-stall control) |
+| address bus during the freeze | never the trace's value: the seq core leaves it at `$FFFF` from half 14 in *every* scenario including the control, so there is no resume point to compare; the flat core's is undefined |
+| alignment (is the bench broken?) | no: node 89 has **0** mismatches in all ten runs, and the first divergence is at half 1, long before the first stall at half 16 |
+
+So `nl6502_buf`-level RDY behaviour is **not modelled at all** -- the port only drives the observed pad
+bit. To make CPU+coprocessor RTL co-simulation possible, the extractor must (a) classify node 89 as a
+cloud/buf **boundary input** like `res/irq/nmi/so/clk0` instead of `~1'b0`, and (b) restore node 248's
+depth-1 pull-down in `nl_buf` (the seq core still has it; the flat core lost it, which is the same
+"115 of 123 push-pull nodes drop the pull-down" limitation as a concrete defect). That is an
+**extractor task, not a testbench task**, and it is now the single blocker for CPU-side co-sim of
+§9.9.
+
+Until then the honest status of the coprocessor is: **silicon semantics verified against the netlist'
+s own C model (the authoritative reference), RTL verified transaction-by-transaction against that
+model's log, but the RTL *pair* (CPU + coprocessor) cannot be co-simulated.**
