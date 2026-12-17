@@ -1,0 +1,123 @@
+id,name,n_literals,literals,literal_ids
+0,op-T5-rts,8,notir6 | t5 | irline3 | ir4 | ir7 | ir2 | notir5 | ir3,895 909 996 1112 1328 1384 1394 1576
+4,op-T0-tay,8,ir6 | irline3 | ir4 | notir3 | notir7 | ir2 | notir5 | clock1,337 996 1112 1125 1320 1384 1394 1536
+53,op-lsr/ror/dec/inc,2,notir1 | notir6,702 895
+58,op-T3-abs-idx,3,notir4 | notir3 | t3,26 1125 1567
+60,op-T3-ind-y,5,notir4 | notir0 | ir2 | t3 | ir3,26 194 1384 1567 1576
+76,op-T0-dex,8,notir1 | notir6 | ir4 | notir3 | notir7 | ir5 | ir2 | clock1,702 895 1112 1125 1320 1329 1384 1536
+84,op-T2-ind-x,5,notir0 | t2 | ir4 | ir2 | ir3,194 971 1112 1384 1576
+120,op-T3,1,t3,1567
+131,op-T0-pla,8,notir6 | irline3 | ir4 | notir3 | ir7 | ir2 | notir5 | clock1,895 996 1112 1125 1328 1384 1394 1536
+145,op-sta/cmp,4,notir0 | ir6 | notir7 | ir5,194 337 1320 1329
+157,op-T2-stack-access,5,t2 | irline3 | ir4 | ir7 | ir2,971 996 1112 1328 1384
+167,op-T0-tax,8,ir6 | notir1 | ir4 | notir3 | notir7 | ir2 | notir5 | clock1,337 702 1112 1125 1320 1384 1394 1536
+179,op-T0-txa,8,ir6 | notir1 | ir4 | notir3 | notir7 | ir5 | ir2 | clock1,337 702 1112 1125 1320 1329 1384 1536
+204,op-T2-ADL/ADD,2,t2 | ir3,971 1576
+219,op-T2-mem-zp,4,t2 | ir4 | notir2 | ir3,971 1112 1182 1576
+244,op-ror,4,notir1 | notir6 | ir7 | notir5,702 895 1328 1394
+245,op-T0-txs,8,notir4 | ir6 | notir1 | notir3 | notir7 | ir5 | ir2 | clock1,26 337 702 1125 1320 1329 1384 1536
+257,op-T0-tya,8,notir4 | ir6 | irline3 | notir3 | notir7 | ir5 | ir2 | clock1,26 337 996 1125 1320 1329 1384 1536
+258,op-T2-idx-x-xy,3,notir4 | t2 | notir2,26 971 1182
+259,op-jsr,7,ir6 | irline3 | ir4 | ir7 | ir2 | notir5 | ir3,337 996 1112 1328 1384 1394 1576
+271,op-T0-jsr,8,ir6 | irline3 | ir4 | ir7 | ir2 | notir5 | clock1 | ir3,337 996 1112 1328 1384 1394 1536 1576
+273,op-T2-abs-access,3,op-push/pull | t2 | notir3,791 971 1125
+281,op-T4-mem-abs-idx,3,notir4 | t4 | notir3,26 690 1125
+285,op-T2-zp/zp-idx,3,t2 | notir2 | ir3,971 1182 1576
+286,op-T0-tay/ldy-not-idx,6,ir6 | irline3 | ir4 | notir7 | notir5 | clock1,337 996 1112 1320 1394 1536
+301,op-T+-cmp,5,clock2 | notir0 | notir6 | notir7 | ir5,156 194 895 1320 1329
+303,op-T0-bit,7,ir6 | irline3 | ir4 | notir2 | ir7 | notir5 | clock1,337 996 1112 1182 1328 1394 1536
+309,op-T2-jmp-abs,8,notir6 | t2 | irline3 | ir4 | notir3 | notir2 | ir7 | ir5,895 971 996 1112 1125 1182 1328 1329
+324,op-inc/nop,4,notir1 | notir6 | notir7 | notir5,702 895 1320 1394
+341,op-T4,1,t4,690
+352,op-T4-brk,8,ir6 | t4 | irline3 | ir4 | ir7 | ir5 | ir2 | ir3,337 690 996 1112 1328 1329 1384 1576
+354,op-T4-abs-idx,3,notir4 | t4 | notir3,26 690 1125
+370,op-T5-brk,8,ir6 | t5 | irline3 | ir4 | ir7 | ir5 | ir2 | ir3,337 909 996 1112 1328 1329 1384 1576
+382,op-T0-iny/dey,7,irline3 | ir4 | notir3 | notir7 | ir5 | ir2 | clock1,996 1112 1125 1320 1329 1384 1536
+403,op-T0-ora,5,notir0 | ir6 | ir7 | ir5 | clock1,194 337 1328 1329 1536
+434,op-rmw,1,n_790,790
+446,op-T5-rti/rts,7,notir6 | t5 | irline3 | ir4 | ir7 | ir2 | ir3,895 909 996 1112 1328 1384 1576
+487,op-T2-brk,8,ir6 | t2 | irline3 | ir4 | ir7 | ir5 | ir2 | ir3,337 971 996 1112 1328 1329 1384 1576
+492,op-T4-ind-y,5,notir4 | notir0 | t4 | ir2 | ir3,26 194 690 1384 1576
+517,op-store,3,ir6 | notir7 | ir5,337 1320 1329
+546,op-shift,3,ir6 | notir1 | ir7,337 702 1328
+552,op-T0-php/pha,7,irline3 | ir4 | notir3 | ir7 | ir5 | ir2 | clock1,996 1112 1125 1328 1329 1384 1536
+575,op-T0-adc/sbc,4,notir0 | notir6 | notir5 | clock1,194 895 1394 1536
+579,op-T3-jsr,8,ir6 | irline3 | ir4 | ir7 | ir2 | notir5 | t3 | ir3,337 996 1112 1328 1384 1394 1567 1576
+594,op-T0-jmp,7,notir6 | irline3 | ir4 | notir3 | notir2 | ir7 | clock1,895 996 1112 1125 1182 1328 1536
+607,op-T3-mem-abs,4,ir4 | notir3 | notir2 | t3,1112 1125 1182 1567
+660,op-T3-branch,5,notir4 | irline3 | ir2 | t3 | ir3,26 996 1384 1567 1576
+665,op-T0-ldy-mem,6,ir6 | irline3 | notir2 | notir7 | notir5 | clock1,337 996 1182 1320 1394 1536
+677,op-T3-abs/idx/ind,3,op-push/pull | notir3 | t3,791 1125 1567
+682,op-T0-tsx,8,notir4 | ir6 | notir1 | notir3 | notir7 | ir2 | notir5 | clock1,26 337 702 1125 1320 1384 1394 1536
+691,op-asl/rol,3,ir6 | notir1 | ir7,337 702 1328
+712,op-T2-jsr,8,ir6 | t2 | irline3 | ir4 | ir7 | ir2 | notir5 | ir3,337 971 996 1112 1328 1384 1394 1576
+750,op-T2-php,8,ir6 | t2 | irline3 | ir4 | notir3 | ir7 | ir5 | ir2,337 971 996 1112 1125 1328 1329 1384
+764,op-jmp,6,notir6 | irline3 | ir4 | notir3 | notir2 | ir7,895 996 1112 1125 1182 1328
+776,op-T5-jsr,8,ir6 | t5 | irline3 | ir4 | ir7 | ir2 | notir5 | ir3,337 909 996 1112 1328 1384 1394 1576
+784,op-T5-rti,8,notir6 | t5 | irline3 | ir4 | ir7 | ir5 | ir2 | ir3,895 909 996 1112 1328 1329 1384 1576
+786,op-T+-dex,8,clock2 | notir1 | notir6 | ir4 | notir3 | notir7 | ir5 | ir2,156 702 895 1112 1125 1320 1329 1384
+787,op-T0-sbc,5,notir0 | notir6 | notir7 | notir5 | clock1,194 895 1320 1394 1536
+788,op-T2,1,t2,971
+791,op-push/pull,5,irline3 | ir4 | notir3 | ir7 | ir2,996 1112 1125 1328 1384
+804,op-T4-brk/jsr,7,ir6 | t4 | irline3 | ir4 | ir7 | ir2 | ir3,337 690 996 1112 1328 1384 1576
+822,op-T+-adc/sbc,4,clock2 | notir0 | notir6 | notir5,156 194 895 1394
+840,op-branch-bit6,1,ir6,337
+857,op-rti/rts,6,notir6 | irline3 | ir4 | ir7 | ir2 | ir3,895 996 1112 1328 1384 1576
+904,op-T3-mem-zp-idx,4,notir4 | notir2 | t3 | ir3,26 1182 1567 1576
+925,op-store,1,op-store,517
+932,op-T2-php/pha,7,t2 | irline3 | ir4 | notir3 | ir7 | ir5 | ir2,971 996 1112 1125 1328 1329 1384
+950,op-T+-cpx/cpy-abs,7,clock2 | notir6 | irline3 | ir4 | notir3 | notir2 | notir7,156 895 996 1112 1125 1182 1320
+985,op-T0-ldx/tax/tsx,5,ir6 | notir1 | notir7 | notir5 | clock1,337 702 1320 1394 1536
+1006,op-implied,4,ir0 | x-op-push/pull | notir3 | ir2,328 1050 1125 1384
+1031,op-T3-stack/bit/jmp,4,irline3 | ir4 | ir7 | t3,996 1112 1328 1567
+1048,op-branch-done,1,op-branch-done,1721
+1057,op-T2-abs,4,t2 | ir4 | notir3 | notir2,971 1112 1125 1182
+1074,op-T0-shift-right-a,7,notir1 | notir6 | ir4 | notir3 | ir7 | ir2 | clock1,702 895 1112 1125 1328 1384 1536
+1086,op-T2-pha,8,notir6 | t2 | irline3 | ir4 | notir3 | ir7 | ir5 | ir2,895 971 996 1112 1125 1328 1329 1384
+1114,op-T0-clc/sec,7,notir4 | ir6 | irline3 | notir3 | ir7 | ir2 | clock1,26 337 996 1125 1328 1384 1536
+1164,op-clv,7,notir4 | ir6 | irline3 | notir3 | notir7 | ir2 | notir5,26 337 996 1125 1320 1384 1394
+1168,op-T5-ind-y,5,notir4 | notir0 | t5 | ir2 | ir3,26 194 909 1384 1576
+1174,op-branch-bit7,1,ir7,1328
+1204,op-T2-ind-y,5,notir4 | notir0 | t2 | ir2 | ir3,26 194 971 1384 1576
+1210,op-T5-ind-x,5,notir0 | t5 | ir4 | ir2 | ir3,194 909 1112 1384 1576
+1226,op-T0-plp,8,ir6 | irline3 | ir4 | notir3 | ir7 | ir2 | notir5 | clock1,337 996 1112 1125 1328 1384 1394 1536
+1233,op-T0-cpy/iny,6,notir6 | irline3 | ir4 | notir7 | ir5 | clock1,895 996 1112 1320 1329 1536
+1239,op-T2-branch,5,notir4 | t2 | irline3 | ir2 | ir3,26 971 996 1384 1576
+1243,op-T+-ora/and/eor/adc,3,clock2 | notir0 | ir7,156 194 1328
+1246,op-shift-right,3,notir1 | notir6 | ir7,702 895 1328
+1259,op-T4-ind-x,5,notir0 | t4 | ir4 | ir2 | ir3,194 690 1112 1384 1576
+1273,op-T0,1,clock1,1536
+1292,op-T0-cli/sei,7,notir4 | notir6 | irline3 | notir3 | ir7 | ir2 | clock1,26 895 996 1125 1328 1384 1536
+1311,op-T4-rti,8,t4 | notir6 | irline3 | ir4 | ir7 | ir5 | ir2 | ir3,690 895 996 1112 1328 1329 1384 1576
+1324,op-T+-shift-a,6,clock2 | notir1 | ir4 | notir3 | ir7 | ir2,156 702 1112 1125 1328 1384
+1337,op-T0-cpx/cpy/inx/iny,5,notir6 | irline3 | ir4 | notir7 | clock1,895 996 1112 1320 1536
+1342,op-T0-acc,2,notir0 | clock1,194 1536
+1355,op-T0-cmp,5,notir0 | notir6 | notir7 | ir5 | clock1,194 895 1320 1329 1536
+1381,op-T3-jmp,7,notir6 | irline3 | ir4 | notir3 | notir2 | ir7 | t3,895 996 1112 1125 1182 1328 1567
+1385,op-T5-mem-ind-idx,4,notir0 | t5 | ir2 | ir3,194 909 1384 1576
+1396,op-T0-shift-a,6,notir1 | ir4 | notir3 | ir7 | ir2 | clock1,702 1112 1125 1328 1384 1536
+1419,op-T0-cld/sed,7,notir4 | notir6 | irline3 | notir3 | notir7 | ir2 | clock1,26 895 996 1125 1320 1384 1536
+1420,op-T0-lda,5,notir0 | ir6 | notir7 | notir5 | clock1,194 337 1320 1394 1536
+1428,op-T3-ind-x,5,notir0 | ir4 | ir2 | t3 | ir3,194 1112 1384 1567 1576
+1466,op-rol/ror,4,ir6 | notir1 | ir7 | notir5,337 702 1328 1394
+1478,op-T0-brk/rti,7,irline3 | ir4 | ir7 | ir5 | ir2 | clock1 | ir3,996 1112 1328 1329 1384 1536 1576
+1482,op-T+-iny/dey,7,clock2 | irline3 | ir4 | notir3 | notir7 | ir5 | ir2,156 996 1112 1125 1320 1329 1384
+1487,op-T3-plp/pla,7,irline3 | ir4 | notir3 | ir7 | ir2 | notir5 | t3,996 1112 1125 1328 1384 1394 1567
+1504,op-T0-and,5,notir0 | ir6 | ir7 | notir5 | clock1,194 337 1328 1394 1536
+1512,op-T2-abs-y,5,notir4 | notir0 | t2 | notir3 | ir2,26 194 971 1125 1384
+1520,op-plp/pla,6,irline3 | ir4 | notir3 | ir7 | ir2 | notir5,996 1112 1125 1328 1384 1394
+1524,op-T2-ind,4,notir0 | t2 | ir2 | ir3,194 971 1384 1576
+1540,op-from-x,4,ir6 | notir1 | notir7 | ir5,337 702 1320 1329
+1557,op-brk/rti,6,irline3 | ir4 | ir7 | ir5 | ir2 | ir3,996 1112 1328 1329 1384 1576
+1562,op-xy,3,ir6 | notir1 | notir7,337 702 1320
+1582,op-T2-stack,5,t2 | irline3 | ir4 | ir7 | ir2,971 996 1112 1328 1384
+1589,op-T4-jmp,7,t4 | notir6 | irline3 | ir4 | notir3 | notir2 | ir7,690 895 996 1112 1125 1182 1328
+1601,op-sty/cpy-mem,5,ir6 | irline3 | notir2 | notir7 | ir5,337 996 1182 1320 1329
+1612,op-T4-rts,8,t4 | notir6 | irline3 | ir4 | ir7 | ir2 | notir5 | ir3,690 895 996 1112 1328 1384 1394 1576
+1623,op-T0-eor,5,notir0 | notir6 | ir7 | ir5 | clock1,194 895 1328 1329 1536
+1658,op-T0-cpx/inx,6,notir6 | irline3 | ir4 | notir7 | notir5 | clock1,895 996 1112 1320 1394 1536
+1664,op-T+-inx,8,clock2 | notir6 | irline3 | ir4 | notir3 | notir7 | ir2 | notir5,156 895 996 1112 1125 1320 1384 1394
+1665,op-T+-asl/rol-a,7,clock2 | ir6 | notir1 | ir4 | notir3 | ir7 | ir2,156 337 702 1112 1125 1328 1384
+1708,op-T3-branch,1,op-T3-branch,660
+1710,op-T+-cpx/cpy-imm/zp,6,clock2 | notir6 | irline3 | ir4 | notir7 | ir3,156 895 996 1112 1320 1576
+1721,op-branch-done,6,notir4 | n_603 | irline3 | ir2 | clock1 | ir3,26 603 996 1384 1536 1576

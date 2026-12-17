@@ -1,0 +1,4 @@
+read_verilog /work/work/gen/nl6502_flat.v /work/work/gen/nl_cloud.v /work/work/gen/nl_buf.v /work/work/gen/nl6502_synth_ff.v
+hierarchy -top nl6502_flat
+proc; opt -fast; check
+stat

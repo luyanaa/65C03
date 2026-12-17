@@ -1,0 +1,13 @@
+op,mnem,mode,measurement,verdict
+$0B,ANC,imm,imm_used=no,const=
+$2B,ANC,imm,imm_used=no,const=
+$4B,ALR,imm,imm_used=no,const=
+$6B,ARR,imm,imm_used=no,const=
+$8B,ANE,imm,imm_used=yes,const=0x00
+$93,SHA,izy,write=41DA<-41,addr_corrupt=yes
+$9B,TAS,absy,write=1124<-11,addr_corrupt=yes
+$9C,SHY,absx,write=1289<-10,addr_corrupt=yes
+$9E,SHX,absy,write=1124<-11,addr_corrupt=yes
+$9F,SHA,absy,write=1124<-11,addr_corrupt=yes
+$AB,LAX,imm,imm_used=yes,const=0x00
+$BB,LAS,absy,A=AA X=AA S=AA,matches doc

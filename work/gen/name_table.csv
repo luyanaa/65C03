@@ -1,0 +1,1726 @@
+id,name,source,role,note
+0,op-T5-rts,visual6502,named,
+1,x2,visual6502,named,
+2,q_notRdy0_2,derived,latch,enable=notRdy0
+3,n3,derived,unknown,
+4,op-T0-tay,visual6502,named,
+5,z_5,derived,gate,static series-parallel gate
+6,z_6,derived,gate,static series-parallel gate
+7,n7,derived,unknown,
+8,z_8,derived,gate,static series-parallel gate
+9,n9,derived,unknown,
+10,z_10,derived,gate,static series-parallel gate
+11,n11,derived,unknown,
+12,q_notRdy0_12,derived,latch,enable=notRdy0
+13,adh6,visual6502,named,
+14,n14,derived,unknown,
+15,q_cclk_15,derived,latch,enable=cclk
+16,z_16,derived,gate,static series-parallel gate
+17,n17,derived,unknown,
+18,q_cp1_18,derived,latch,enable=cp1
+19,n19,derived,unknown,
+20,n20,derived,unknown,
+21,z_21,derived,gate,static series-parallel gate
+22,(AxBxC)2,visual6502,named,
+23,z_23,derived,gate,static series-parallel gate
+24,q_cp1_24,derived,latch,enable=cp1
+25,z_25,derived,gate,static series-parallel gate
+26,notir4,visual6502,named,
+27,pchp4_27,visual6502,named,
+28,ABL7,visual6502,named,
+29,n29,derived,unknown,
+30,n30,derived,unknown,
+31,n31,derived,unknown,
+32,p0,visual6502,named,
+33,pchp5_33,visual6502,named,
+34,n34,derived,unknown,
+35,z_35,derived,gate,static series-parallel gate
+36,z_36,derived,gate,static series-parallel gate
+37,n37,derived,unknown,
+38,z_38,derived,gate,static series-parallel gate
+39,pclp4_39,visual6502,named,
+40,pipeT2out,visual6502,named,
+41,dpc42_DL/ADH,visual6502,named,
+42,n42,derived,unknown,
+43,n43,derived,unknown,
+44,pipeUNK05,visual6502,named,
+45,pipeVectorA2,visual6502,named,
+46,z_46,derived,gate,static series-parallel gate
+47,q_cp1_47,derived,latch,enable=cp1
+48,dpc30_ADHPCH,visual6502,named,
+49,pch5,visual6502,named,
+50,q_cp1_50,derived,latch,enable=cp1
+51,q_op-T0-sbc_51,derived,latch,enable=op-T0-sbc
+52,adh1,visual6502,named,
+53,op-lsr/ror/dec/inc,visual6502,named,
+54,sb0,visual6502,named,
+55,q_cclk_55,derived,latch,enable=cclk
+56,pipeUNK34,visual6502,named,
+57,n57,derived,unknown,
+58,op-T3-abs-idx,visual6502,named,
+59,dpc13_ORS,visual6502,named,
+60,op-T3-ind-y,visual6502,named,
+61,z_61,derived,gate,static series-parallel gate
+62,n62,derived,unknown,
+63,dor7,visual6502,named,
+64,y0,visual6502,named,
+65,(AxB)4.#C34,visual6502,named,
+66,q_cclk_66,derived,latch,enable=cclk
+67,Reset0,visual6502,named,
+68,notalu6,visual6502,named,
+69,p7,visual6502,named,
+70,z_70,derived,gate,static series-parallel gate
+71,z_71,derived,gate,static series-parallel gate
+72,pclp5_72,visual6502,named,
+73,pipeUNK27,visual6502,named,
+74,n74,derived,unknown,
+75,z_75,derived,gate,static series-parallel gate
+76,op-T0-dex,visual6502,named,
+77,Pout6,visual6502,named,
+78,C34_78,visual6502,named,
+79,z_79,derived,gate,static series-parallel gate
+80,n80,derived,unknown,
+81,s2,visual6502,named,
+82,db1,visual6502,named,
+83,z_83,derived,gate,static series-parallel gate
+84,op-T2-ind-x,visual6502,named,
+85,x4,visual6502,named,
+86,q_cclk_86,derived,latch,enable=cclk
+87,n87,derived,unknown,
+88,q_cclk_88,derived,latch,enable=cclk
+89,rdy,visual6502,named,
+90,n90,derived,unknown,
+91,z_91,derived,gate,static series-parallel gate
+92,ABH3,visual6502,named,
+93,n93,derived,unknown,
+94,q_cp1_94,derived,latch,enable=cp1
+95,q_cp1_95,derived,latch,enable=cp1
+96,alub3,visual6502,named,
+97,dor0,visual6502,named,
+98,x1,visual6502,named,
+99,pipeUNK04,visual6502,named,
+100,q_n811_100,derived,latch,enable=n811
+101,q_cp1_101,derived,latch,enable=cp1
+102,n102,derived,unknown,
+103,irq,visual6502,named,
+104,n104,derived,unknown,
+105,z_105,derived,gate,static series-parallel gate
+106,n106,derived,unknown,
+107,ABL1,visual6502,named,
+108,z_108,derived,gate,static series-parallel gate
+109,n109,derived,unknown,
+110,A+B2,visual6502,named,
+111,n111,derived,unknown,
+112,q_C56_112,derived,latch,enable=C56
+113,pchp1_113,visual6502,named,
+114,pchp2_114,visual6502,named,
+115,y6,visual6502,named,
+116,notidl0,visual6502,named,
+117,A+B7,visual6502,named,
+118,z_118,derived,gate,static series-parallel gate
+119,n119,derived,unknown,
+120,op-T3,visual6502,named,
+121,adl6,visual6502,named,
+122,z_122,derived,gate,static series-parallel gate
+123,n123,derived,unknown,
+124,pchp3_124,visual6502,named,
+125,PD-n-0xx0xx0x,visual6502,named,
+126,q_cclk_126,derived,latch,enable=cclk
+127,z_127,derived,gate,static series-parallel gate
+128,z_128,derived,gate,static series-parallel gate
+129,dpc20_ADDSB06,visual6502,named,
+130,z_130,derived,gate,static series-parallel gate
+131,op-T0-pla,visual6502,named,
+132,n132,derived,unknown,
+133,z_133,derived,gate,static series-parallel gate
+134,z_134,derived,gate,static series-parallel gate
+135,n135,derived,unknown,
+136,q_C23_136,derived,latch,enable=C23
+137,n137,derived,unknown,
+138,q_cclk_138,derived,latch,enable=cclk
+139,z_139,derived,gate,static series-parallel gate
+140,dpc27_SBADH,visual6502,named,
+141,pchp3_141,visual6502,named,
+142,C45_142,visual6502,named,
+143,(A+B)0,visual6502,named,
+144,n144,derived,unknown,
+145,op-sta/cmp,visual6502,named,
+146,n146,derived,unknown,
+147,n147,derived,unknown,
+148,ab9,visual6502,named,
+149,z_149,derived,gate,static series-parallel gate
+150,q_n1682_150,derived,latch,enable=n1682
+151,pipeUNK39,visual6502,named,
+152,z_152,derived,gate,static series-parallel gate
+153,ABL0,visual6502,named,
+154,z_154,derived,gate,static series-parallel gate
+155,(A+B)1,visual6502,named,
+156,clock2,visual6502,named,
+157,op-T2-stack-access,visual6502,named,
+158,notdor7,visual6502,named,
+159,res,visual6502,named,
+160,n160,derived,unknown,
+161,z_161,derived,gate,static series-parallel gate
+162,a3,visual6502,named,
+163,z_163,derived,gate,static series-parallel gate
+164,DC78.phi2,visual6502,named,
+165,q_C45_165,derived,latch,enable=C45
+166,sb5,visual6502,named,
+167,op-T0-tax,visual6502,named,
+168,n168,derived,unknown,
+169,n169,derived,unknown,
+170,pipeVectorA1,visual6502,named,
+171,q_cclk_171,derived,latch,enable=cclk
+172,z_172,derived,gate,static series-parallel gate
+173,n173,derived,unknown,
+174,(AxB)6.#C56,visual6502,named,
+175,db5,visual6502,named,
+176,n176,derived,unknown,
+177,(AxB)7,visual6502,named,
+178,abl6,visual6502,named,
+179,op-T0-txa,visual6502,named,
+180,z_180,derived,gate,static series-parallel gate
+181,nots7,visual6502,named,
+182,n182,derived,unknown,
+183,s1,visual6502,named,
+184,noty3,visual6502,named,
+185,q_alub4_185,derived,latch,enable=alub4
+186,q_n507_186,derived,latch,enable=n507
+187,notRnWprepad,visual6502,named,
+188,n188,derived,unknown,
+189,q_alub1_189,derived,latch,enable=alub1
+190,q_cclk_190,derived,latch,enable=cclk
+191,n191,derived,unknown,
+192,n192,derived,unknown,
+193,(AxB)2.#C12,visual6502,named,
+194,notir0,visual6502,named,
+195,ab15,visual6502,named,
+196,z_196,derived,gate,static series-parallel gate
+197,pipeUNK37,visual6502,named,
+198,z_198,derived,gate,static series-parallel gate
+199,pipeUNK09,visual6502,named,
+200,z_200,derived,gate,static series-parallel gate
+201,z_201,derived,gate,static series-parallel gate
+202,q_n480_202,derived,latch,enable=n480
+203,dpc29_0ADH17,visual6502,named,
+204,op-T2-ADL/ADD,visual6502,named,
+205,pch7,visual6502,named,
+206,alucout_206,visual6502,named,
+207,n207,derived,unknown,
+208,pclp4_208,visual6502,named,
+209,pchp1_209,visual6502,named,
+210,q_cclk_210,derived,latch,enable=cclk
+211,ab3,visual6502,named,
+212,n212,derived,unknown,
+213,n213,derived,unknown,
+214,dpc19_ADDSB7,visual6502,named,
+215,pipeUNK07,visual6502,named,
+216,DA-AB2,visual6502,named,
+217,0/ADL0,visual6502,named,
+218,z_218,derived,gate,static series-parallel gate
+219,op-T2-mem-zp,visual6502,named,
+220,z_220,derived,gate,static series-parallel gate
+221,z_221,derived,gate,static series-parallel gate
+222,notdor0,visual6502,named,
+223,q_cp1_223,derived,latch,enable=cp1
+224,z_224,derived,gate,static series-parallel gate
+225,z_225,derived,gate,static series-parallel gate
+226,q_cp1_226,derived,latch,enable=cp1
+227,n227,derived,unknown,
+228,z_228,derived,gate,static series-parallel gate
+229,dpc28_0ADH0,visual6502,named,
+230,ab8,visual6502,named,
+231,z_231,derived,gate,static series-parallel gate
+232,z_232,derived,gate,static series-parallel gate
+233,n233,derived,unknown,
+234,abl5,visual6502,named,
+235,alub6,visual6502,named,
+236,z_236,derived,gate,static series-parallel gate
+237,n237,derived,unknown,
+238,z_238,derived,gate,static series-parallel gate
+239,n239,derived,unknown,
+240,idl5,visual6502,named,
+241,z_241,derived,gate,static series-parallel gate
+242,n242,derived,unknown,
+243,z_243,derived,gate,static series-parallel gate
+244,op-ror,visual6502,named,
+245,op-T0-txs,visual6502,named,
+246,n246,derived,unknown,
+247,dpc33_PCHDB,visual6502,named,
+248,notRdy0,visual6502,named,
+249,z_249,derived,gate,static series-parallel gate
+250,aluresult1,visual6502,named,
+251,z_251,derived,gate,static series-parallel gate
+252,op-set-C,visual6502,named,
+253,z_253,derived,gate,static series-parallel gate
+254,n254,derived,unknown,
+255,z_255,derived,gate,static series-parallel gate
+256,z_256,derived,gate,static series-parallel gate
+257,op-T0-tya,visual6502,named,
+258,op-T2-idx-x-xy,visual6502,named,
+259,op-jsr,visual6502,named,
+260,z_260,derived,gate,static series-parallel gate
+261,n261,derived,unknown,
+262,n262,derived,unknown,
+263,dasb5,visual6502,named,
+264,NMIG,visual6502,named,
+265,q_cclk_265,derived,latch,enable=cclk
+266,q_cclk_266,derived,latch,enable=cclk
+267,z_267,derived,gate,static series-parallel gate
+268,ab0,visual6502,named,
+269,z_269,derived,gate,static series-parallel gate
+270,z_270,derived,gate,static series-parallel gate
+271,op-T0-jsr,visual6502,named,
+272,n272,derived,unknown,
+273,op-T2-abs-access,visual6502,named,
+274,(AxBxC)3,visual6502,named,
+275,z_275,derived,gate,static series-parallel gate
+276,notalu2,visual6502,named,
+277,aluresult5,visual6502,named,
+278,z_278,derived,gate,static series-parallel gate
+279,z_279,derived,gate,static series-parallel gate
+280,n280,derived,unknown,
+281,op-T4-mem-abs-idx,visual6502,named,
+282,z_282,derived,gate,static series-parallel gate
+283,dpc37_PCLDB,visual6502,named,
+284,z_284,derived,gate,static series-parallel gate
+285,op-T2-zp/zp-idx,visual6502,named,
+286,op-T0-tay/ldy-not-idx,visual6502,named,
+287,abh2,visual6502,named,
+288,z_288,derived,gate,static series-parallel gate
+289,ABH6,visual6502,named,
+290,n290,derived,unknown,
+291,z_291,derived,gate,static series-parallel gate
+292,pch1,visual6502,named,
+293,n293,derived,unknown,
+294,pipeUNK20,visual6502,named,
+295,(AxB1).C01,visual6502,named,
+296,aluresult4,visual6502,named,
+297,NMIP_297,visual6502,named,
+298,n298,derived,unknown,
+299,n299,derived,unknown,
+300,z_300,derived,gate,static series-parallel gate
+301,op-T+-cmp,visual6502,named,
+302,PD-xxx010x1,visual6502,named,
+303,op-T0-bit,visual6502,named,
+304,aluresult7,visual6502,named,
+305,y3,visual6502,named,
+306,n306,derived,unknown,
+307,z_307,derived,gate,static series-parallel gate
+308,(AxB)4,visual6502,named,
+309,op-T2-jmp-abs,visual6502,named,
+310,n310,derived,unknown,
+311,z_311,derived,gate,static series-parallel gate
+312,z_312,derived,gate,static series-parallel gate
+313,q_alub3_313,derived,latch,enable=alub3
+314,alu5,visual6502,named,
+315,adh3,visual6502,named,
+316,q_alub0_316,derived,latch,enable=alub0
+317,z_317,derived,gate,static series-parallel gate
+318,n318,derived,unknown,
+319,n319,derived,unknown,
+320,z_320,derived,gate,static series-parallel gate
+321,z_321,derived,gate,static series-parallel gate
+322,n322,derived,unknown,
+323,q_cp1_323,derived,latch,enable=cp1
+324,op-inc/nop,visual6502,named,
+325,dpc1_SBY,visual6502,named,
+326,n326,derived,unknown,
+327,n327,derived,unknown,
+328,ir0,visual6502,named,
+329,z_329,derived,gate,static series-parallel gate
+330,n330,derived,unknown,
+331,alu6,visual6502,named,
+332,n332,derived,unknown,
+333,DC78,visual6502,named,
+334,n334,derived,unknown,
+335,z_335,derived,gate,static series-parallel gate
+336,A.B6,visual6502,named,
+337,ir6,visual6502,named,
+338,pipeUNK08,visual6502,named,
+339,q_cclk_339,derived,latch,enable=cclk
+340,n340,derived,unknown,
+341,op-T4,visual6502,named,
+342,x-op-T3-ind-y,visual6502,named,
+343,n343,derived,unknown,
+344,n344,derived,unknown,
+345,n345,derived,unknown,
+346,q_n1392_346,derived,latch,enable=n1392
+347,z_347,derived,gate,static series-parallel gate
+348,p3,visual6502,named,
+349,ab13,visual6502,named,
+350,A.B3,visual6502,named,
+351,n351,derived,unknown,
+352,op-T4-brk,visual6502,named,
+353,RnWstretched,visual6502,named,
+354,op-T4-abs-idx,visual6502,named,
+355,z_355,derived,gate,static series-parallel gate
+356,n356,derived,unknown,
+357,pipeVectorA0,visual6502,named,
+358,z_358,derived,gate,static series-parallel gate
+359,q_cclk_359,derived,latch,enable=cclk
+360,q_cclk_360,derived,latch,enable=cclk
+361,pd1,visual6502,named,
+362,dpc14_SRS,visual6502,named,
+363,n363,derived,unknown,
+364,ABL4,visual6502,named,
+365,PD-0xx0xx0x,visual6502,named,
+366,n366,derived,unknown,
+367,q_alucout_367,derived,latch,enable=alucout
+368,z_368,derived,gate,static series-parallel gate
+369,pd4,visual6502,named,
+370,op-T5-brk,visual6502,named,
+371,(AxBxC)0,visual6502,named,
+372,z_372,derived,gate,static series-parallel gate
+373,n373,derived,unknown,
+374,n374,derived,unknown,
+375,q_C34_375,derived,latch,enable=C34
+376,abl1,visual6502,named,
+377,pcl6,visual6502,named,
+378,n378,derived,unknown,
+379,dpc36_#IPC,visual6502,named,
+380,q_fetch_380,derived,latch,enable=fetch
+381,q_cclk_381,derived,latch,enable=cclk
+382,op-T0-iny/dey,visual6502,named,
+383,z_383,derived,gate,static series-parallel gate
+384,z_384,derived,gate,static series-parallel gate
+385,n385,derived,unknown,
+386,z_386,derived,gate,static series-parallel gate
+387,n387,derived,unknown,
+388,z_388,derived,gate,static series-parallel gate
+389,n389,derived,unknown,
+390,z_390,derived,gate,static series-parallel gate
+391,idl7,visual6502,named,
+392,z_392,derived,gate,static series-parallel gate
+393,q_cclk_393,derived,latch,enable=cclk
+394,notalu0,visual6502,named,
+395,q_notRdy0_395,derived,latch,enable=notRdy0
+396,n396,derived,unknown,
+397,z_397,derived,gate,static series-parallel gate
+398,q_cclk_398,derived,latch,enable=cclk
+399,ab11,visual6502,named,
+400,z_400,derived,gate,static series-parallel gate
+401,alu0,visual6502,named,
+402,q_cp1_402,derived,latch,enable=cp1
+403,op-T0-ora,visual6502,named,
+404,(A+B)4,visual6502,named,
+405,q_BRtaken_405,derived,latch,enable=BRtaken
+406,q_n105_406,derived,latch,enable=n105
+407,adh0,visual6502,named,
+408,q_cclk_408,derived,latch,enable=cclk
+409,n409,derived,unknown,
+410,z_410,derived,gate,static series-parallel gate
+411,n411,derived,unknown,
+412,notalucout,visual6502,named,
+413,adl0,visual6502,named,
+414,dpc40_ADLPCL,visual6502,named,
+415,q_cclk_415,derived,latch,enable=cclk
+416,n416,derived,unknown,
+417,n417,derived,unknown,
+418,nots0,visual6502,named,
+419,z_419,derived,gate,static series-parallel gate
+420,n420,derived,unknown,
+421,clk2out,visual6502,named,
+422,abh3,visual6502,named,
+423,n423,derived,unknown,
+424,z_424,derived,gate,static series-parallel gate
+425,AxB1,visual6502,named,
+426,q_n1316_426,derived,latch,enable=n1316
+427,C56_427,visual6502,named,
+428,n428,derived,unknown,
+429,ABH7,visual6502,named,
+430,short-circuit-branch-add,visual6502,named,
+431,q_n1599_431,derived,latch,enable=n1599
+432,z_432,derived,gate,static series-parallel gate
+433,q_A.B2_433,derived,latch,enable=A.B2
+434,op-rmw,visual6502,named,
+435,ab4,visual6502,named,
+436,n436,derived,unknown,
+437,dpc10_ADLADD,visual6502,named,
+438,dpc38_PCLADL,visual6502,named,
+439,Pout3,visual6502,named,
+440,n440,derived,unknown,
+441,z_441,derived,gate,static series-parallel gate
+442,n442,derived,unknown,
+443,pipeUNK06,visual6502,named,
+444,dor3,visual6502,named,
+445,z_445,derived,gate,static series-parallel gate
+446,op-T5-rti/rts,visual6502,named,
+447,x-op-T3-abs-idx,visual6502,named,
+448,x6,visual6502,named,
+449,pipephi2Reset0,visual6502,named,
+450,dasb2,visual6502,named,
+451,ab1,visual6502,named,
+452,q_alub2_452,derived,latch,enable=alub2
+453,z_453,derived,gate,static series-parallel gate
+454,q_n844_454,derived,latch,enable=n844
+455,q_pipeUNK16_455,derived,latch,enable=pipeUNK16
+456,pipeUNK40,visual6502,named,
+457,n457,derived,unknown,
+458,n458,derived,unknown,
+459,q_cclk_459,derived,latch,enable=cclk
+460,q_cclk_460,derived,latch,enable=cclk
+461,x-op-T4-ind-y,visual6502,named,
+462,n462,derived,unknown,
+463,n463,derived,unknown,
+464,idl3,visual6502,named,
+465,alucout_465,visual6502,named,
+466,z_466,derived,gate,static series-parallel gate
+467,z_467,derived,gate,static series-parallel gate
+468,n468,derived,unknown,
+469,q_cclk_469,derived,latch,enable=cclk
+470,z_470,derived,gate,static series-parallel gate
+471,n471,derived,unknown,
+472,n472,derived,unknown,
+473,n473,derived,unknown,
+474,n474,derived,unknown,
+475,n475,derived,unknown,
+476,z_476,derived,gate,static series-parallel gate
+477,A.B5,visual6502,named,
+478,n478,derived,unknown,
+479,z_479,derived,gate,static series-parallel gate
+480,n480,derived,unknown,
+481,pclp2_481,visual6502,named,
+482,n482,derived,unknown,
+483,adh5,visual6502,named,
+484,n484,derived,unknown,
+485,notx4,visual6502,named,
+486,(AxBxC)5,visual6502,named,
+487,op-T2-brk,visual6502,named,
+488,pclp0_488,visual6502,named,
+489,abh7,visual6502,named,
+490,n490,derived,unknown,
+491,z_491,derived,gate,static series-parallel gate
+492,op-T4-ind-y,visual6502,named,
+493,idb7,visual6502,named,
+494,n494,derived,unknown,
+495,notalu3,visual6502,named,
+496,n496,derived,unknown,
+497,n497,derived,unknown,
+498,notidl5,visual6502,named,
+499,z_499,derived,gate,static series-parallel gate
+500,C56_500,visual6502,named,
+501,n501,derived,unknown,
+502,pch2,visual6502,named,
+503,z_503,derived,gate,static series-parallel gate
+504,n504,derived,unknown,
+505,C12_505,visual6502,named,
+506,n506,derived,unknown,
+507,z_507,derived,gate,static series-parallel gate
+508,q_n335_508,derived,latch,enable=n335
+509,q_cclk_509,derived,latch,enable=cclk
+510,z_510,derived,gate,static series-parallel gate
+511,q_n553_511,derived,latch,enable=n553
+512,q_cclk_512,derived,latch,enable=cclk
+513,n513,derived,unknown,
+514,n514,derived,unknown,
+515,n515,derived,unknown,
+516,DA-AxB2,visual6502,named,
+517,op-store_517,visual6502,named,
+518,n518,derived,unknown,
+519,z_519,derived,gate,static series-parallel gate
+520,n520,derived,unknown,
+521,q_cclk_521,derived,latch,enable=cclk
+522,op-ORS,visual6502,named,
+523,n523,derived,unknown,
+524,n524,derived,unknown,
+525,z_525,derived,gate,static series-parallel gate
+526,q_cclk_526,derived,latch,enable=cclk
+527,notdor1,visual6502,named,
+528,xx-op-T5-jsr,visual6502,named,
+529,notidl7,visual6502,named,
+530,alua5,visual6502,named,
+531,z_531,derived,gate,static series-parallel gate
+532,(AxBxC)7,visual6502,named,
+533,n533,derived,unknown,
+534,dpc23_SBAC,visual6502,named,
+535,pchp7_535,visual6502,named,
+536,pclp7_536,visual6502,named,
+537,pipeT-SYNC,visual6502,named,
+538,z_538,derived,gate,static series-parallel gate
+539,sync,visual6502,named,
+540,pd4.clearIR,visual6502,named,
+541,n541,derived,unknown,
+542,n542,derived,unknown,
+543,z_543,derived,gate,static series-parallel gate
+544,z_544,derived,gate,static series-parallel gate
+545,n545,derived,unknown,
+546,op-shift,visual6502,named,
+547,q_C45_547,derived,latch,enable=C45
+548,n548,derived,unknown,
+549,dpc11_SBADD,visual6502,named,
+550,z_550,derived,gate,static series-parallel gate
+551,z_551,derived,gate,static series-parallel gate
+552,op-T0-php/pha,visual6502,named,
+553,z_553,derived,gate,static series-parallel gate
+554,pipe#T0,visual6502,named,
+555,(AxB)0.#C0in,visual6502,named,
+556,z_556,derived,gate,static series-parallel gate
+557,q_n344_557,derived,latch,enable=n344
+558,vss,visual6502,named,
+559,notRdy0.delay_559,visual6502,named,
+560,C78.phi2,visual6502,named,
+561,pipeUNK22,visual6502,named,
+562,q_cp1_562,derived,latch,enable=cp1
+563,n563,derived,unknown,
+564,n564,derived,unknown,
+565,noty4,visual6502,named,
+566,n566,derived,unknown,
+567,abl7,visual6502,named,
+568,n568,derived,unknown,
+569,q_n233_569,derived,latch,enable=n233
+570,z_570,derived,gate,static series-parallel gate
+571,n571,derived,unknown,
+572,z_572,derived,gate,static series-parallel gate
+573,y2,visual6502,named,
+574,dpc15_ANDS,visual6502,named,
+575,op-T0-adc/sbc,visual6502,named,
+576,notidl1,visual6502,named,
+577,n577,derived,unknown,
+578,n578,derived,unknown,
+579,op-T3-jsr,visual6502,named,
+580,q_n755_580,derived,latch,enable=n755
+581,q_cclk_581,derived,latch,enable=cclk
+582,z_582,derived,gate,static series-parallel gate
+583,n583,derived,unknown,
+584,pch3,visual6502,named,
+585,q_n344_585,derived,latch,enable=n344
+586,n586,derived,unknown,
+587,z_587,derived,gate,static series-parallel gate
+588,n588,derived,unknown,
+589,x5,visual6502,named,
+590,q_cp1_590,derived,latch,enable=cp1
+591,q_op-asl/rol_591,derived,latch,enable=op-asl/rol
+592,C67_592,visual6502,named,
+593,z_593,derived,gate,static series-parallel gate
+594,op-T0-jmp,visual6502,named,
+595,z_595,derived,gate,static series-parallel gate
+596,pipeUNK23,visual6502,named,
+597,q_cp1_597,derived,latch,enable=cp1
+598,q_cclk_598,derived,latch,enable=cclk
+599,q_cp1_599,derived,latch,enable=cp1
+600,z_600,derived,gate,static series-parallel gate
+601,nots5,visual6502,named,
+602,z_602,derived,gate,static series-parallel gate
+603,z_603,derived,gate,static series-parallel gate
+604,n604,derived,unknown,
+605,n605,derived,unknown,
+606,alu4,visual6502,named,
+607,op-T3-mem-abs,visual6502,named,
+608,n608,derived,unknown,
+609,n609,derived,unknown,
+610,q_cclk_610,derived,latch,enable=cclk
+611,z_611,derived,gate,static series-parallel gate
+612,n612,derived,unknown,
+613,n613,derived,unknown,
+614,pipeUNK31,visual6502,named,
+615,y5,visual6502,named,
+616,n616,derived,unknown,
+617,z_617,derived,gate,static series-parallel gate
+618,n618,derived,unknown,
+619,q_C34_619,derived,latch,enable=C34
+620,z_620,derived,gate,static series-parallel gate
+621,q_cclk_621,derived,latch,enable=cclk
+622,pcl5,visual6502,named,
+623,DA-C01,visual6502,named,
+624,n624,derived,unknown,
+625,z_625,derived,gate,static series-parallel gate
+626,branch-back,visual6502,named,
+627,p1,visual6502,named,
+628,z_628,derived,gate,static series-parallel gate
+629,n629,derived,unknown,
+630,z_630,derived,gate,static series-parallel gate
+631,z_631,derived,gate,static series-parallel gate
+632,n632,derived,unknown,
+633,q_cclk_633,derived,latch,enable=cclk
+634,n634,derived,unknown,
+635,q_cclk_635,derived,latch,enable=cclk
+636,z_636,derived,gate,static series-parallel gate
+637,z_637,derived,gate,static series-parallel gate
+638,z_638,derived,gate,static series-parallel gate
+639,ADL/ABL,visual6502,named,
+640,AxB3,visual6502,named,
+641,z_641,derived,gate,static series-parallel gate
+642,q_cclk_642,derived,latch,enable=cclk
+643,n643,derived,unknown,
+644,q_cp1_644,derived,latch,enable=cp1
+645,n645,derived,unknown,
+646,z_646,derived,gate,static series-parallel gate
+647,z_647,derived,gate,static series-parallel gate
+648,q_n754_648,derived,latch,enable=n754
+649,(A+B)3,visual6502,named,
+650,db3,visual6502,named,
+651,(AxBxC)4,visual6502,named,
+652,pchp6_652,visual6502,named,
+653,q_cp1_653,derived,latch,enable=cp1
+654,dpc7_SS,visual6502,named,
+655,pcl2,visual6502,named,
+656,q_n779_656,derived,latch,enable=n779
+657,vcc,visual6502,named,
+658,n658,derived,unknown,
+659,q_cclk_659,derived,latch,enable=cclk
+660,op-T3-branch_660,visual6502,named,
+661,q_n1170_661,derived,latch,enable=n1170
+662,z_662,derived,gate,static series-parallel gate
+663,q_cclk_663,derived,latch,enable=cclk
+664,z_664,derived,gate,static series-parallel gate
+665,op-T0-ldy-mem,visual6502,named,
+666,q_cp1_666,derived,latch,enable=cp1
+667,pd5.clearIR,visual6502,named,
+668,ABH4,visual6502,named,
+669,z_669,derived,gate,static series-parallel gate
+670,z_670,derived,gate,static series-parallel gate
+671,q_cp1_671,derived,latch,enable=cp1
+672,ab14,visual6502,named,
+673,n673,derived,unknown,
+674,n674,derived,unknown,
+675,IRQP_675,visual6502,named,
+676,n676,derived,unknown,
+677,op-T3-abs/idx/ind,visual6502,named,
+678,n678,derived,unknown,
+679,dasb6,visual6502,named,
+680,q_cclk_680,derived,latch,enable=cclk
+681,A.B2,visual6502,named,
+682,op-T0-tsx,visual6502,named,
+683,pipedpc28,visual6502,named,
+684,adl3,visual6502,named,
+685,pipeUNK28,visual6502,named,
+686,0/ADL1,visual6502,named,
+687,Pout0,visual6502,named,
+688,q_cclk_688,derived,latch,enable=cclk
+689,z_689,derived,gate,static series-parallel gate
+690,t4,visual6502,named,
+691,op-asl/rol,visual6502,named,
+692,z_692,derived,gate,static series-parallel gate
+693,A+B0,visual6502,named,
+694,n694,derived,unknown,
+695,n695,derived,unknown,
+696,n696,derived,unknown,
+697,notalu1,visual6502,named,
+698,q_cp1_698,derived,latch,enable=cp1
+699,DA-ADD2,visual6502,named,
+700,n700,derived,unknown,
+701,(AxB)2,visual6502,named,
+702,notir1,visual6502,named,
+703,n703,derived,unknown,
+704,alub2,visual6502,named,
+705,n705,derived,unknown,
+706,pipeT3out,visual6502,named,
+707,ABL2,visual6502,named,
+708,z_708,derived,gate,static series-parallel gate
+709,z_709,derived,gate,static series-parallel gate
+710,cp1,visual6502,named,
+711,q_n761_711,derived,latch,enable=n761
+712,op-T2-jsr,visual6502,named,
+713,abh1,visual6502,named,
+714,z_714,derived,gate,static series-parallel gate
+715,z_715,derived,gate,static series-parallel gate
+716,q_A+B2_716,derived,latch,enable=A+B2
+717,z_717,derived,gate,static series-parallel gate
+718,n718,derived,unknown,
+719,n719,derived,unknown,
+720,n720,derived,unknown,
+721,n721,derived,unknown,
+722,aluresult6,visual6502,named,
+723,pclp3_723,visual6502,named,
+724,n724,derived,unknown,
+725,dpc22_#DSA,visual6502,named,
+726,z_726,derived,gate,static series-parallel gate
+727,a4,visual6502,named,
+728,n728,derived,unknown,
+729,pipeUNK36,visual6502,named,
+730,notx6,visual6502,named,
+731,pclp6_731,visual6502,named,
+732,n732,derived,unknown,
+733,n733,derived,unknown,
+734,q_n335_734,derived,latch,enable=n335
+735,z_735,derived,gate,static series-parallel gate
+736,ab5,visual6502,named,
+737,a0,visual6502,named,
+738,n738,derived,unknown,
+739,n739,derived,unknown,
+740,aluresult2,visual6502,named,
+741,dpc31_PCHPCH,visual6502,named,
+742,q_n312_742,derived,latch,enable=n312
+743,z_743,derived,gate,static series-parallel gate
+744,DBZ_744,visual6502,named,
+745,q_cclk_745,derived,latch,enable=cclk
+746,dor1,visual6502,named,
+747,z_747,derived,gate,static series-parallel gate
+748,z_748,derived,gate,static series-parallel gate
+749,n749,derived,unknown,
+750,op-T2-php,visual6502,named,
+751,pchp6_751,visual6502,named,
+752,nots2,visual6502,named,
+753,z_753,derived,gate,static series-parallel gate
+754,n754,derived,unknown,
+755,z_755,derived,gate,static series-parallel gate
+756,q_cp1_756,derived,latch,enable=cp1
+757,n757,derived,unknown,
+758,pd0,visual6502,named,
+759,q_cp1_759,derived,latch,enable=cp1
+760,q_cclk_760,derived,latch,enable=cclk
+761,z_761,derived,gate,static series-parallel gate
+762,z_762,derived,gate,static series-parallel gate
+763,z_763,derived,gate,static series-parallel gate
+764,op-jmp,visual6502,named,
+765,alu7,visual6502,named,
+766,q_n1184_766,derived,latch,enable=n1184
+767,n767,derived,unknown,
+768,ABH2,visual6502,named,
+769,z_769,derived,gate,static series-parallel gate
+770,notRdy0.delay_770,visual6502,named,
+771,branch-back.phi1,visual6502,named,
+772,z_772,derived,gate,static series-parallel gate
+773,z_773,derived,gate,static series-parallel gate
+774,n774,derived,unknown,
+775,abh5,visual6502,named,
+776,op-T5-jsr,visual6502,named,
+777,x7,visual6502,named,
+778,ONEBYTE,visual6502,named,
+779,n779,derived,unknown,
+780,pchp0_780,visual6502,named,
+781,z_781,derived,gate,static series-parallel gate
+782,n782,derived,unknown,
+783,z_783,derived,gate,static series-parallel gate
+784,op-T5-rti,visual6502,named,
+785,q_cp1_785,derived,latch,enable=cp1
+786,op-T+-dex,visual6502,named,
+787,op-T0-sbc,visual6502,named,
+788,op-T2,visual6502,named,
+789,n789,derived,unknown,
+790,z_790,derived,gate,static series-parallel gate
+791,op-push/pull,visual6502,named,
+792,TWOCYCLE.phi1,visual6502,named,
+793,q_n1595_793,derived,latch,enable=n1595
+794,n794,derived,unknown,
+795,n795,derived,unknown,
+796,q_cclk_796,derived,latch,enable=cclk
+797,n797,derived,unknown,
+798,n798,derived,unknown,
+799,q_cclk_799,derived,latch,enable=cclk
+800,z_800,derived,gate,static series-parallel gate
+801,dpc0_YSB,visual6502,named,
+802,q_n243_802,derived,latch,enable=n243
+803,A+B6,visual6502,named,
+804,op-T4-brk/jsr,visual6502,named,
+805,q_cclk_805,derived,latch,enable=cclk
+806,n806,derived,unknown,
+807,n807,derived,unknown,
+808,C78_808,visual6502,named,
+809,pd1.clearIR,visual6502,named,
+810,z_810,derived,gate,static series-parallel gate
+811,z_811,derived,gate,static series-parallel gate
+812,z_812,derived,gate,static series-parallel gate
+813,z_813,derived,gate,static series-parallel gate
+814,q_n410_814,derived,latch,enable=n410
+815,z_815,derived,gate,static series-parallel gate
+816,q_n790_816,derived,latch,enable=n790
+817,(AxB5).C45,visual6502,named,
+818,z_818,derived,gate,static series-parallel gate
+819,z_819,derived,gate,static series-parallel gate
+820,pchp4_820,visual6502,named,
+821,ADH/ABH,visual6502,named,
+822,op-T+-adc/sbc,visual6502,named,
+823,notdor3,visual6502,named,
+824,n824,derived,unknown,
+825,ABL3,visual6502,named,
+826,n826,derived,unknown,
+827,D1x1,visual6502,named,
+828,nots3,visual6502,named,
+829,pd5,visual6502,named,
+830,z_830,derived,gate,static series-parallel gate
+831,n831,derived,unknown,
+832,pipeIPCrelated,visual6502,named,
+833,idb6,visual6502,named,
+834,z_834,derived,gate,static series-parallel gate
+835,n835,derived,unknown,
+836,n836,derived,unknown,
+837,z_837,derived,gate,static series-parallel gate
+838,z_838,derived,gate,static series-parallel gate
+839,z_839,derived,gate,static series-parallel gate
+840,op-branch-bit6,visual6502,named,
+841,A.B1,visual6502,named,
+842,z_842,derived,gate,static series-parallel gate
+843,y7,visual6502,named,
+844,n844,derived,unknown,
+845,n845,derived,unknown,
+846,z_846,derived,gate,static series-parallel gate
+847,z_847,derived,gate,static series-parallel gate
+848,pipeUNK33,visual6502,named,
+849,z_849,derived,gate,static series-parallel gate
+850,z_850,derived,gate,static series-parallel gate
+851,TWOCYCLE,visual6502,named,
+852,z_852,derived,gate,static series-parallel gate
+853,z_853,derived,gate,static series-parallel gate
+854,n854,derived,unknown,
+855,n855,derived,unknown,
+856,q_dpc34_PCLC_856,derived,latch,enable=dpc34_PCLC
+857,op-rti/rts,visual6502,named,
+858,a5,visual6502,named,
+859,dpc9_DBADD,visual6502,named,
+860,(AxB3).C23,visual6502,named,
+861,z_861,derived,gate,static series-parallel gate
+862,n862,derived,unknown,
+863,dpc43_DL/DB,visual6502,named,
+864,n864,derived,unknown,
+865,q_cclk_865,derived,latch,enable=cclk
+866,n866,derived,unknown,
+867,z_867,derived,gate,static series-parallel gate
+868,pclp3_868,visual6502,named,
+869,q_cclk_869,derived,latch,enable=cclk
+870,idl1,visual6502,named,
+871,n871,derived,unknown,
+872,alu1,visual6502,named,
+873,notdor4,visual6502,named,
+874,dpc6_SBS,visual6502,named,
+875,n875,derived,unknown,
+876,z_876,derived,gate,static series-parallel gate
+877,z_877,derived,gate,static series-parallel gate
+878,q_cclk_878,derived,latch,enable=cclk
+879,fetch,visual6502,named,
+880,n880,derived,unknown,
+881,n881,derived,unknown,
+882,z_882,derived,gate,static series-parallel gate
+883,n883,derived,unknown,
+884,(AxB)3,visual6502,named,
+885,z_885,derived,gate,static series-parallel gate
+886,n886,derived,unknown,
+887,ab6,visual6502,named,
+888,IRQP_888,visual6502,named,
+889,n889,derived,unknown,
+890,notx2,visual6502,named,
+891,n891,derived,unknown,
+892,idb4,visual6502,named,
+893,notalu5,visual6502,named,
+894,pd3,visual6502,named,
+895,notir6,visual6502,named,
+896,n896,derived,unknown,
+897,q_cclk_897,derived,latch,enable=cclk
+898,dpc39_PCLPCL,visual6502,named,
+899,pipeUNK18,visual6502,named,
+900,pcl4,visual6502,named,
+901,DA-ADD1,visual6502,named,
+902,q_cp1_902,derived,latch,enable=cp1
+903,q_n1184_903,derived,latch,enable=n1184
+904,op-T3-mem-zp-idx,visual6502,named,
+905,n905,derived,unknown,
+906,z_906,derived,gate,static series-parallel gate
+907,ABH1,visual6502,named,
+908,n908,derived,unknown,
+909,t5,visual6502,named,
+910,alucin,visual6502,named,
+911,n911,derived,unknown,
+912,q_notRdy0_912,derived,latch,enable=notRdy0
+913,n913,derived,unknown,
+914,q_n1386_914,derived,latch,enable=n1386
+915,n915,derived,unknown,
+916,n916,derived,unknown,
+917,z_917,derived,gate,static series-parallel gate
+918,A+B4,visual6502,named,
+919,n919,derived,unknown,
+920,n920,derived,unknown,
+921,dpc17_SUMS,visual6502,named,
+922,q_n270_922,derived,latch,enable=n270
+923,z_923,derived,gate,static series-parallel gate
+924,q_C23_924,derived,latch,enable=C23
+925,op-store_925,visual6502,named,
+926,C1x5Reset,visual6502,named,
+927,n927,derived,unknown,
+928,n928,derived,unknown,
+929,n929,derived,unknown,
+930,z_930,derived,gate,static series-parallel gate
+931,n931,derived,unknown,
+932,op-T2-php/pha,visual6502,named,
+933,n933,derived,unknown,
+934,op-SRS,visual6502,named,
+935,n935,derived,unknown,
+936,z_936,derived,gate,static series-parallel gate
+937,z_937,derived,gate,static series-parallel gate
+938,aluvout,visual6502,named,
+939,q_DA-C45_939,derived,latch,enable=DA-C45
+940,pipeT5out,visual6502,named,
+941,n941,derived,unknown,
+942,q_A.B0_942,derived,latch,enable=A.B0
+943,cclk,visual6502,named,
+944,n944,derived,unknown,
+945,db2,visual6502,named,
+946,n946,derived,unknown,
+947,z_947,derived,gate,static series-parallel gate
+948,pch4,visual6502,named,
+949,n949,derived,unknown,
+950,op-T+-cpx/cpy-abs,visual6502,named,
+951,z_951,derived,gate,static series-parallel gate
+952,n952,derived,unknown,
+953,(AxB)1,visual6502,named,
+954,z_954,derived,gate,static series-parallel gate
+955,pd2,visual6502,named,
+956,z_956,derived,gate,static series-parallel gate
+957,aluresult0,visual6502,named,
+958,n958,derived,unknown,
+959,n959,derived,unknown,
+960,pipeUNK32,visual6502,named,
+961,n961,derived,unknown,
+962,z_962,derived,gate,static series-parallel gate
+963,n963,derived,unknown,
+964,z_964,derived,gate,static series-parallel gate
+965,(AxBxC)1,visual6502,named,
+966,z_966,derived,gate,static series-parallel gate
+967,nnT2BR,visual6502,named,
+968,q_cclk_968,derived,latch,enable=cclk
+969,z_969,derived,gate,static series-parallel gate
+970,q_n761_970,derived,latch,enable=n761
+971,t2,visual6502,named,
+972,n972,derived,unknown,
+973,n973,derived,unknown,
+974,pipeUNK02,visual6502,named,
+975,n975,derived,unknown,
+976,pclp1_976,visual6502,named,
+977,alub0,visual6502,named,
+978,a2,visual6502,named,
+979,z_979,derived,gate,static series-parallel gate
+980,z_980,derived,gate,static series-parallel gate
+981,noty5,visual6502,named,
+982,q_cclk_982,derived,latch,enable=cclk
+983,n983,derived,unknown,
+984,dpc12_0ADD,visual6502,named,
+985,op-T0-ldx/tax/tsx,visual6502,named,
+986,n986,derived,unknown,
+987,notx0,visual6502,named,
+988,z_988,derived,gate,static series-parallel gate
+989,y4,visual6502,named,
+990,z_990,derived,gate,static series-parallel gate
+991,idb1,visual6502,named,
+992,z_992,derived,gate,static series-parallel gate
+993,q_cclk_993,derived,latch,enable=cclk
+994,q_cclk_994,derived,latch,enable=cclk
+995,z_995,derived,gate,static series-parallel gate
+996,irline3,visual6502,named,
+997,abh6,visual6502,named,
+998,n998,derived,unknown,
+999,q_cclk_999,derived,latch,enable=cclk
+1000,q_n1044_1000,derived,latch,enable=n1044
+1001,sb7,visual6502,named,
+1002,z_1002,derived,gate,static series-parallel gate
+1003,C23_1003,visual6502,named,
+1004,n1004,derived,unknown,
+1005,db0,visual6502,named,
+1006,op-implied,visual6502,named,
+1007,z_1007,derived,gate,static series-parallel gate
+1008,pipeUNK29,visual6502,named,
+1009,dasb1,visual6502,named,
+1010,z_1010,derived,gate,static series-parallel gate
+1011,pipeUNK11,visual6502,named,
+1012,q_n440_1012,derived,latch,enable=n440
+1013,q_C67_1013,derived,latch,enable=C67
+1014,n1014,derived,unknown,
+1015,dpc21_ADDADL,visual6502,named,
+1016,n1016,derived,unknown,
+1017,notx5,visual6502,named,
+1018,z_1018,derived,gate,static series-parallel gate
+1019,PD-xxxx10x0,visual6502,named,
+1020,q_cclk_1020,derived,latch,enable=cclk
+1021,A+B1,visual6502,named,
+1022,pcl1,visual6502,named,
+1023,C23_1023,visual6502,named,
+1024,n1024,derived,unknown,
+1025,noty0,visual6502,named,
+1026,z_1026,derived,gate,static series-parallel gate
+1027,q_cclk_1027,derived,latch,enable=cclk
+1028,z_1028,derived,gate,static series-parallel gate
+1029,nots6,visual6502,named,
+1030,n1030,derived,unknown,
+1031,op-T3-stack/bit/jmp,visual6502,named,
+1032,NMIP_1032,visual6502,named,
+1033,z_1033,derived,gate,static series-parallel gate
+1034,z_1034,derived,gate,static series-parallel gate
+1035,DBE,visual6502,named,
+1036,pipephi2Reset0x,visual6502,named,
+1037,n1037,derived,unknown,
+1038,z_1038,derived,gate,static series-parallel gate
+1039,n1039,derived,unknown,
+1040,n1040,derived,unknown,
+1041,n1041,derived,unknown,
+1042,H1x1,visual6502,named,
+1043,z_1043,derived,gate,static series-parallel gate
+1044,z_1044,derived,gate,static series-parallel gate
+1045,n1045,derived,unknown,
+1046,n1046,derived,unknown,
+1047,z_1047,derived,gate,static series-parallel gate
+1048,op-branch-done_1048,visual6502,named,
+1049,q_cclk_1049,derived,latch,enable=cclk
+1050,x-op-push/pull,visual6502,named,
+1051,pipeUNK16,visual6502,named,
+1052,x-op-jmp,visual6502,named,
+1053,q_op-T0-adc/sbc_1053,derived,latch,enable=op-T0-adc/sbc
+1054,z_1054,derived,gate,static series-parallel gate
+1055,z_1055,derived,gate,static series-parallel gate
+1056,z_1056,derived,gate,static series-parallel gate
+1057,op-T2-abs,visual6502,named,
+1058,n1058,derived,unknown,
+1059,q_cclk_1059,derived,latch,enable=cclk
+1060,dpc25_SBDB,visual6502,named,
+1061,q_cclk_1061,derived,latch,enable=cclk
+1062,ABH0,visual6502,named,
+1063,A.B4,visual6502,named,
+1064,nots1,visual6502,named,
+1065,n1065,derived,unknown,
+1066,idl2,visual6502,named,
+1067,z_1067,derived,gate,static series-parallel gate
+1068,dpc8_nDBADD,visual6502,named,
+1069,n1069,derived,unknown,
+1070,z_1070,derived,gate,static series-parallel gate
+1071,aluresult3,visual6502,named,
+1072,n1072,derived,unknown,
+1073,n1073,derived,unknown,
+1074,op-T0-shift-right-a,visual6502,named,
+1075,n1075,derived,unknown,
+1076,n1076,derived,unknown,
+1077,clearIR,visual6502,named,
+1078,pipeUNK17,visual6502,named,
+1079,pclp2_1079,visual6502,named,
+1080,q_n1056_1080,derived,latch,enable=n1056
+1081,n1081,derived,unknown,
+1082,n1082,derived,unknown,
+1083,n1083,derived,unknown,
+1084,(A+B)6,visual6502,named,
+1085,n1085,derived,unknown,
+1086,op-T2-pha,visual6502,named,
+1087,n1087,derived,unknown,
+1088,dor4,visual6502,named,
+1089,n1089,derived,unknown,
+1090,n1090,derived,unknown,
+1091,n1091,derived,unknown,
+1092,n1092,derived,unknown,
+1093,n1093,derived,unknown,
+1094,n1094,derived,unknown,
+1095,n1095,derived,unknown,
+1096,abl0,visual6502,named,
+1097,z_1097,derived,gate,static series-parallel gate
+1098,s5,visual6502,named,
+1099,n1099,derived,unknown,
+1100,q_cclk_1100,derived,latch,enable=cclk
+1101,n1101,derived,unknown,
+1102,pclp1_1102,visual6502,named,
+1103,q_op-T2-idx-x-xy_1103,derived,latch,enable=op-T2-idx-x-xy
+1104,pipeUNK42,visual6502,named,
+1105,n1105,derived,unknown,
+1106,n1106,derived,unknown,
+1107,n1107,derived,unknown,
+1108,idb0,visual6502,named,
+1109,z_1109,derived,gate,static series-parallel gate
+1110,branch-forward.phi1,visual6502,named,
+1111,n1111,derived,unknown,
+1112,ir4,visual6502,named,
+1113,q_cclk_1113,derived,latch,enable=cclk
+1114,op-T0-clc/sec,visual6502,named,
+1115,z_1115,derived,gate,static series-parallel gate
+1116,idl6,visual6502,named,
+1117,n1117,derived,unknown,
+1118,q_n638_1118,derived,latch,enable=n638
+1119,p4,visual6502,named,
+1120,z_1120,derived,gate,static series-parallel gate
+1121,q_cclk_1121,derived,latch,enable=cclk
+1122,C12_1122,visual6502,named,
+1123,notalu7,visual6502,named,
+1124,q_cclk_1124,derived,latch,enable=cclk
+1125,notir3,visual6502,named,
+1126,q_cclk_1126,derived,latch,enable=cclk
+1127,n1127,derived,unknown,
+1128,ABH5,visual6502,named,
+1129,z_1129,derived,gate,static series-parallel gate
+1130,n1130,derived,unknown,
+1131,pipe#WR.phi2,visual6502,named,
+1132,q_cp1_1132,derived,latch,enable=cp1
+1133,z_1133,derived,gate,static series-parallel gate
+1134,VEC,visual6502,named,
+1135,z_1135,derived,gate,static series-parallel gate
+1136,a6,visual6502,named,
+1137,n1137,derived,unknown,
+1138,noty1,visual6502,named,
+1139,pcl0,visual6502,named,
+1140,n1140,derived,unknown,
+1141,n1141,derived,unknown,
+1142,alua4,visual6502,named,
+1143,abh4,visual6502,named,
+1144,DA-C45,visual6502,named,
+1145,z_1145,derived,gate,static series-parallel gate
+1146,alucout_1146,visual6502,named,
+1147,n1147,derived,unknown,
+1148,y1,visual6502,named,
+1149,q_cp1_1149,derived,latch,enable=cp1
+1150,sb1,visual6502,named,
+1151,n1151,derived,unknown,
+1152,n1152,derived,unknown,
+1153,z_1153,derived,gate,static series-parallel gate
+1154,z_1154,derived,gate,static series-parallel gate
+1155,x-op-T+-adc/sbc,visual6502,named,
+1156,rw,visual6502,named,
+1157,z_1157,derived,gate,static series-parallel gate
+1158,q_n1542_1158,derived,latch,enable=n1542
+1159,z_1159,derived,gate,static series-parallel gate
+1160,adh4,visual6502,named,
+1161,q_cp1_1161,derived,latch,enable=cp1
+1162,q_cclk_1162,derived,latch,enable=cclk
+1163,clk1out,visual6502,named,
+1164,op-clv,visual6502,named,
+1165,notalucin,visual6502,named,
+1166,z_1166,derived,gate,static series-parallel gate
+1167,alua0,visual6502,named,
+1168,op-T5-ind-y,visual6502,named,
+1169,n1169,derived,unknown,
+1170,z_1170,derived,gate,static series-parallel gate
+1171,clk0,visual6502,named,
+1172,n1172,derived,unknown,
+1173,x-op-T0-tya,visual6502,named,
+1174,op-branch-bit7,visual6502,named,
+1175,n1175,derived,unknown,
+1176,pipeUNK21,visual6502,named,
+1177,q_cclk_1177,derived,latch,enable=cclk
+1178,n1178,derived,unknown,
+1179,n1179,derived,unknown,
+1180,n1180,derived,unknown,
+1181,n1181,derived,unknown,
+1182,notir2,visual6502,named,
+1183,n1183,derived,unknown,
+1184,n1184,derived,unknown,
+1185,short-circuit-idx-add,visual6502,named,
+1186,dpc3_SBX,visual6502,named,
+1187,n1187,derived,unknown,
+1188,sb3,visual6502,named,
+1189,q_n1714_1189,derived,latch,enable=n1714
+1190,n1190,derived,unknown,
+1191,n1191,derived,unknown,
+1192,n1192,derived,unknown,
+1193,0/ADL2,visual6502,named,
+1194,n1194,derived,unknown,
+1195,z_1195,derived,gate,static series-parallel gate
+1196,op-SUMS,visual6502,named,
+1197,(AxBxC)6,visual6502,named,
+1198,n1198,derived,unknown,
+1199,n1199,derived,unknown,
+1200,DBNeg,visual6502,named,
+1201,dpc18_#DAA,visual6502,named,
+1202,z_1202,derived,gate,static series-parallel gate
+1203,n1203,derived,unknown,
+1204,op-T2-ind-y,visual6502,named,
+1205,n1205,derived,unknown,
+1206,pchp7_1206,visual6502,named,
+1207,n1207,derived,unknown,
+1208,n1208,derived,unknown,
+1209,n1209,derived,unknown,
+1210,op-T5-ind-x,visual6502,named,
+1211,n1211,derived,unknown,
+1212,s6,visual6502,named,
+1213,z_1213,derived,gate,static series-parallel gate
+1214,z_1214,derived,gate,static series-parallel gate
+1215,n1215,derived,unknown,
+1216,x0,visual6502,named,
+1217,(AxB7).C67,visual6502,named,
+1218,z_1218,derived,gate,static series-parallel gate
+1219,z_1219,derived,gate,static series-parallel gate
+1220,AxB5,visual6502,named,
+1221,q_cclk_1221,derived,latch,enable=cclk
+1222,z_1222,derived,gate,static series-parallel gate
+1223,z_1223,derived,gate,static series-parallel gate
+1224,z_1224,derived,gate,static series-parallel gate
+1225,n1225,derived,unknown,
+1226,op-T0-plp,visual6502,named,
+1227,pclp0_1227,visual6502,named,
+1228,op-ANDS,visual6502,named,
+1229,n1229,derived,unknown,
+1230,z_1230,derived,gate,static series-parallel gate
+1231,n1231,derived,unknown,
+1232,abl4,visual6502,named,
+1233,op-T0-cpy/iny,visual6502,named,
+1234,a1,visual6502,named,
+1235,dpc32_PCHADH,visual6502,named,
+1236,A+B5,visual6502,named,
+1237,ab12,visual6502,named,
+1238,z_1238,derived,gate,static series-parallel gate
+1239,op-T2-branch,visual6502,named,
+1240,z_1240,derived,gate,static series-parallel gate
+1241,AxB7,visual6502,named,
+1242,adl2,visual6502,named,
+1243,op-T+-ora/and/eor/adc,visual6502,named,
+1244,z_1244,derived,gate,static series-parallel gate
+1245,z_1245,derived,gate,static series-parallel gate
+1246,op-shift-right,visual6502,named,
+1247,n1247,derived,unknown,
+1248,alua1,visual6502,named,
+1249,q_DBNeg_1249,derived,latch,enable=DBNeg
+1250,abl3,visual6502,named,
+1251,n1251,derived,unknown,
+1252,q_cclk_1252,derived,latch,enable=cclk
+1253,z_1253,derived,gate,static series-parallel gate
+1254,q_cclk_1254,derived,latch,enable=cclk
+1255,z_1255,derived,gate,static series-parallel gate
+1256,z_1256,derived,gate,static series-parallel gate
+1257,z_1257,derived,gate,static series-parallel gate
+1258,z_1258,derived,gate,static series-parallel gate
+1259,op-T4-ind-x,visual6502,named,
+1260,z_1260,derived,gate,static series-parallel gate
+1261,n1261,derived,unknown,
+1262,z_1262,derived,gate,static series-parallel gate
+1263,dpc2_XSB,visual6502,named,
+1264,n1264,derived,unknown,
+1265,z_1265,derived,gate,static series-parallel gate
+1266,notdor5,visual6502,named,
+1267,n1267,derived,unknown,
+1268,DBZ_1268,visual6502,named,
+1269,q_cclk_1269,derived,latch,enable=cclk
+1270,z_1270,derived,gate,static series-parallel gate
+1271,z_1271,derived,gate,static series-parallel gate
+1272,notRdy0.phi1,visual6502,named,
+1273,op-T0,visual6502,named,
+1274,q_cp1_1274,derived,latch,enable=cp1
+1275,n1275,derived,unknown,
+1276,q_cp1_1276,derived,latch,enable=cp1
+1277,z_1277,derived,gate,static series-parallel gate
+1278,q_n824_1278,derived,latch,enable=n824
+1279,q_n986_1279,derived,latch,enable=n986
+1280,q_op-sta/cmp_1280,derived,latch,enable=op-sta/cmp
+1281,n1281,derived,unknown,
+1282,adl1,visual6502,named,
+1283,pipeUNK12,visual6502,named,
+1284,notidl3,visual6502,named,
+1285,C01_1285,visual6502,named,
+1286,z_1286,derived,gate,static series-parallel gate
+1287,sb2,visual6502,named,
+1288,notdor2,visual6502,named,
+1289,z_1289,derived,gate,static series-parallel gate
+1290,n1290,derived,unknown,
+1291,q_cp1_1291,derived,latch,enable=cp1
+1292,op-T0-cli/sei,visual6502,named,
+1293,z_1293,derived,gate,static series-parallel gate
+1294,PD-1xx000x0,visual6502,named,
+1295,z_1295,derived,gate,static series-parallel gate
+1296,n1296,derived,unknown,
+1297,nmi,visual6502,named,
+1298,n1298,derived,unknown,
+1299,adl7,visual6502,named,
+1300,n1300,derived,unknown,
+1301,pchp5_1301,visual6502,named,
+1302,idb3,visual6502,named,
+1303,n1303,derived,unknown,
+1304,z_1304,derived,gate,static series-parallel gate
+1305,z_1305,derived,gate,static series-parallel gate
+1306,idl4,visual6502,named,
+1307,ABL6,visual6502,named,
+1308,notaluvout,visual6502,named,
+1309,n1309,derived,unknown,
+1310,q_C34_1310,derived,latch,enable=C34
+1311,op-T4-rti,visual6502,named,
+1312,z_1312,derived,gate,static series-parallel gate
+1313,A+B3,visual6502,named,
+1314,C67_1314,visual6502,named,
+1315,z_1315,derived,gate,static series-parallel gate
+1316,z_1316,derived,gate,static series-parallel gate
+1317,n1317,derived,unknown,
+1318,A.B7,visual6502,named,
+1319,n1319,derived,unknown,
+1320,notir7,visual6502,named,
+1321,pipeUNK26,visual6502,named,
+1322,n1322,derived,unknown,
+1323,z_1323,derived,gate,static series-parallel gate
+1324,op-T+-shift-a,visual6502,named,
+1325,n1325,derived,unknown,
+1326,pclp5_1326,visual6502,named,
+1327,C78_1327,visual6502,named,
+1328,ir7,visual6502,named,
+1329,ir5,visual6502,named,
+1330,q_BRtaken_1330,derived,latch,enable=BRtaken
+1331,dpc26_ACDB,visual6502,named,
+1332,alua2,visual6502,named,
+1333,q_cclk_1333,derived,latch,enable=cclk
+1334,dpc35_PCHC,visual6502,named,
+1335,z_1335,derived,gate,static series-parallel gate
+1336,sb6,visual6502,named,
+1337,op-T0-cpx/cpy/inx/iny,visual6502,named,
+1338,q_cp1_1338,derived,latch,enable=cp1
+1339,n1339,derived,unknown,
+1340,ab2,visual6502,named,
+1341,q_cclk_1341,derived,latch,enable=cclk
+1342,op-T0-acc,visual6502,named,
+1343,z_1343,derived,gate,static series-parallel gate
+1344,n1344,derived,unknown,
+1345,z_1345,derived,gate,static series-parallel gate
+1346,z_1346,derived,gate,static series-parallel gate
+1347,n1347,derived,unknown,
+1348,n1348,derived,unknown,
+1349,db7,visual6502,named,
+1350,INTG,visual6502,named,
+1351,q_op-T2-idx-x-xy_1351,derived,latch,enable=op-T2-idx-x-xy
+1352,WR,visual6502,named,
+1353,n1353,derived,unknown,
+1354,q_A.B0_1354,derived,latch,enable=A.B0
+1355,op-T0-cmp,visual6502,named,
+1356,z_1356,derived,gate,static series-parallel gate
+1357,z_1357,derived,gate,static series-parallel gate
+1358,n1358,derived,unknown,
+1359,pcl3,visual6502,named,
+1360,q_cp1_1360,derived,latch,enable=cp1
+1361,n1361,derived,unknown,
+1362,q_n600_1362,derived,latch,enable=n600
+1363,n1363,derived,unknown,
+1364,z_1364,derived,gate,static series-parallel gate
+1365,q_notRdy0_1365,derived,latch,enable=notRdy0
+1366,n1366,derived,unknown,
+1367,n1367,derived,unknown,
+1368,n1368,derived,unknown,
+1369,z_1369,derived,gate,static series-parallel gate
+1370,Pout7,visual6502,named,
+1371,z_1371,derived,gate,static series-parallel gate
+1372,DC34,visual6502,named,
+1373,pipeT4out,visual6502,named,
+1374,NMIL,visual6502,named,
+1375,n1375,derived,unknown,
+1376,n1376,derived,unknown,
+1377,z_1377,derived,gate,static series-parallel gate
+1378,n1378,derived,unknown,
+1379,n1379,derived,unknown,
+1380,n1380,derived,unknown,
+1381,op-T3-jmp,visual6502,named,
+1382,brk-done,visual6502,named,
+1383,n1383,derived,unknown,
+1384,ir2,visual6502,named,
+1385,op-T5-mem-ind-idx,visual6502,named,
+1386,n1386,derived,unknown,
+1387,n1387,derived,unknown,
+1388,q_C01_1388,derived,latch,enable=C01
+1389,n1389,derived,unknown,
+1390,q_C56_1390,derived,latch,enable=C56
+1391,n1391,derived,unknown,
+1392,z_1392,derived,gate,static series-parallel gate
+1393,db4,visual6502,named,
+1394,notir5,visual6502,named,
+1395,q_cp1_1395,derived,latch,enable=cp1
+1396,op-T0-shift-a,visual6502,named,
+1397,q_n335_1397,derived,latch,enable=n335
+1398,(A+B)7,visual6502,named,
+1399,z_1399,derived,gate,static series-parallel gate
+1400,z_1400,derived,gate,static series-parallel gate
+1401,z_1401,derived,gate,static series-parallel gate
+1402,n1402,derived,unknown,
+1403,s0,visual6502,named,
+1404,q_cclk_1404,derived,latch,enable=cclk
+1405,sb4,visual6502,named,
+1406,n1406,derived,unknown,
+1407,n1407,derived,unknown,
+1408,n1408,derived,unknown,
+1409,q_cp1_1409,derived,latch,enable=cp1
+1410,pd7.clearIR,visual6502,named,
+1411,q_cclk_1411,derived,latch,enable=cclk
+1412,z_1412,derived,gate,static series-parallel gate
+1413,z_1413,derived,gate,static series-parallel gate
+1414,alu3,visual6502,named,
+1415,dor6,visual6502,named,
+1416,z_1416,derived,gate,static series-parallel gate
+1417,n1417,derived,unknown,
+1418,notdor6,visual6502,named,
+1419,op-T0-cld/sed,visual6502,named,
+1420,op-T0-lda,visual6502,named,
+1421,Pout2,visual6502,named,
+1422,n1422,derived,unknown,
+1423,z_1423,derived,gate,static series-parallel gate
+1424,n1424,derived,unknown,
+1425,C34_1425,visual6502,named,
+1426,q_n1662_1426,derived,latch,enable=n1662
+1427,z_1427,derived,gate,static series-parallel gate
+1428,op-T3-ind-x,visual6502,named,
+1429,abh0,visual6502,named,
+1430,x-op-T3-plp/pla,visual6502,named,
+1431,pipe#VEC,visual6502,named,
+1432,alub1,visual6502,named,
+1433,z_1433,derived,gate,static series-parallel gate
+1434,notx1,visual6502,named,
+1435,s7,visual6502,named,
+1436,pipeUNK03,visual6502,named,
+1437,adl4,visual6502,named,
+1438,pipeUNK41,visual6502,named,
+1439,noty6,visual6502,named,
+1440,z_1440,derived,gate,static series-parallel gate
+1441,z_1441,derived,gate,static series-parallel gate
+1442,pipeUNK13,visual6502,named,
+1443,ab10,visual6502,named,
+1444,Pout1,visual6502,named,
+1445,q_n270_1445,derived,latch,enable=n270
+1446,z_1446,derived,gate,static series-parallel gate
+1447,q_cp1_1447,derived,latch,enable=cp1
+1448,z_1448,derived,gate,static series-parallel gate
+1449,z_1449,derived,gate,static series-parallel gate
+1450,q_cp1_1450,derived,latch,enable=cp1
+1451,n1451,derived,unknown,
+1452,q_cclk_1452,derived,latch,enable=cclk
+1453,dor5,visual6502,named,
+1454,n1454,derived,unknown,
+1455,n1455,derived,unknown,
+1456,q_notRdy0_1456,derived,latch,enable=notRdy0
+1457,z_1457,derived,gate,static series-parallel gate
+1458,pclp6_1458,visual6502,named,
+1459,(AxB)6,visual6502,named,
+1460,pd6.clearIR,visual6502,named,
+1461,n1461,derived,unknown,
+1462,z_1462,derived,gate,static series-parallel gate
+1463,z_1463,derived,gate,static series-parallel gate
+1464,z_1464,derived,gate,static series-parallel gate
+1465,VEC0,visual6502,named,
+1466,op-rol/ror,visual6502,named,
+1467,n1467,derived,unknown,
+1468,dpc5_SADL,visual6502,named,
+1469,(AxB)5,visual6502,named,
+1470,q_n1416_1470,derived,latch,enable=n1416
+1471,z_1471,derived,gate,static series-parallel gate
+1472,q_cp1_1472,derived,latch,enable=cp1
+1473,idb2,visual6502,named,
+1474,n1474,derived,unknown,
+1475,dasb3,visual6502,named,
+1476,x-op-T0-bit,visual6502,named,
+1477,q_cclk_1477,derived,latch,enable=cclk
+1478,op-T0-brk/rti,visual6502,named,
+1479,n1479,derived,unknown,
+1480,n1480,derived,unknown,
+1481,VEC1,visual6502,named,
+1482,op-T+-iny/dey,visual6502,named,
+1483,q_alub6_1483,derived,latch,enable=alub6
+1484,noty2,visual6502,named,
+1485,notidl2,visual6502,named,
+1486,n1486,derived,unknown,
+1487,op-T3-plp/pla,visual6502,named,
+1488,z_1488,derived,gate,static series-parallel gate
+1489,q_C67_1489,derived,latch,enable=C67
+1490,notalu4,visual6502,named,
+1491,n1491,derived,unknown,
+1492,z_1492,derived,gate,static series-parallel gate
+1493,ab7,visual6502,named,
+1494,dasb7,visual6502,named,
+1495,n1495,derived,unknown,
+1496,pchp2_1496,visual6502,named,
+1497,n1497,derived,unknown,
+1498,q_n1253_1498,derived,latch,enable=n1253
+1499,z_1499,derived,gate,static series-parallel gate
+1500,n1500,derived,unknown,
+1501,n1501,derived,unknown,
+1502,abl2,visual6502,named,
+1503,idb5,visual6502,named,
+1504,op-T0-and,visual6502,named,
+1505,q_cclk_1505,derived,latch,enable=cclk
+1506,C01_1506,visual6502,named,
+1507,n1507,derived,unknown,
+1508,q_n813_1508,derived,latch,enable=n813
+1509,q_cclk_1509,derived,latch,enable=cclk
+1510,q_C01_1510,derived,latch,enable=C01
+1511,z_1511,derived,gate,static series-parallel gate
+1512,op-T2-abs-y,visual6502,named,
+1513,ABL5,visual6502,named,
+1514,n1514,derived,unknown,
+1515,q_PD-xxxx10x0_1515,derived,latch,enable=PD-xxxx10x0
+1516,notidl4,visual6502,named,
+1517,z_1517,derived,gate,static series-parallel gate
+1518,z_1518,derived,gate,static series-parallel gate
+1519,n1519,derived,unknown,
+1520,op-plp/pla,visual6502,named,
+1521,notx3,visual6502,named,
+1522,alua7,visual6502,named,
+1523,z_1523,derived,gate,static series-parallel gate
+1524,op-T2-ind,visual6502,named,
+1525,(AxB)0,visual6502,named,
+1526,n1526,derived,unknown,
+1527,q_cclk_1527,derived,latch,enable=cclk
+1528,q_cp1_1528,derived,latch,enable=cp1
+1529,q_cp1_1529,derived,latch,enable=cp1
+1530,pipeUNK01,visual6502,named,
+1531,n1531,derived,unknown,
+1532,s3,visual6502,named,
+1533,q_cp1_1533,derived,latch,enable=cp1
+1534,z_1534,derived,gate,static series-parallel gate
+1535,alub7,visual6502,named,
+1536,clock1,visual6502,named,
+1537,notidl6,visual6502,named,
+1538,q_n919_1538,derived,latch,enable=n919
+1539,adh7,visual6502,named,
+1540,op-from-x,visual6502,named,
+1541,z_1541,derived,gate,static series-parallel gate
+1542,n1542,derived,unknown,
+1543,x-op-T0-txa,visual6502,named,
+1544,BRtaken,visual6502,named,
+1545,n1545,derived,unknown,
+1546,q_n1600_1546,derived,latch,enable=n1600
+1547,n1547,derived,unknown,
+1548,n1548,derived,unknown,
+1549,z_1549,derived,gate,static series-parallel gate
+1550,q_n1573_1550,derived,latch,enable=n1573
+1551,pch6,visual6502,named,
+1552,z_1552,derived,gate,static series-parallel gate
+1553,p2,visual6502,named,
+1554,n1554,derived,unknown,
+1555,q_op-inc/nop_1555,derived,latch,enable=op-inc/nop
+1556,q_DA-ADD2_1556,derived,latch,enable=DA-ADD2
+1557,op-brk/rti,visual6502,named,
+1558,n1558,derived,unknown,
+1559,q_alub5_1559,derived,latch,enable=alub5
+1560,z_1560,derived,gate,static series-parallel gate
+1561,notx7,visual6502,named,
+1562,op-xy,visual6502,named,
+1563,q_n397_1563,derived,latch,enable=n397
+1564,dpc41_DL/ADL,visual6502,named,
+1565,q_cclk_1565,derived,latch,enable=cclk
+1566,z_1566,derived,gate,static series-parallel gate
+1567,t3,visual6502,named,
+1568,n1568,derived,unknown,
+1569,x-op-T4-rti,visual6502,named,
+1570,q_cp1_1570,derived,latch,enable=cp1
+1571,C45_1571,visual6502,named,
+1572,q_C12_1572,derived,latch,enable=C12
+1573,z_1573,derived,gate,static series-parallel gate
+1574,q_cclk_1574,derived,latch,enable=cclk
+1575,n1575,derived,unknown,
+1576,ir3,visual6502,named,
+1577,pipeUNK15,visual6502,named,
+1578,z_1578,derived,gate,static series-parallel gate
+1579,q_cp1_1579,derived,latch,enable=cp1
+1580,z_1580,derived,gate,static series-parallel gate
+1581,q_cp1_1581,derived,latch,enable=cp1
+1582,op-T2-stack,visual6502,named,
+1583,n1583,derived,unknown,
+1584,q_n8_1584,derived,latch,enable=n8
+1585,z_1585,derived,gate,static series-parallel gate
+1586,n1586,derived,unknown,
+1587,pd3.clearIR,visual6502,named,
+1588,n1588,derived,unknown,
+1589,op-T4-jmp,visual6502,named,
+1590,n1590,derived,unknown,
+1591,db6,visual6502,named,
+1592,n1592,derived,unknown,
+1593,z_1593,derived,gate,static series-parallel gate
+1594,n1594,derived,unknown,
+1595,z_1595,derived,gate,static series-parallel gate
+1596,z_1596,derived,gate,static series-parallel gate
+1597,idl0,visual6502,named,
+1598,q_n1511_1598,derived,latch,enable=n1511
+1599,z_1599,derived,gate,static series-parallel gate
+1600,z_1600,derived,gate,static series-parallel gate
+1601,op-sty/cpy-mem,visual6502,named,
+1602,q_cclk_1602,derived,latch,enable=cclk
+1603,nots4,visual6502,named,
+1604,q_n335_1604,derived,latch,enable=n335
+1605,n1605,derived,unknown,
+1606,q_cp1_1606,derived,latch,enable=cp1
+1607,pipeUNK14,visual6502,named,
+1608,n1608,derived,unknown,
+1609,n1609,derived,unknown,
+1610,z_1610,derived,gate,static series-parallel gate
+1611,pcl7,visual6502,named,
+1612,op-T4-rts,visual6502,named,
+1613,z_1613,derived,gate,static series-parallel gate
+1614,z_1614,derived,gate,static series-parallel gate
+1615,q_notRdy0_1615,derived,latch,enable=notRdy0
+1616,q_n1614_1616,derived,latch,enable=n1614
+1617,q_C67_1617,derived,latch,enable=C67
+1618,n1618,derived,unknown,
+1619,z_1619,derived,gate,static series-parallel gate
+1620,n1620,derived,unknown,
+1621,n1621,derived,unknown,
+1622,pd0.clearIR,visual6502,named,
+1623,op-T0-eor,visual6502,named,
+1624,q_cp1_1624,derived,latch,enable=cp1
+1625,p6,visual6502,named,
+1626,ir1,visual6502,named,
+1627,alua6,visual6502,named,
+1628,A.B0,visual6502,named,
+1629,z_1629,derived,gate,static series-parallel gate
+1630,adl5,visual6502,named,
+1631,n1631,derived,unknown,
+1632,(A+B)5,visual6502,named,
+1633,n1633,derived,unknown,
+1634,dor2,visual6502,named,
+1635,z_1635,derived,gate,static series-parallel gate
+1636,n1636,derived,unknown,
+1637,alu2,visual6502,named,
+1638,n1638,derived,unknown,
+1639,n1639,derived,unknown,
+1640,noty7,visual6502,named,
+1641,n1641,derived,unknown,
+1642,n1642,derived,unknown,
+1643,z_1643,derived,gate,static series-parallel gate
+1644,q_n1457_1644,derived,latch,enable=n1457
+1645,alub4,visual6502,named,
+1646,op-T+-bit,visual6502,named,
+1647,pclp7_1647,visual6502,named,
+1648,x3,visual6502,named,
+1649,n1649,derived,unknown,
+1650,n1650,derived,unknown,
+1651,adh2,visual6502,named,
+1652,pipeUNK30,visual6502,named,
+1653,a7,visual6502,named,
+1654,n1654,derived,unknown,
+1655,z_1655,derived,gate,static series-parallel gate
+1656,n1656,derived,unknown,
+1657,n1657,derived,unknown,
+1658,op-T0-cpx/inx,visual6502,named,
+1659,n1659,derived,unknown,
+1660,z_1660,derived,gate,static series-parallel gate
+1661,n1661,derived,unknown,
+1662,z_1662,derived,gate,static series-parallel gate
+1663,n1663,derived,unknown,
+1664,op-T+-inx,visual6502,named,
+1665,op-T+-asl/rol-a,visual6502,named,
+1666,dpc16_EORS,visual6502,named,
+1667,n1667,derived,unknown,
+1668,n1668,derived,unknown,
+1669,pd6,visual6502,named,
+1670,pch0,visual6502,named,
+1671,pd2.clearIR,visual6502,named,
+1672,so,visual6502,named,
+1673,q_cclk_1673,derived,latch,enable=cclk
+1674,q_cp1_1674,derived,latch,enable=cp1
+1675,n1675,derived,unknown,
+1676,z_1676,derived,gate,static series-parallel gate
+1677,z_1677,derived,gate,static series-parallel gate
+1678,alub5,visual6502,named,
+1679,q_cp1_1679,derived,latch,enable=cp1
+1680,alua3,visual6502,named,
+1681,q_n440_1681,derived,latch,enable=n440
+1682,z_1682,derived,gate,static series-parallel gate
+1683,q_cclk_1683,derived,latch,enable=cclk
+1684,n1684,derived,unknown,
+1685,q_n1345_1685,derived,latch,enable=n1345
+1686,n1686,derived,unknown,
+1687,n1687,derived,unknown,
+1688,n1688,derived,unknown,
+1689,op-EORS,visual6502,named,
+1690,pd7,visual6502,named,
+1691,(A+B)2,visual6502,named,
+1692,q_n270_1692,derived,latch,enable=n270
+1693,q_cclk_1693,derived,latch,enable=cclk
+1694,n1694,derived,unknown,
+1695,q_alub7_1695,derived,latch,enable=alub7
+1696,n1696,derived,unknown,
+1697,z_1697,derived,gate,static series-parallel gate
+1698,dpc24_ACSB,visual6502,named,
+1699,q_cclk_1699,derived,latch,enable=cclk
+1700,dpc4_SSB,visual6502,named,
+1701,n1701,derived,unknown,
+1702,s4,visual6502,named,
+1703,n1703,derived,unknown,
+1704,dpc34_PCLC,visual6502,named,
+1705,n1705,derived,unknown,
+1706,q_dpc36_nIPC_1706,derived,latch,enable=dpc36_#IPC
+1707,q_DA-C01_1707,derived,latch,enable=DA-C01
+1708,op-T3-branch_1708,visual6502,named,
+1709,n1709,derived,unknown,
+1710,op-T+-cpx/cpy-imm/zp,visual6502,named,
+1711,n1711,derived,unknown,
+1712,n1712,derived,unknown,
+1713,pipeUNK35,visual6502,named,
+1714,z_1714,derived,gate,static series-parallel gate
+1715,z_1715,derived,gate,static series-parallel gate
+1716,z_1716,derived,gate,static series-parallel gate
+1717,n1717,derived,unknown,
+1718,n1718,derived,unknown,
+1719,z_1719,derived,gate,static series-parallel gate
+1720,z_1720,derived,gate,static series-parallel gate
+1721,op-branch-done_1721,visual6502,named,
+1722,pchp0_1722,visual6502,named,
+1723,q_n1245_1723,derived,latch,enable=n1245
+1724,n1724,derived,unknown,

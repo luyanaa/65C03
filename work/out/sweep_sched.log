@@ -1,0 +1,8 @@
+mode=1 citer=1 settle=2  errors=14317 (43.65%)
+mode=1 citer=1 settle=4  errors=14252 (43.45%)
+mode=1 citer=1 settle=6  errors=14252 (43.45%)
+mode=1 citer=2 settle=2  errors=13997 (42.67%)
+mode=1 citer=2 settle=4  errors=14187 (43.25%)
+mode=1 citer=2 settle=6  errors=14187 (43.25%)
+mode=1 citer=3 settle=2  errors=14565 (44.41%)
+mode=2 citer=1 settle=4  errors=13973 (42.60%)

@@ -1,0 +1,567 @@
+id,name,class,pullup,phase,changes_phi1,changes_phi2,n_gates,enable_candidates,fanout
+1,x2,charge,0,phi1,17,0,2,cclk dpc3_SBX,2
+2,n2,charge,0,static,0,0,1,notRdy0,0
+7,n7,charge,0,both,102,102,0,,3
+12,n12,charge,0,static,0,0,1,notRdy0,0
+13,adh6,charge,0,both,153,603,4,dpc27_SBADH dpc30_ADHPCH dpc32_PCHADH dpc42_DL/ADH,3
+15,n15,charge,0,phi2,0,97,1,cclk,2
+18,n18,charge,0,phi1,144,0,1,cp1,3
+24,n24,charge,0,phi1,74,0,1,cp1,3
+28,ABL7,charge,0,phi1,294,0,2,ADL/ABL cclk,2
+32,p0,charge,0,phi1,65,0,1,cp1,3
+37,n37,charge,0,both,124,124,0,,3
+40,pipeT2out,charge,0,phi2,0,13256,1,cclk,5
+42,n42,charge,0,both,105,105,0,,3
+43,n43,charge,0,both,20000,19999,0,,15
+44,pipeUNK05,charge,0,phi2,0,14,1,cclk,3
+45,pipeVectorA2,charge,0,static,0,0,1,cclk,2
+47,n47,charge,0,static,0,0,1,cp1,2
+49,pch5,charge,0,static,0,0,2,dpc30_ADHPCH dpc31_PCHPCH,2
+50,n50,charge,0,phi1,1,0,1,cp1,4
+51,n51,charge,0,phi1,1,0,1,op-T0-sbc,0
+52,adh1,charge,0,both,6127,6440,4,dpc27_SBADH dpc30_ADHPCH dpc32_PCHADH dpc42_DL/ADH,3
+54,sb0,charge,0,both,334,1048,12,dpc0_YSB dpc11_SBADD dpc1_SBY dpc20_ADDSB06 dpc23_SBAC dpc24_ACSB dpc25_SBDB dpc27_SBADH dpc2_XSB dpc3_SBX dpc4_SSB dpc6,0
+55,n55,charge,0,phi2,0,510,1,cclk,2
+56,pipeUNK34,charge,0,phi2,0,4,1,cclk,3
+64,y0,charge,0,phi1,14,0,2,cclk dpc1_SBY,2
+66,n66,charge,0,phi1,12977,0,1,cclk,3
+68,notalu6,charge,0,phi2,0,980,1,cclk,4
+69,p7,charge,0,phi1,123,0,1,cp1,3
+73,pipeUNK27,charge,0,phi2,0,30,1,cclk,3
+74,n74,charge,0,both,6352,6174,2,cp1 fetch,0
+81,s2,charge,0,phi1,4,0,2,dpc6_SBS dpc7_SS,3
+85,x4,charge,0,phi1,18,0,2,cclk dpc3_SBX,2
+86,n86,charge,0,phi1,469,0,1,cclk,3
+87,n87,charge,0,both,19338,19323,4,cp1 dpc41_DL/ADL dpc42_DL/ADH dpc43_DL/DB,0
+88,n88,charge,0,phi2,0,38,1,cclk,3
+92,ABH3,charge,0,phi1,28,0,2,ADH/ABH cclk,2
+94,n94,charge,0,static,0,0,1,cp1,3
+95,n95,charge,0,phi1,38,0,1,cp1,2
+96,alub3,charge,0,both,752,2,3,dpc10_ADLADD dpc8_nDBADD dpc9_DBADD,6
+98,x1,charge,0,phi1,20,0,2,cclk dpc3_SBX,2
+99,pipeUNK04,charge,0,phi2,0,2,1,cclk,3
+100,n100,charge,0,static,0,0,1,n811,0
+101,n101,charge,0,phi1,20,0,1,cp1,2
+107,ABL1,charge,0,phi1,12977,0,2,ADL/ABL cclk,2
+112,n112,charge,0,phi1,664,0,1,C56,0
+114,pchp2,charge,0,phi2,0,1,1,cclk,5
+115,y6,charge,0,phi1,9,0,2,cclk dpc1_SBY,2
+116,notidl0,charge,0,phi2,0,12953,1,cclk,3
+119,n119,charge,0,phi1,128,0,2,cclk fetch,2
+121,adl6,charge,0,both,107,497,6,dpc10_ADLADD dpc21_ADDADL dpc38_PCLADL dpc40_ADLPCL dpc41_DL/ADL dpc5_SADL,3
+126,n126,charge,0,phi2,0,2,1,cclk,2
+135,n135,charge,0,both,20000,19999,0,,3
+136,n136,charge,0,both,749,2,1,C23,0
+138,n138,charge,0,phi1,511,0,1,cclk,3
+140,dpc27_SBADH,charge,0,phi2,0,126,0,,42
+147,n147,charge,0,both,122,122,0,,3
+150,n150,charge,0,static,0,0,1,n1682,0
+151,pipeUNK39,charge,0,phi2,0,74,1,cclk,3
+153,ABL0,charge,0,phi1,13425,0,2,ADL/ABL cclk,2
+158,notdor7,charge,0,phi1,12906,0,1,cp1,2
+162,a3,charge,0,phi1,113,0,2,cclk dpc23_SBAC,2
+164,DC78.phi2,charge,0,static,0,0,1,cclk,2
+165,n165,charge,0,phi1,442,0,1,C45,0
+166,sb5,charge,0,both,345,12759,11,dpc0_YSB dpc11_SBADD dpc1_SBY dpc20_ADDSB06 dpc24_ACSB dpc25_SBDB dpc27_SBADH dpc2_XSB dpc3_SBX dpc4_SSB dpc6_SBS,2
+170,pipeVectorA1,charge,0,phi2,0,2,1,cclk,2
+171,n171,charge,0,phi1,294,0,1,cclk,3
+181,nots7,charge,0,phi2,0,1,1,cclk,5
+183,s1,charge,0,phi1,5,0,2,dpc6_SBS dpc7_SS,3
+185,n185,charge,0,phi1,292,0,1,alub4,0
+186,n186,charge,0,both,8,36,1,n507,0
+189,n189,charge,0,phi1,246,0,1,alub1,0
+190,n190,charge,0,phi2,0,110,1,cclk,2
+197,pipeUNK37,charge,0,static,0,0,1,cclk,2
+199,pipeUNK09,charge,0,phi2,0,4,1,cclk,6
+202,n202,charge,0,static,0,0,1,n480,0
+203,dpc29_0ADH17,charge,0,phi2,0,452,0,,37
+205,pch7,charge,0,static,0,0,2,dpc30_ADHPCH dpc31_PCHPCH,2
+210,n210,charge,0,phi1,425,0,1,cclk,3
+214,dpc19_ADDSB7,charge,0,phi2,0,13386,0,,4
+215,pipeUNK07,charge,0,phi2,0,6,1,cclk,3
+222,notdor0,charge,0,phi1,12957,0,1,cp1,2
+223,n223,charge,0,phi1,13256,0,1,cp1,2
+226,n226,charge,0,phi1,30,0,1,cp1,2
+230,ab8,charge,0,phi1,341,0,0,,0
+235,alub6,charge,0,both,957,2,3,dpc10_ADLADD dpc8_nDBADD dpc9_DBADD,6
+237,n237,charge,0,both,224,96,2,cp1 fetch,0
+246,n246,charge,0,both,13481,30,2,ADL/ABL cp1,0
+250,aluresult1,charge,0,both,1032,3,6,cclk dpc13_ORS dpc14_SRS dpc15_ANDS dpc16_EORS dpc17_SUMS,0
+265,n265,charge,0,phi2,0,722,1,cclk,2
+266,n266,charge,0,phi2,0,298,1,cclk,2
+276,notalu2,charge,0,phi2,0,13023,1,cclk,4
+277,aluresult5,charge,0,both,889,2,6,cclk dpc13_ORS dpc14_SRS dpc15_ANDS dpc16_EORS dpc17_SUMS,0
+289,ABH6,charge,0,phi1,721,0,2,ADH/ABH cclk,2
+292,pch1,charge,0,phi1,2,0,2,dpc30_ADHPCH dpc31_PCHPCH,2
+294,pipeUNK20,charge,0,static,0,0,1,cclk,3
+296,aluresult4,charge,0,both,856,3,6,cclk dpc13_ORS dpc14_SRS dpc15_ANDS dpc16_EORS dpc17_SUMS,0
+297,NMIP,cross-coupled,1,static,0,0,1,n1392,3
+298,n298,charge,0,both,78,78,0,,3
+304,aluresult7,charge,0,phi1,12993,0,5,cclk dpc13_ORS dpc15_ANDS dpc16_EORS dpc17_SUMS,0
+305,y3,charge,0,phi1,6,0,2,cclk dpc1_SBY,2
+310,n310,charge,0,phi1,212,0,2,cclk fetch,2
+313,n313,charge,0,phi1,206,0,1,alub3,0
+315,adh3,charge,0,both,6165,6328,4,dpc27_SBADH dpc30_ADHPCH dpc32_PCHADH dpc42_DL/ADH,3
+316,n316,charge,0,phi1,297,0,1,alub0,0
+322,n322,charge,0,phi1,294,0,0,,3
+323,n323,charge,0,phi1,74,0,1,cp1,3
+330,n330,cross-coupled,1,static,0,0,2,cp1 n538,3
+338,pipeUNK08,charge,0,phi2,0,160,1,cclk,2
+339,n339,charge,0,phi2,0,32,1,cclk,2
+343,n343,charge,0,both,6648,6336,2,cp1 fetch,0
+346,n346,charge,0,static,0,0,1,n1392,0
+348,p3,charge,0,phi1,2,0,1,cp1,3
+349,ab13,charge,0,phi1,2,0,0,,0
+353,RnWstretched,charge,0,both,237,237,0,,26
+357,pipeVectorA0,charge,0,phi2,0,2,1,cclk,2
+359,n359,charge,0,phi1,28,0,1,cclk,3
+360,n360,charge,0,phi2,0,367,1,cclk,2
+361,pd1,charge,0,phi2,0,778,1,cclk,2
+362,dpc14_SRS,charge,0,phi1,30,0,0,,56
+364,ABL4,charge,0,phi1,469,0,2,ADL/ABL cclk,2
+367,n367,charge,0,both,1,114,1,alucout,0
+369,pd4,charge,0,phi2,0,886,1,cclk,2
+373,n373,charge,0,both,118,118,0,,3
+375,n375,charge,0,phi1,476,0,1,C34,0
+377,pcl6,charge,0,phi1,24,0,2,dpc39_PCLPCL dpc40_ADLPCL,2
+380,n380,charge,0,phi1,1,0,1,fetch,0
+381,n381,charge,0,phi1,341,0,1,cclk,3
+393,n393,charge,0,static,0,0,1,cclk,2
+394,notalu0,charge,0,phi2,0,12695,1,cclk,4
+395,n395,charge,0,static,0,0,1,notRdy0,0
+398,n398,charge,0,phi2,0,4,1,cclk,2
+399,ab11,charge,0,phi1,28,0,0,,0
+402,n402,charge,0,phi1,398,0,1,cp1,2
+405,n405,charge,0,phi1,733,0,1,BRtaken,0
+406,n406,charge,0,phi1,222,0,1,n105,0
+407,adh0,charge,0,both,53,459,4,dpc27_SBADH dpc30_ADHPCH dpc32_PCHADH dpc42_DL/ADH,3
+408,n408,charge,0,phi2,0,732,1,cclk,2
+413,adl0,charge,0,both,130,13501,6,dpc10_ADLADD dpc21_ADDADL dpc38_PCLADL dpc40_ADLPCL dpc41_DL/ADL dpc5_SADL,3
+415,n415,charge,0,phi2,0,114,1,cclk,3
+416,n416,charge,0,both,13011,24,2,ADL/ABL cp1,0
+418,nots0,charge,0,phi2,0,13,1,cclk,5
+426,n426,charge,0,phi1,12,0,1,n1316,0
+429,ABH7,charge,0,phi1,4,0,2,ADH/ABH cclk,2
+430,short-circuit-branch-add,charge,0,phi2,0,74,3,branch-back.phi1 cp1 n1446,3
+431,n431,charge,0,static,0,0,1,n1599,0
+433,n433,charge,0,phi1,510,0,1,A.B2,0
+443,pipeUNK06,charge,0,phi2,0,742,1,cclk,4
+448,x6,charge,0,phi1,13,0,2,cclk dpc3_SBX,2
+449,pipephi2Reset0,charge,0,phi2,0,1,1,cclk,2
+452,n452,charge,0,phi1,261,0,1,alub2,0
+454,n454,charge,0,phi1,40,0,1,n844,0
+455,n455,charge,0,phi2,0,66,1,pipeUNK16,0
+456,pipeUNK40,charge,0,phi2,0,74,1,cclk,4
+459,n459,charge,0,phi2,0,88,1,cclk,2
+460,n460,charge,0,phi2,0,40,1,cclk,2
+463,n463,charge,0,both,450,23,2,ADL/ABL cp1,0
+469,n469,charge,0,static,0,0,1,cclk,2
+475,n475,charge,0,phi1,4,0,0,,3
+483,adh5,charge,0,both,6174,6311,4,dpc27_SBADH dpc30_ADHPCH dpc32_PCHADH dpc42_DL/ADH,3
+493,idb7,charge,0,both,6768,7069,7,H1x1 dpc25_SBDB dpc26_ACDB dpc33_PCHDB dpc37_PCLDB dpc43_DL/DB dpc9_DBADD,7
+495,notalu3,charge,0,phi2,0,961,1,cclk,4
+498,notidl5,charge,0,phi2,0,892,1,cclk,3
+502,pch2,charge,0,phi1,1,0,2,dpc30_ADHPCH dpc31_PCHPCH,2
+508,n508,charge,0,phi1,41,0,1,n335,0
+509,n509,charge,0,phi2,0,722,1,cclk,2
+511,n511,charge,0,phi2,0,2,1,n553,0
+512,n512,charge,0,phi2,0,13396,1,cclk,2
+514,n514,charge,0,both,93,89,2,ADH/ABH cp1,0
+520,n520,charge,0,both,113,113,0,,3
+521,n521,charge,0,phi2,0,34,1,cclk,2
+524,n524,charge,0,both,520,28,2,ADL/ABL cp1,0
+526,n526,charge,0,phi2,0,13342,1,cclk,2
+527,notdor1,charge,0,phi1,812,0,1,cp1,2
+529,notidl7,charge,0,phi2,0,13002,1,cclk,3
+530,alua5,charge,0,phi1,897,0,1,dpc11_SBADD,5
+536,pclp7,charge,0,phi2,0,12,1,cclk,5
+537,pipeT-SYNC,charge,0,phi2,0,13256,1,cclk,3
+539,sync,charge,0,phi1,13257,0,0,,0
+541,n541,charge,0,phi1,134,0,2,cclk fetch,2
+547,n547,charge,0,both,651,2,1,C45,0
+554,pipe#T0,charge,0,phi2,0,13154,1,cclk,4
+557,n557,charge,0,phi1,49,0,1,n344,0
+559,notRdy0.delay,charge,0,static,0,0,1,cclk,2
+560,C78.phi2,charge,0,phi2,0,996,1,cclk,2
+561,pipeUNK22,charge,0,static,0,0,1,cclk,3
+562,n562,charge,0,static,0,0,1,cp1,3
+569,n569,charge,0,static,0,0,1,n233,0
+573,y2,charge,0,phi1,5,0,2,cclk dpc1_SBY,2
+576,notidl1,charge,0,phi2,0,778,1,cclk,3
+577,n577,charge,0,both,328,34,2,ADL/ABL cp1,0
+580,n580,charge,0,both,11,69,1,n755,0
+581,n581,charge,0,static,0,0,1,cclk,2
+584,pch3,charge,0,static,0,0,2,dpc30_ADHPCH dpc31_PCHPCH,2
+585,n585,charge,0,phi1,24,0,1,n344,0
+589,x5,charge,0,phi1,14,0,2,cclk dpc3_SBX,2
+590,n590,charge,0,phi1,334,0,1,cp1,2
+591,n591,charge,0,phi1,51,0,1,op-asl/rol,0
+596,pipeUNK23,charge,0,phi2,0,13182,1,cclk,2
+597,n597,charge,0,phi1,1,0,1,cp1,2
+598,n598,charge,0,phi2,0,12756,1,cclk,2
+599,n599,charge,0,static,0,0,1,cp1,2
+601,nots5,charge,0,phi2,0,1,1,cclk,5
+610,n610,charge,0,phi2,0,272,1,cclk,2
+612,n612,charge,0,both,119,119,0,,3
+614,pipeUNK31,charge,0,phi2,0,152,1,cclk,3
+615,y5,charge,0,phi1,10,0,2,cclk dpc1_SBY,2
+619,n619,charge,0,static,0,0,1,C34,0
+621,n621,charge,0,phi2,0,2,1,cclk,2
+622,pcl5,charge,0,phi1,49,0,2,dpc39_PCLPCL dpc40_ADLPCL,2
+627,p1,charge,0,phi1,67,0,1,cp1,3
+633,n633,charge,0,static,0,0,1,cclk,0
+634,n634,charge,0,phi1,469,0,0,,3
+635,n635,charge,0,phi1,721,0,1,cclk,3
+642,n642,charge,0,phi1,653,0,1,cclk,3
+643,n643,charge,0,both,132,132,0,,3
+644,n644,charge,0,phi1,13256,0,1,cp1,3
+648,n648,charge,0,both,189,347,1,n754,0
+653,n653,charge,0,phi1,74,0,1,cp1,2
+655,pcl2,charge,0,phi1,345,0,2,dpc39_PCLPCL dpc40_ADLPCL,2
+656,n656,charge,0,phi1,558,0,1,n779,0
+659,n659,charge,0,phi1,4,0,1,cclk,3
+661,n661,charge,0,phi2,0,67,1,n1170,0
+663,n663,charge,0,static,0,0,1,cclk,2
+666,n666,charge,0,phi1,13257,0,1,cp1,4
+668,ABH4,charge,0,phi1,4,0,2,ADH/ABH cclk,2
+671,n671,charge,0,static,0,0,1,cp1,3
+672,ab14,charge,0,phi1,721,0,0,,0
+675,IRQP,charge,0,static,0,0,1,cp1,2
+680,n680,charge,0,static,0,0,1,cclk,3
+683,pipedpc28,charge,0,phi2,0,422,1,cclk,2
+684,adl3,charge,0,both,183,564,6,dpc10_ADLADD dpc21_ADDADL dpc38_PCLADL dpc40_ADLPCL dpc41_DL/ADL dpc5_SADL,3
+685,pipeUNK28,charge,0,phi2,0,7,1,cclk,3
+688,n688,charge,0,phi2,0,632,1,cclk,2
+697,notalu1,charge,0,phi2,0,1029,1,cclk,4
+698,n698,charge,0,phi1,2,0,1,cp1,3
+703,n703,charge,0,both,344,150,2,cp1 fetch,0
+704,alub2,charge,0,both,12885,2,3,dpc10_ADLADD dpc8_nDBADD dpc9_DBADD,6
+705,n705,charge,0,both,430,73,2,ADH/ABH cp1,0
+706,pipeT3out,charge,0,phi2,0,484,1,cclk,5
+707,ABL2,charge,0,phi1,653,0,2,ADL/ABL cclk,2
+711,n711,charge,0,static,0,0,1,n761,0
+716,n716,charge,0,phi1,846,0,1,A+B2,0
+719,n719,charge,0,both,12864,12846,4,cp1 dpc41_DL/ADL dpc42_DL/ADH dpc43_DL/DB,0
+722,aluresult6,charge,0,both,982,2,6,cclk dpc13_ORS dpc14_SRS dpc15_ANDS dpc16_EORS dpc17_SUMS,0
+724,n724,charge,0,both,614,402,2,cp1 fetch,0
+727,a4,charge,0,phi1,97,0,2,cclk dpc23_SBAC,2
+729,pipeUNK36,charge,0,phi2,0,98,1,cclk,2
+734,n734,charge,0,phi1,41,0,1,n335,0
+737,a0,charge,0,phi1,136,0,2,cclk dpc23_SBAC,2
+738,n738,charge,0,both,493,16,2,ADL/ABL cp1,0
+740,aluresult2,charge,0,both,13026,2,6,cclk dpc13_ORS dpc14_SRS dpc15_ANDS dpc16_EORS dpc17_SUMS,0
+742,n742,charge,0,static,0,0,1,n312,0
+745,n745,charge,0,phi2,0,12518,1,cclk,2
+751,pchp6,charge,0,phi2,0,1,1,cclk,5
+752,nots2,charge,0,phi2,0,4,1,cclk,5
+756,n756,charge,0,static,0,0,1,cp1,3
+758,pd0,charge,0,phi2,0,12953,1,cclk,2
+759,n759,charge,0,phi1,398,0,1,cp1,3
+760,n760,charge,0,phi2,0,1,1,cclk,3
+766,n766,charge,0,phi1,97,0,1,n1184,0
+768,ABH2,charge,0,phi1,183,0,2,ADH/ABH cclk,2
+777,x7,charge,0,phi1,9,0,2,cclk dpc3_SBX,2
+780,pchp0,charge,0,phi2,0,5,1,cclk,5
+785,n785,charge,0,phi1,30,0,1,cp1,2
+792,TWOCYCLE.phi1,charge,0,phi1,400,0,1,cp1,3
+793,n793,charge,0,phi2,0,121,1,n1595,0
+796,n796,charge,0,phi2,0,34,1,cclk,2
+799,n799,charge,0,phi2,0,1,1,cclk,3
+802,n802,charge,0,both,22,49,1,n243,0
+805,n805,charge,0,phi2,0,158,1,cclk,2
+807,n807,cross-coupled,1,static,0,0,1,n1599,4
+814,n814,charge,0,phi1,46,0,1,n410,0
+816,n816,charge,0,phi1,318,0,1,n790,0
+820,pchp4,charge,0,static,0,0,1,cclk,5
+823,notdor3,charge,0,phi1,780,0,1,cp1,2
+825,ABL3,charge,0,phi1,511,0,2,ADL/ABL cclk,2
+826,n826,charge,0,phi1,341,0,0,,3
+828,nots3,charge,0,phi2,0,4,1,cclk,5
+829,pd5,charge,0,phi2,0,892,1,cclk,2
+832,pipeIPCrelated,charge,0,phi2,0,796,1,cclk,3
+833,idb6,charge,0,both,662,926,7,H1x1 dpc25_SBDB dpc26_ACDB dpc33_PCHDB dpc37_PCLDB dpc43_DL/DB dpc9_DBADD,7
+836,n836,charge,0,both,272,89,2,ADH/ABH cp1,0
+843,y7,charge,0,phi1,12,0,2,cclk dpc1_SBY,2
+848,pipeUNK33,charge,0,phi2,0,56,1,cclk,3
+854,n854,cross-coupled,1,static,0,0,2,cp1 n312,3
+855,n855,charge,0,phi1,13425,0,0,,3
+856,n856,charge,0,phi1,6,0,1,dpc34_PCLC,0
+858,a5,charge,0,phi1,113,0,2,cclk dpc23_SBAC,2
+863,dpc43_DL/DB,charge,0,phi2,0,13512,0,,40
+864,n864,charge,0,both,562,39,2,ADL/ABL cp1,0
+865,n865,charge,0,static,0,0,1,cclk,3
+868,pclp3,charge,0,phi2,0,183,1,cclk,5
+869,n869,charge,0,phi1,2,0,1,cclk,3
+873,notdor4,charge,0,phi1,806,0,1,cp1,2
+878,n878,charge,0,phi2,0,4,1,cclk,2
+887,ab6,charge,0,phi1,488,0,0,,0
+892,idb4,charge,0,both,12634,12957,7,H1x1 dpc25_SBDB dpc26_ACDB dpc33_PCHDB dpc37_PCLDB dpc43_DL/DB dpc9_DBADD,6
+893,notalu5,charge,0,phi2,0,887,1,cclk,4
+894,pd3,charge,0,phi2,0,12820,1,cclk,2
+897,n897,charge,0,phi2,0,12830,1,cclk,2
+899,pipeUNK18,charge,0,phi2,0,74,1,cclk,2
+900,pcl4,charge,0,phi1,97,0,2,dpc39_PCLPCL dpc40_ADLPCL,2
+902,n902,charge,0,static,0,0,1,cp1,3
+903,n903,charge,0,phi1,187,0,1,n1184,0
+907,ABH1,charge,0,phi1,344,0,2,ADH/ABH cclk,2
+912,n912,charge,0,static,0,0,1,notRdy0,0
+914,n914,charge,0,phi1,12,0,1,n1386,0
+922,n922,charge,0,phi1,128,0,1,n270,0
+924,n924,charge,0,phi1,536,0,1,C23,0
+927,n927,charge,0,phi1,194,0,2,cclk fetch,2
+939,n939,charge,0,phi1,670,0,1,DA-C45,0
+940,pipeT5out,charge,0,phi2,0,84,1,cclk,3
+942,n942,charge,0,phi1,230,0,1,A.B0,0
+948,pch4,charge,0,static,0,0,2,dpc30_ADHPCH dpc31_PCHPCH,2
+955,pd2,charge,0,phi2,0,12949,1,cclk,2
+957,aluresult0,charge,0,phi1,12696,0,6,cclk dpc13_ORS dpc14_SRS dpc15_ANDS dpc16_EORS dpc17_SUMS,0
+960,pipeUNK32,charge,0,phi2,0,138,1,cclk,3
+963,n963,charge,0,phi1,721,0,0,,3
+968,n968,charge,0,phi2,0,30,1,cclk,3
+970,n970,charge,0,both,2,677,1,n761,0
+972,n972,charge,0,static,0,0,2,n1610 n388,0
+974,pipeUNK02,charge,0,phi2,0,4,1,cclk,2
+975,n975,cross-coupled,1,static,0,0,1,n995,4
+977,alub0,charge,0,phi1,13009,0,3,dpc10_ADLADD dpc8_nDBADD dpc9_DBADD,5
+978,a2,charge,0,phi1,105,0,2,cclk dpc23_SBAC,2
+982,n982,charge,0,phi2,0,20,1,cclk,3
+989,y4,charge,0,phi1,13,0,2,cclk dpc1_SBY,2
+991,idb1,charge,0,both,12616,12957,7,H1x1 dpc25_SBDB dpc26_ACDB dpc33_PCHDB dpc37_PCLDB dpc43_DL/DB dpc9_DBADD,7
+993,n993,charge,0,phi2,0,24,1,cclk,2
+994,n994,charge,0,phi1,183,0,1,cclk,3
+999,n999,charge,0,phi1,4,0,1,cclk,3
+1000,n1000,charge,0,phi1,67,0,1,n1044,0
+1001,sb7,charge,0,both,479,12881,11,dpc0_YSB dpc11_SBADD dpc19_ADDSB7 dpc1_SBY dpc24_ACSB dpc25_SBDB dpc27_SBADH dpc2_XSB dpc3_SBX dpc4_SSB dpc6_SBS,2
+1008,pipeUNK29,charge,0,phi2,0,30,1,cclk,4
+1011,pipeUNK11,charge,0,phi2,0,13256,1,cclk,2
+1012,n1012,charge,0,phi1,20,0,1,n440,0
+1013,n1013,charge,0,phi1,12827,0,1,C67,0
+1014,n1014,charge,0,both,1322,1278,4,cp1 dpc41_DL/ADL dpc42_DL/ADH dpc43_DL/DB,0
+1020,n1020,charge,0,phi2,0,12344,1,cclk,2
+1022,pcl1,charge,0,phi1,12709,0,2,dpc39_PCLPCL dpc40_ADLPCL,2
+1027,n1027,charge,0,phi2,0,367,1,cclk,2
+1029,nots6,charge,0,phi2,0,3,1,cclk,5
+1030,n1030,charge,0,static,0,0,2,n269 n570,0
+1032,NMIP,cross-coupled,1,static,0,0,1,n284,5
+1036,pipephi2Reset0x,charge,0,phi2,0,1,1,cclk,2
+1041,n1041,charge,0,phi1,511,0,0,,3
+1049,n1049,charge,0,phi2,0,34,1,cclk,2
+1051,pipeUNK16,charge,0,phi2,0,65,1,cclk,7
+1053,n1053,charge,0,phi1,6,0,1,op-T0-adc/sbc,0
+1059,n1059,charge,0,static,0,0,1,cclk,0
+1061,n1061,charge,0,static,0,0,1,cclk,2
+1062,ABH0,charge,0,phi1,341,0,2,ADH/ABH cclk,2
+1064,nots1,charge,0,phi2,0,5,1,cclk,5
+1071,aluresult3,charge,0,both,963,2,6,cclk dpc13_ORS dpc14_SRS dpc15_ANDS dpc16_EORS dpc17_SUMS,0
+1076,n1076,charge,0,both,115,115,0,,3
+1078,pipeUNK17,charge,0,phi2,0,2,1,cclk,3
+1080,n1080,charge,0,static,0,0,1,n1056,0
+1095,n1095,charge,0,both,19279,19254,4,cp1 dpc41_DL/ADL dpc42_DL/ADH dpc43_DL/DB,0
+1098,s5,charge,0,phi1,1,0,2,dpc6_SBS dpc7_SS,3
+1100,n1100,charge,0,phi1,13425,0,1,cclk,3
+1102,pclp1,charge,0,phi2,0,12682,1,cclk,5
+1103,n1103,charge,0,phi1,8,0,1,op-T2-idx-x-xy,0
+1104,pipeUNK42,charge,0,phi2,0,14,1,cclk,2
+1108,idb0,charge,0,both,6500,7146,7,H1x1 dpc25_SBDB dpc26_ACDB dpc33_PCHDB dpc37_PCLDB dpc43_DL/DB dpc9_DBADD,7
+1113,n1113,charge,0,phi2,0,64,1,cclk,2
+1118,n1118,charge,0,phi1,596,0,1,n638,0
+1121,n1121,charge,0,phi2,0,422,1,cclk,2
+1123,notalu7,charge,0,phi2,0,12992,1,cclk,4
+1124,n1124,charge,0,phi2,0,4,1,cclk,2
+1126,n1126,charge,0,phi2,0,2,1,cclk,4
+1128,ABH5,charge,0,phi1,2,0,2,ADH/ABH cclk,2
+1131,pipe#WR.phi2,charge,0,phi2,0,400,1,cclk,5
+1132,n1132,charge,0,phi1,1,0,1,cp1,2
+1136,a6,charge,0,phi1,103,0,2,cclk dpc23_SBAC,2
+1139,pcl0,charge,0,phi1,13349,0,2,dpc39_PCLPCL dpc40_ADLPCL,2
+1142,alua4,charge,0,phi1,881,0,1,dpc11_SBADD,5
+1147,n1147,charge,0,both,13141,13110,4,cp1 dpc41_DL/ADL dpc42_DL/ADH dpc43_DL/DB,0
+1148,y1,charge,0,phi1,14,0,2,cclk dpc1_SBY,2
+1149,n1149,charge,0,static,0,0,1,cp1,4
+1150,sb1,charge,0,both,346,12760,11,dpc0_YSB dpc11_SBADD dpc1_SBY dpc20_ADDSB06 dpc24_ACSB dpc25_SBDB dpc27_SBADH dpc2_XSB dpc3_SBX dpc4_SSB dpc6_SBS,2
+1158,n1158,charge,0,phi1,345,0,1,n1542,0
+1160,adh4,charge,0,both,6173,6312,4,dpc27_SBADH dpc30_ADHPCH dpc32_PCHADH dpc42_DL/ADH,3
+1161,n1161,charge,0,phi1,13257,0,1,cp1,3
+1162,n1162,charge,0,phi2,0,722,1,cclk,2
+1167,alua0,charge,0,phi1,1023,0,1,dpc11_SBADD,5
+1176,pipeUNK21,charge,0,phi2,0,996,1,cclk,2
+1177,n1177,charge,0,static,0,0,1,cclk,2
+1183,n1183,charge,0,both,614,480,2,cp1 fetch,0
+1188,sb3,charge,0,both,406,12800,11,dpc0_YSB dpc11_SBADD dpc1_SBY dpc20_ADDSB06 dpc24_ACSB dpc25_SBDB dpc27_SBADH dpc2_XSB dpc3_SBX dpc4_SSB dpc6_SBS,2
+1189,n1189,charge,0,phi2,0,21,1,n1714,0
+1191,n1191,charge,0,phi1,488,0,0,,3
+1212,s6,charge,0,phi1,3,0,2,dpc6_SBS dpc7_SS,3
+1216,x0,charge,0,phi1,29,0,2,cclk dpc3_SBX,2
+1221,n1221,charge,0,phi2,0,13512,1,cclk,2
+1234,a1,charge,0,phi1,119,0,2,cclk dpc23_SBAC,2
+1235,dpc32_PCHADH,charge,0,phi2,0,12756,0,,50
+1237,ab12,charge,0,phi1,4,0,0,,0
+1242,adl2,charge,0,both,174,695,6,dpc10_ADLADD dpc21_ADDADL dpc38_PCLADL dpc40_ADLPCL dpc41_DL/ADL dpc5_SADL,3
+1248,alua1,charge,0,phi1,999,0,1,dpc11_SBADD,5
+1249,n1249,charge,0,static,0,0,1,DBNeg,0
+1252,n1252,charge,0,static,0,0,1,cclk,2
+1254,n1254,charge,0,phi1,488,0,1,cclk,3
+1266,notdor5,charge,0,phi1,810,0,1,cp1,2
+1269,n1269,charge,0,phi2,0,102,1,cclk,4
+1272,notRdy0.phi1,charge,0,static,0,0,1,cp1,3
+1274,n1274,charge,0,static,0,0,1,cp1,3
+1276,n1276,charge,0,static,0,0,1,cp1,2
+1278,n1278,charge,0,phi1,4,0,1,n824,0
+1279,n1279,charge,0,static,0,0,1,n986,0
+1280,n1280,charge,0,phi1,297,0,1,op-sta/cmp,0
+1282,adl1,charge,0,both,165,13010,6,dpc10_ADLADD dpc21_ADDADL dpc38_PCLADL dpc40_ADLPCL dpc41_DL/ADL dpc5_SADL,3
+1283,pipeUNK12,charge,0,phi2,0,2,1,cclk,2
+1284,notidl3,charge,0,phi2,0,12820,1,cclk,3
+1287,sb2,charge,0,both,380,800,11,dpc0_YSB dpc11_SBADD dpc1_SBY dpc20_ADDSB06 dpc24_ACSB dpc25_SBDB dpc27_SBADH dpc2_XSB dpc3_SBX dpc4_SSB dpc6_SBS,2
+1288,notdor2,charge,0,phi1,12819,0,1,cp1,2
+1291,n1291,charge,0,phi1,2,0,1,cp1,2
+1296,n1296,charge,0,phi1,28,0,0,,3
+1298,n1298,charge,0,both,439,95,2,ADH/ABH cp1,0
+1299,adl7,charge,0,both,160,330,6,dpc10_ADLADD dpc21_ADDADL dpc38_PCLADL dpc40_ADLPCL dpc41_DL/ADL dpc5_SADL,3
+1300,n1300,charge,0,phi1,311,0,2,cclk fetch,2
+1302,idb3,charge,0,both,12704,13001,7,H1x1 dpc25_SBDB dpc26_ACDB dpc33_PCHDB dpc37_PCLDB dpc43_DL/DB dpc9_DBADD,7
+1307,ABL6,charge,0,phi1,488,0,2,ADL/ABL cclk,2
+1310,n1310,charge,0,phi1,628,0,1,C34,0
+1321,pipeUNK26,charge,0,phi2,0,65,1,cclk,2
+1326,pclp5,charge,0,phi2,0,49,1,cclk,5
+1330,n1330,charge,0,phi1,434,0,1,BRtaken,0
+1332,alua2,charge,0,phi1,975,0,1,dpc11_SBADD,5
+1333,n1333,charge,0,phi2,0,13386,1,cclk,2
+1336,sb6,charge,0,both,425,805,11,dpc0_YSB dpc11_SBADD dpc1_SBY dpc20_ADDSB06 dpc24_ACSB dpc25_SBDB dpc27_SBADH dpc2_XSB dpc3_SBX dpc4_SSB dpc6_SBS,2
+1338,n1338,charge,0,phi1,4,0,1,cp1,3
+1341,n1341,charge,0,static,0,0,1,cclk,2
+1351,n1351,charge,0,phi1,56,0,1,op-T2-idx-x-xy,0
+1353,n1353,charge,0,both,91,89,2,ADH/ABH cp1,0
+1354,n1354,charge,0,phi1,230,0,1,A.B0,0
+1359,pcl3,charge,0,phi1,187,0,2,dpc39_PCLPCL dpc40_ADLPCL,2
+1360,n1360,charge,0,phi1,13256,0,1,cp1,3
+1362,n1362,charge,0,static,0,0,1,n600,0
+1365,n1365,charge,0,static,0,0,1,notRdy0,0
+1373,pipeT4out,charge,0,phi2,0,144,1,cclk,5
+1378,n1378,charge,0,both,746,340,2,cp1 fetch,0
+1387,n1387,charge,0,both,19093,19064,4,cp1 dpc41_DL/ADL dpc42_DL/ADH dpc43_DL/DB,0
+1388,n1388,charge,0,both,810,3,1,C01,0
+1390,n1390,charge,0,phi1,491,0,1,C56,0
+1395,n1395,charge,0,phi1,1,0,1,cp1,4
+1397,n1397,charge,0,phi1,8,0,1,n335,0
+1403,s0,charge,0,phi1,13,0,2,dpc6_SBS dpc7_SS,3
+1404,n1404,charge,0,phi2,0,168,1,cclk,2
+1405,sb4,charge,0,both,357,12765,12,dpc0_YSB dpc11_SBADD dpc1_SBY dpc20_ADDSB06 dpc23_SBAC dpc24_ACSB dpc25_SBDB dpc27_SBADH dpc2_XSB dpc3_SBX dpc4_SSB dpc6,0
+1409,n1409,charge,0,phi1,996,0,1,cp1,3
+1411,n1411,charge,0,phi2,0,345,1,cclk,2
+1418,notdor6,charge,0,phi1,877,0,1,cp1,2
+1424,n1424,charge,0,both,7177,7141,4,cp1 dpc41_DL/ADL dpc42_DL/ADH dpc43_DL/DB,0
+1426,n1426,charge,0,both,1,1,1,n1662,0
+1431,pipe#VEC,charge,0,phi2,0,2,1,cclk,2
+1432,alub1,charge,0,both,899,3,3,dpc10_ADLADD dpc8_nDBADD dpc9_DBADD,6
+1435,s7,charge,0,phi1,1,0,2,dpc6_SBS dpc7_SS,3
+1436,pipeUNK03,charge,0,phi2,0,68,1,cclk,4
+1437,adl4,charge,0,both,99,498,6,dpc10_ADLADD dpc21_ADDADL dpc38_PCLADL dpc40_ADLPCL dpc41_DL/ADL dpc5_SADL,3
+1438,pipeUNK41,charge,0,phi2,0,74,1,cclk,3
+1442,pipeUNK13,charge,0,phi2,0,123,1,cclk,3
+1445,n1445,charge,0,both,2,2,1,n270,0
+1447,n1447,charge,0,phi1,7,0,1,cp1,3
+1450,n1450,charge,0,static,0,0,1,cp1,2
+1451,n1451,charge,0,both,93,89,2,ADH/ABH cp1,0
+1452,n1452,charge,0,phi2,0,2,1,cclk,2
+1456,n1456,charge,0,static,0,0,1,notRdy0,0
+1467,n1467,charge,0,both,20000,19999,0,,3
+1470,n1470,charge,0,both,2,12,1,n1416,0
+1472,n1472,charge,0,phi1,1,0,1,cp1,3
+1473,idb2,charge,0,both,6642,6940,7,H1x1 dpc25_SBDB dpc26_ACDB dpc33_PCHDB dpc37_PCLDB dpc43_DL/DB dpc9_DBADD,7
+1477,n1477,charge,0,phi2,0,558,1,cclk,2
+1480,n1480,charge,0,phi1,1,0,2,n1570 n1581,0
+1483,n1483,charge,0,phi1,243,0,1,alub6,0
+1485,notidl2,charge,0,phi2,0,12949,1,cclk,3
+1489,n1489,charge,0,phi1,840,0,1,C67,0
+1490,notalu4,charge,0,phi2,0,853,1,cclk,4
+1493,ab7,charge,0,phi1,294,0,0,,0
+1498,n1498,charge,0,phi1,176,0,1,n1253,0
+1501,n1501,charge,0,both,159,159,0,,3
+1503,idb5,charge,0,both,12598,12951,6,dpc25_SBDB dpc26_ACDB dpc33_PCHDB dpc37_PCLDB dpc43_DL/DB dpc9_DBADD,6
+1505,n1505,charge,0,phi2,0,482,1,cclk,2
+1508,n1508,charge,0,phi1,52,0,1,n813,0
+1509,n1509,charge,0,phi2,0,722,1,cclk,2
+1510,n1510,charge,0,both,482,2,1,C01,0
+1513,ABL5,charge,0,phi1,425,0,2,ADL/ABL cclk,2
+1514,n1514,charge,0,both,810,89,2,ADH/ABH cp1,0
+1515,n1515,charge,0,phi2,0,20,1,PD-xxxx10x0,0
+1516,notidl4,charge,0,phi2,0,886,1,cclk,3
+1522,alua7,charge,0,phi1,951,0,1,dpc11_SBADD,5
+1527,n1527,charge,0,phi2,0,13022,1,cclk,2
+1528,n1528,charge,0,phi1,13256,0,1,cp1,3
+1529,n1529,charge,0,phi1,26,0,1,cp1,2
+1530,pipeUNK01,charge,0,static,0,0,1,cclk,3
+1532,s3,charge,0,phi1,4,0,2,dpc6_SBS dpc7_SS,3
+1533,n1533,charge,0,phi1,13154,0,1,cp1,3
+1535,alub7,charge,0,phi1,12840,0,3,dpc10_ADLADD dpc8_nDBADD dpc9_DBADD,6
+1537,notidl6,charge,0,phi2,0,863,1,cclk,3
+1538,n1538,charge,0,phi1,2,0,1,n919,0
+1539,adh7,charge,0,both,6173,6312,4,dpc27_SBADH dpc30_ADHPCH dpc32_PCHADH dpc42_DL/ADH,3
+1545,n1545,charge,0,phi1,183,0,0,,3
+1546,n1546,charge,0,both,1,1,1,n1600,0
+1550,n1550,charge,0,both,3,3,1,n1573,0
+1551,pch6,charge,0,phi1,1,0,2,dpc30_ADHPCH dpc31_PCHPCH,2
+1553,p2,charge,0,phi1,2,0,1,cp1,3
+1555,n1555,charge,0,phi1,18,0,1,op-inc/nop,0
+1556,n1556,charge,0,both,2,652,1,DA-ADD2,0
+1559,n1559,charge,0,phi1,266,0,1,alub5,0
+1563,n1563,charge,0,phi1,828,0,1,n397,0
+1565,n1565,charge,0,static,0,0,1,cclk,2
+1570,n1570,charge,0,phi1,74,0,1,cp1,3
+1572,n1572,charge,0,phi1,500,0,1,C12,0
+1574,n1574,charge,0,phi2,0,26,1,cclk,3
+1577,pipeUNK15,charge,0,phi2,0,10,1,cclk,2
+1579,n1579,charge,0,phi1,398,0,1,cp1,2
+1581,n1581,charge,0,phi1,860,0,1,cp1,3
+1584,n1584,charge,0,static,0,0,1,n8,0
+1590,n1590,charge,0,both,6594,6342,2,cp1 fetch,0
+1598,n1598,charge,0,phi2,0,7,1,n1511,0
+1602,n1602,charge,0,phi2,0,126,1,cclk,2
+1603,nots4,charge,0,phi2,0,3,1,cclk,5
+1604,n1604,charge,0,phi1,11,0,1,n335,0
+1606,n1606,charge,0,phi1,484,0,1,cp1,3
+1607,pipeUNK14,charge,0,phi2,0,67,1,cclk,3
+1608,n1608,charge,0,phi1,2,0,0,,3
+1609,n1609,charge,0,phi1,406,0,2,cclk fetch,2
+1611,pcl7,charge,0,phi1,12,0,2,dpc39_PCLPCL dpc40_ADLPCL,2
+1615,n1615,charge,0,static,0,0,1,notRdy0,0
+1616,n1616,charge,0,phi2,0,14,1,n1614,0
+1617,n1617,charge,0,phi1,612,0,1,C67,0
+1620,n1620,charge,0,phi1,251,0,2,cclk fetch,2
+1624,n1624,charge,0,static,0,0,1,cp1,3
+1625,p6,charge,0,phi1,14,0,1,cp1,3
+1627,alua6,charge,0,phi1,981,0,1,dpc11_SBADD,5
+1630,adl5,charge,0,both,111,444,6,dpc10_ADLADD dpc21_ADDADL dpc38_PCLADL dpc40_ADLPCL dpc41_DL/ADL dpc5_SADL,3
+1633,n1633,charge,0,phi1,425,0,0,,3
+1636,n1636,charge,0,both,692,29,2,ADL/ABL cp1,0
+1639,n1639,charge,0,phi1,4,0,0,,3
+1644,n1644,charge,0,phi2,0,2,1,n1457,0
+1645,alub4,charge,0,both,837,3,3,dpc10_ADLADD dpc8_nDBADD dpc9_DBADD,6
+1648,x3,charge,0,phi1,13,0,2,cclk dpc3_SBX,2
+1651,adh2,charge,0,both,153,411,4,dpc27_SBADH dpc30_ADHPCH dpc32_PCHADH dpc42_DL/ADH,3
+1652,pipeUNK30,charge,0,phi2,0,4,1,cclk,3
+1653,a7,charge,0,phi1,85,0,2,cclk dpc23_SBAC,2
+1661,n1661,charge,0,both,13230,13221,4,cp1 dpc41_DL/ADL dpc42_DL/ADH dpc43_DL/DB,0
+1667,n1667,charge,0,both,117,89,2,ADH/ABH cp1,0
+1669,pd6,charge,0,phi2,0,863,1,cclk,2
+1670,pch0,charge,0,phi1,5,0,2,dpc30_ADHPCH dpc31_PCHPCH,2
+1673,n1673,charge,0,phi2,0,6,1,cclk,3
+1674,n1674,charge,0,phi1,114,0,1,cp1,2
+1675,n1675,charge,0,phi1,177,0,2,cclk fetch,2
+1678,alub5,charge,0,both,818,2,3,dpc10_ADLADD dpc8_nDBADD dpc9_DBADD,6
+1679,n1679,charge,0,static,0,0,1,cp1,2
+1680,alua3,charge,0,phi1,915,0,1,dpc11_SBADD,5
+1681,n1681,charge,0,phi1,19,0,1,n440,0
+1683,n1683,charge,0,phi2,0,452,1,cclk,2
+1685,n1685,charge,0,phi1,12678,0,1,n1345,0
+1690,pd7,charge,0,phi2,0,13002,1,cclk,2
+1692,n1692,charge,0,both,18,21,1,n270,0
+1693,n1693,charge,0,phi2,0,1,1,cclk,2
+1695,n1695,charge,0,phi1,185,0,1,alub7,0
+1699,n1699,charge,0,static,0,0,1,cclk,3
+1702,s4,charge,0,phi1,3,0,2,dpc6_SBS dpc7_SS,3
+1706,n1706,charge,0,phi1,471,0,1,dpc36_#IPC,0
+1707,n1707,charge,0,phi1,552,0,1,DA-C01,0
+1713,pipeUNK35,charge,0,phi2,0,13256,1,cclk,2
+1723,n1723,charge,0,both,4,26,1,n1245,0

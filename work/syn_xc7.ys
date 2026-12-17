@@ -1,0 +1,5 @@
+read_verilog /work/work/gen/fpga/nl6502_fpga.v /work/work/gen/nl_cloud.v /work/work/gen/nl_buf.v /work/work/gen/nl6502_synth_ff.v
+hierarchy -top nl6502_fpga
+synth_xilinx -family xc7 -top nl6502_fpga -flatten
+stat
+tee -o /work/work/gen/stat_xc7.txt stat

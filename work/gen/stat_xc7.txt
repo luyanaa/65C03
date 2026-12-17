@@ -1,0 +1,28 @@
+8. Printing statistics.
+
+=== nl6502_fpga ===
+
+        +----------Local Count, excluding submodules.
+        | 
+     1283 wires
+    13061 wire bits
+      553 public wires
+    11131 public wire bits
+       10 ports
+      650 port bits
+     2215 cells
+        3   $scopeinfo
+        1   BUFG
+      394   FDRE
+      206   IBUF
+       25   INV
+        7   LUT1
+      285   LUT2
+      172   LUT3
+      156   LUT4
+      193   LUT5
+      251   LUT6
+       63   MUXF7
+       15   MUXF8
+      444   OBUF
+

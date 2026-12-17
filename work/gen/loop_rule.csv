@@ -1,0 +1,14 @@
+node,name,eval,hold,toggle,rule,n
+248,notRdy0,80,80,0,hold,80
+534,dpc23_SBAC,70,70,10,hold,80
+654,dpc7_SS,2,2,78,togg,80
+710,cp1,0,0,80,togg,80
+741,dpc31_PCHPCH,60,60,20,hold,80
+801,dpc0_YSB,80,80,0,hold,80
+898,dpc39_PCLPCL,60,60,20,hold,80
+943,cclk,0,0,80,togg,80
+1068,dpc8_nDBADD,80,80,0,hold,80
+1201,dpc18_#DAA,80,80,0,hold,80
+1263,dpc2_XSB,80,80,0,hold,80
+1331,dpc26_ACDB,70,70,10,hold,80
+1698,dpc24_ACSB,70,70,10,hold,80

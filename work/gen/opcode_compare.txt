@@ -1,0 +1,21 @@
+opcodes checked      : 256 (x 8 configurations = 2048 runs)
+opcodes fully equal  : 248
+opcodes with a diff  : 8
+
+op  mnem n   first divergent config / fields
+10  BPL  8   0x24_s0      pc  | nl pc=08CE a=55 x=7F y=27 s=7F p=04 h=7C852AE0
+                               | rf pc=0934 a=55 x=7F y=27 s=7F p=04 h=7C852AE0
+20  JSR  8   0x24_s0      pc  | nl pc=813A a=55 x=7F y=27 s=7D p=04 h=9BC71C1C
+                               | rf pc=81A2 a=55 x=7F y=27 s=7D p=04 h=9BC71C1C
+4C  JMP  8   0x24_s0      pc  | nl pc=6470 a=55 x=7F y=27 s=7F p=04 h=BDF2DFC4
+                               | rf pc=64D6 a=55 x=7F y=27 s=7F p=04 h=BDF2DFC4
+50  BVC  8   0x24_s0      pc  | nl pc=088E a=55 x=7F y=27 s=7F p=04 h=495403E0
+                               | rf pc=08F4 a=55 x=7F y=27 s=7F p=04 h=495403E0
+90  BCC  4   0x24_s0      pc  | nl pc=07FF a=55 x=7F y=27 s=7F p=04 h=E2E778E0
+                               | rf pc=0800 a=55 x=7F y=27 s=7F p=04 h=E2E778E0
+AB  LAX  8   0x24_s0      a,x,p,memhash  | nl pc=FC00 a=10 x=10 y=27 s=7C p=04 h=A183B19A
+                               | rf pc=FC00 a=B0 x=B0 y=27 s=7C p=84 h=2DE5381A
+B0  BCS  4   0x25_s0      pc  | nl pc=0800 a=55 x=7F y=27 s=7F p=05 h=98DB3CBA
+                               | rf pc=07E4 a=55 x=7F y=27 s=7F p=05 h=98DB3CBA
+D0  BNE  8   0x24_s0      pc  | nl pc=07C0 a=55 x=7F y=27 s=7F p=04 h=AFB651E0
+                               | rf pc=07DC a=55 x=7F y=27 s=7F p=04 h=AFB651E0

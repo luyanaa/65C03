@@ -1,0 +1,15 @@
+  slot 0: force: records=80 latch_transitions=32800 errors=3356 (10.23%) first_bad_q=4
+  slot 1: force: records=80 latch_transitions=32800 errors=3315 (10.11%) first_bad_q=4
+  slot 2: force: records=80 latch_transitions=32800 errors=2959 (9.02%) first_bad_q=4
+  slot 3: force: records=80 latch_transitions=32800 errors=2862 (8.73%) first_bad_q=4
+records: 80
+
+chosen slots: {0: 342, 1: 3, 2: 53, 3: 12}
+  all-in-slot-0: 29444/32800 = 89.77%
+  all-in-slot-1: 29485/32800 = 89.89%
+  all-in-slot-2: 29841/32800 = 90.98%
+  all-in-slot-3: 29938/32800 = 91.27%
+  fitted mix  : 30150/32800 = 91.92%  (oracle per latch, <= real number)
+  latches perfectly predicted: 219 of 410
+  latches where two slots tie: 397
+wrote gen/latch_slot.csv

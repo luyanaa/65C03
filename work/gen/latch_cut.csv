@@ -1,0 +1,22 @@
+id,name,cut_gates
+50,n_50,n_760
+51,n_51,op-T0-sbc
+181,nots7,s7
+205,pch7,dpc27_SBADH dpc29_0ADH17 dpc33_PCHDB dpc37_PCLDB dpc10_ADLADD dpc31_PCHPCH cclk H1x1 dpc25_SBDB dpc8_nDBADD dpc32_PCHADH dpc26_ACDB dpc41_DL/ADL
+380,n_380,fetch
+449,pipephi2Reset0,
+584,pch3,dpc27_SBADH dpc29_0ADH17 dpc33_PCHDB dpc37_PCLDB dpc10_ADLADD dpc31_PCHPCH cclk H1x1 dpc25_SBDB dpc8_nDBADD dpc32_PCHADH dpc26_ACDB dpc41_DL/ADL
+597,n_597,
+601,nots5,
+663,n_663,n_1213
+760,n_760,n_50 n_480
+799,n_799,n_1149 n_1312
+1036,pipephi2Reset0x,
+1061,n_1061,n_810
+1098,s5,dpc27_SBADH dpc1_SBY dpc11_SBADD dpc7_SS dpc0_YSB notalu5 cclk dpc21_ADDADL dpc25_SBDB dpc3_SBX dpc2_XSB dpc24_ACSB dpc4_SSB
+1132,n_1132,n_717
+1395,n_1395,n_312 n_975
+1435,s7,dpc27_SBADH dpc19_ADDSB7 dpc1_SBY dpc11_SBADD dpc7_SS dpc0_YSB cclk dpc25_SBDB dpc3_SBX dpc24_ACSB dpc4_SSB
+1472,n_1472,C1x5Reset INTG
+1480,n_1480,n_1570 n_1581
+1693,n_1693,n_1149 n_1312

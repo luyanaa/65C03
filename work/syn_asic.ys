@@ -1,0 +1,9 @@
+read_verilog /work/work/gen/nl6502_synth_ff.v
+hierarchy -top nl6502_synth_ff
+synth -top nl6502_synth_ff -flatten
+read_liberty -lib /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+dfflibmap -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+abc -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+opt_clean -purge
+stat
+write_verilog -noexpr -noattr /work/work/gen/nl6502_synth_ff_mapped.v

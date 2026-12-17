@@ -1,0 +1,567 @@
+id,name,phase,support_size,consistent,support
+1,x2,phi1,0,0,x2
+2,n_2,static,1,1,n_2
+7,n_7,both,0,0,n_7
+12,n_12,static,1,1,n_12
+13,adh6,both,0,0,adh6
+15,n_15,phi2,0,0,n_15
+18,n_18,phi1,0,0,n_18 cp1
+24,n_24,phi1,2,1,n_24 pipeUNK40
+28,#ABL7,phi1,0,0,#ABL7
+32,p0,phi1,0,0,p0
+37,n_37,both,0,0,n_37
+40,pipeT2out,phi2,2,1,pipeT2out n_1360
+42,n_42,both,0,0,n_42
+43,n_43,both,1,1,n_43
+44,pipeUNK05,phi2,2,1,pipeUNK05 p6
+45,pipeVectorA2,static,1,1,pipeVectorA2
+47,n_47,static,1,1,n_47
+49,pch5,static,1,1,pch5
+50,n_50,phi1,2,1,n_50 brk-done
+51,n_51,phi1,0,0,n_51
+52,adh1,both,0,0,adh1
+54,sb0,both,0,0,sb0
+55,n_55,phi2,0,0,n_55 cclk
+56,pipeUNK34,phi2,0,0,pipeUNK34 cclk
+64,y0,phi1,0,0,y0
+66,n_66,phi1,0,0,n_66
+68,notalu6,phi2,0,0,notalu6
+69,p7,phi1,0,0,p7
+73,pipeUNK27,phi2,2,1,pipeUNK27 n_366
+74,n_74,both,0,0,n_74 pd6.clearIR
+81,s2,phi1,0,0,s2
+85,x4,phi1,0,0,x4
+86,n_86,phi1,0,0,n_86
+87,n_87,both,0,0,n_87 notidl1
+88,n_88,phi2,2,1,n_88 n_1145
+92,#ABH3,phi1,0,0,#ABH3
+94,n_94,static,1,1,n_94
+95,n_95,phi1,2,1,n_95 n_88
+96,alub3,both,0,0,alub3
+98,x1,phi1,0,0,x1
+99,pipeUNK04,phi2,2,1,pipeUNK04 p3
+100,n_100,static,1,1,n_100
+101,n_101,phi1,2,1,n_101 n_982
+107,#ABL1,phi1,0,0,#ABL1
+112,n_112,phi1,0,0,n_112
+114,#pchp2,phi2,0,0,#pchp2
+115,y6,phi1,0,0,y6
+116,notidl0,phi2,0,0,notidl0
+119,n_119,phi1,0,0,n_119
+121,adl6,both,0,0,adl6
+126,n_126,phi2,3,1,n_126 n_200 n_919
+135,n_135,both,1,1,n_135
+136,n_136,both,0,0,n_136
+138,n_138,phi1,0,0,n_138
+140,dpc27_SBADH,phi2,0,0,dpc27_SBADH
+147,n_147,both,0,0,n_147
+150,n_150,static,1,1,n_150
+151,pipeUNK39,phi2,2,1,pipeUNK39 n_24
+153,#ABL0,phi1,0,0,#ABL0
+158,notdor7,phi1,0,0,notdor7
+162,a3,phi1,0,0,a3
+164,DC78.phi2,static,1,1,DC78.phi2
+165,n_165,phi1,0,0,n_165
+166,sb5,both,0,0,sb5
+170,pipeVectorA1,phi2,2,1,pipeVectorA1 n_70
+171,n_171,phi1,0,0,n_171
+181,nots7,phi2,2,1,nots7 s7
+183,s1,phi1,0,0,s1
+185,n_185,phi1,0,0,n_185
+186,n_186,both,0,0,n_186
+189,n_189,phi1,0,0,n_189
+190,n_190,phi2,0,0,n_190
+197,pipeUNK37,static,1,1,pipeUNK37
+199,pipeUNK09,phi2,0,0,pipeUNK09 cclk
+202,n_202,static,1,1,n_202
+203,dpc29_0ADH17,phi2,0,0,dpc29_0ADH17
+205,pch7,static,1,1,pch7
+210,n_210,phi1,0,0,n_210
+214,dpc19_ADDSB7,phi2,0,0,dpc19_ADDSB7
+215,pipeUNK07,phi2,2,1,pipeUNK07 x-op-T0-bit
+222,notdor0,phi1,0,0,notdor0
+223,n_223,phi1,0,0,n_223
+226,n_226,phi1,2,1,n_226 n_968
+230,ab8,phi1,0,0,ab8
+235,alub6,both,0,0,alub6
+237,n_237,both,0,0,n_237 pd1.clearIR
+246,n_246,both,0,0,n_246
+250,#aluresult1,both,0,0,#aluresult1
+265,n_265,phi2,0,0,n_265
+266,n_266,phi2,0,0,n_266 cclk
+276,notalu2,phi2,0,0,notalu2
+277,#aluresult5,both,0,0,#aluresult5
+289,#ABH6,phi1,0,0,#ABH6
+292,pch1,phi1,2,1,pch1 #pchp1
+294,pipeUNK20,static,1,1,pipeUNK20
+296,#aluresult4,both,0,0,#aluresult4
+297,#NMIP,static,1,1,#NMIP
+298,n_298,both,0,0,n_298
+304,#aluresult7,phi1,0,0,#aluresult7
+305,y3,phi1,0,0,y3
+310,n_310,phi1,0,0,n_310
+313,n_313,phi1,0,0,n_313
+315,adh3,both,0,0,adh3
+316,n_316,phi1,0,0,n_316
+322,n_322,phi1,0,0,n_322
+323,n_323,phi1,2,1,n_323 short-circuit-branch-add
+330,n_330,static,1,1,n_330
+338,pipeUNK08,phi2,0,0,pipeUNK08 cclk
+339,n_339,phi2,0,0,n_339 cclk
+343,n_343,both,0,0,n_343 pd2.clearIR
+346,n_346,static,1,1,n_346
+348,p3,phi1,0,0,p3
+349,ab13,phi1,0,0,ab13
+353,RnWstretched,both,0,0,RnWstretched
+357,pipeVectorA0,phi2,2,1,pipeVectorA0 VEC0
+359,n_359,phi1,0,0,n_359
+360,n_360,phi2,0,0,n_360
+361,pd1,phi2,0,0,pd1
+362,dpc14_SRS,phi1,0,0,dpc14_SRS
+364,#ABL4,phi1,0,0,#ABL4
+367,n_367,both,0,0,n_367
+369,pd4,phi2,0,0,pd4
+373,n_373,both,0,0,n_373
+375,n_375,phi1,0,0,n_375
+377,pcl6,phi1,0,0,pcl6
+380,n_380,phi1,0,0,n_380
+381,n_381,phi1,0,0,n_381
+393,n_393,static,1,1,n_393
+394,notalu0,phi2,0,0,notalu0
+395,n_395,static,1,1,n_395
+398,n_398,phi2,0,0,n_398 cclk
+399,ab11,phi1,0,0,ab11
+402,n_402,phi1,3,1,n_402 pipe#WR.phi2 C1x5Reset
+405,n_405,phi1,0,0,n_405
+406,n_406,phi1,0,0,n_406
+407,adh0,both,0,0,adh0
+408,n_408,phi2,0,0,n_408
+413,adl0,both,0,0,adl0
+415,n_415,phi2,0,0,n_415 cclk
+416,n_416,both,0,0,n_416
+418,nots0,phi2,2,1,nots0 s0
+426,n_426,phi1,0,0,n_426
+429,#ABH7,phi1,0,0,#ABH7
+430,short-circuit-branch-add,phi2,0,0,short-circuit-branch-add n_10
+431,n_431,static,1,1,n_431
+433,n_433,phi1,0,0,n_433
+443,pipeUNK06,phi2,0,0,pipeUNK06
+448,x6,phi1,0,0,x6
+449,pipephi2Reset0,phi2,2,1,pipephi2Reset0 cclk
+452,n_452,phi1,0,0,n_452
+454,n_454,phi1,0,0,n_454
+455,n_455,phi2,0,0,n_455
+456,pipeUNK40,phi2,3,1,pipeUNK40 n_347 n_790
+459,n_459,phi2,0,0,n_459 cclk
+460,n_460,phi2,0,0,n_460 cclk
+463,n_463,both,0,0,n_463
+469,n_469,static,1,1,n_469
+475,n_475,phi1,0,0,n_475
+483,adh5,both,0,0,adh5
+493,idb7,both,0,0,idb7
+495,notalu3,phi2,0,0,notalu3
+498,notidl5,phi2,0,0,notidl5
+502,pch2,phi1,2,1,pch2 #pchp2
+508,n_508,phi1,0,0,n_508
+509,n_509,phi2,2,1,n_509 n_182
+511,n_511,phi2,0,0,n_511
+512,n_512,phi2,0,0,n_512
+514,n_514,both,0,0,n_514
+520,n_520,both,0,0,n_520
+521,n_521,phi2,0,0,n_521 cclk
+524,n_524,both,0,0,n_524
+526,n_526,phi2,3,1,n_526 n_1345 dpc36_#IPC
+527,notdor1,phi1,0,0,notdor1
+529,notidl7,phi2,0,0,notidl7
+530,alua5,phi1,0,0,alua5
+536,#pclp7,phi2,0,0,#pclp7
+537,pipeT-SYNC,phi2,2,1,pipeT-SYNC n_666
+539,sync,phi1,0,0,sync n_21
+541,n_541,phi1,0,0,n_541
+547,n_547,both,0,0,n_547
+554,pipe#T0,phi2,2,1,pipe#T0 n_732
+557,n_557,phi1,0,0,n_557
+559,#notRdy0.delay,static,1,1,#notRdy0.delay
+560,C78.phi2,phi2,2,1,C78.phi2 #C78
+561,pipeUNK22,static,1,1,pipeUNK22
+562,n_562,static,1,1,n_562
+569,n_569,static,1,1,n_569
+573,y2,phi1,0,0,y2
+576,notidl1,phi2,0,0,notidl1
+577,n_577,both,0,0,n_577
+580,n_580,both,0,0,n_580
+581,n_581,static,1,1,n_581
+584,pch3,static,1,1,pch3
+585,n_585,phi1,0,0,n_585
+589,x5,phi1,0,0,x5
+590,n_590,phi1,0,0,n_590
+591,n_591,phi1,0,0,n_591
+596,pipeUNK23,phi2,0,0,pipeUNK23
+597,n_597,phi1,2,1,n_597 n_799
+598,n_598,phi2,3,1,n_598 n_10 n_236
+599,n_599,static,1,1,n_599
+601,nots5,phi2,2,1,nots5 s5
+610,n_610,phi2,0,0,n_610
+612,n_612,both,0,0,n_612
+614,pipeUNK31,phi2,2,1,pipeUNK31 n_1107
+615,y5,phi1,0,0,y5
+619,n_619,static,1,1,n_619
+621,n_621,phi2,2,1,n_621 op-T0-tsx
+622,pcl5,phi1,0,0,pcl5
+627,p1,phi1,0,0,p1
+633,n_633,static,1,1,n_633
+634,n_634,phi1,0,0,n_634
+635,n_635,phi1,0,0,n_635
+642,n_642,phi1,0,0,n_642
+643,n_643,both,0,0,n_643
+644,n_644,phi1,0,0,n_644 cp1
+648,n_648,both,0,0,n_648
+653,n_653,phi1,2,1,n_653 pipeUNK41
+655,pcl2,phi1,0,0,pcl2
+656,n_656,phi1,0,0,n_656
+659,n_659,phi1,0,0,n_659
+661,n_661,phi2,0,0,n_661
+663,n_663,static,1,1,n_663
+666,n_666,phi1,0,0,n_666 cp1
+668,#ABH4,phi1,0,0,#ABH4
+671,n_671,static,1,1,n_671
+672,ab14,phi1,0,0,ab14
+675,IRQP,static,1,1,IRQP
+680,n_680,static,1,1,n_680
+683,pipedpc28,phi2,0,0,pipedpc28 cclk
+684,adl3,both,0,0,adl3
+685,pipeUNK28,phi2,2,1,pipeUNK28 n_1447
+688,n_688,phi2,0,0,n_688
+697,notalu1,phi2,0,0,notalu1
+698,n_698,phi1,2,1,n_698 n_1126
+703,n_703,both,0,0,n_703 pd4.clearIR
+704,alub2,both,0,0,alub2
+705,n_705,both,0,0,n_705
+706,pipeT3out,phi2,3,1,pipeT3out n_644 n_1357
+707,#ABL2,phi1,0,0,#ABL2
+711,n_711,static,1,1,n_711
+716,n_716,phi1,0,0,n_716
+719,n_719,both,0,0,n_719
+722,#aluresult6,both,0,0,#aluresult6
+724,n_724,both,0,0,n_724 pd0.clearIR
+727,a4,phi1,0,0,a4
+729,pipeUNK36,phi2,0,0,pipeUNK36 cclk
+734,n_734,phi1,0,0,n_734
+737,a0,phi1,0,0,a0
+738,n_738,both,0,0,n_738
+740,#aluresult2,both,0,0,#aluresult2
+742,n_742,static,1,1,n_742
+745,n_745,phi2,2,1,n_745 n_25
+751,#pchp6,phi2,0,0,#pchp6
+752,nots2,phi2,2,1,nots2 s2
+756,n_756,static,1,1,n_756
+758,pd0,phi2,0,0,pd0
+759,n_759,phi1,3,1,n_759 pipe#WR.phi2 C1x5Reset
+760,n_760,phi2,2,1,n_760 n_50
+766,n_766,phi1,0,0,n_766
+768,#ABH2,phi1,0,0,#ABH2
+777,x7,phi1,0,0,x7
+780,#pchp0,phi2,0,0,#pchp0 n_919
+785,n_785,phi1,2,1,n_785 pipeUNK27
+792,#TWOCYCLE.phi1,phi1,0,0,#TWOCYCLE.phi1 cp1
+793,n_793,phi2,0,0,n_793
+796,n_796,phi2,2,1,n_796 n_1358
+799,n_799,phi2,2,1,n_799 n_1312
+802,n_802,both,0,0,n_802
+805,n_805,phi2,0,0,n_805 cclk
+807,n_807,static,1,1,n_807
+814,n_814,phi1,0,0,n_814
+816,n_816,phi1,0,0,n_816
+820,#pchp4,static,1,1,#pchp4
+823,notdor3,phi1,0,0,notdor3
+825,#ABL3,phi1,0,0,#ABL3
+826,n_826,phi1,0,0,n_826
+828,nots3,phi2,2,1,nots3 s3
+829,pd5,phi2,0,0,pd5
+832,pipeIPCrelated,phi2,0,0,pipeIPCrelated n_1619
+833,idb6,both,0,0,idb6
+836,n_836,both,0,0,n_836
+843,y7,phi1,0,0,y7
+848,pipeUNK33,phi2,0,0,pipeUNK33 cclk
+854,n_854,static,1,1,n_854
+855,n_855,phi1,0,0,n_855
+856,n_856,phi1,0,0,n_856
+858,a5,phi1,0,0,a5
+863,dpc43_DL/DB,phi2,0,0,dpc43_DL/DB
+864,n_864,both,0,0,n_864
+865,n_865,static,1,1,n_865
+868,#pclp3,phi2,0,0,#pclp3
+869,n_869,phi1,0,0,n_869
+873,notdor4,phi1,0,0,notdor4
+878,n_878,phi2,2,1,n_878 n_1338
+887,ab6,phi1,0,0,ab6
+892,idb4,both,0,0,idb4
+893,notalu5,phi2,0,0,notalu5
+894,pd3,phi2,0,0,pd3
+897,n_897,phi2,0,0,n_897
+899,pipeUNK18,phi2,2,1,pipeUNK18 #op-T3-branch
+900,pcl4,phi1,0,0,pcl4
+902,n_902,static,1,1,n_902
+903,n_903,phi1,0,0,n_903
+907,#ABH1,phi1,0,0,#ABH1
+912,n_912,static,1,1,n_912
+914,n_914,phi1,0,0,n_914
+922,n_922,phi1,0,0,n_922
+924,n_924,phi1,0,0,n_924
+927,n_927,phi1,0,0,n_927
+939,n_939,phi1,0,0,n_939
+940,pipeT5out,phi2,3,1,pipeT5out n_18 n_1357
+942,n_942,phi1,0,0,n_942
+948,pch4,static,1,1,pch4
+955,pd2,phi2,0,0,pd2
+957,#aluresult0,phi1,0,0,#aluresult0
+960,pipeUNK32,phi2,2,1,pipeUNK32 n_1560
+963,n_963,phi1,0,0,n_963
+968,n_968,phi2,2,1,n_968 n_366
+970,n_970,both,0,0,n_970
+972,n_972,static,1,1,n_972
+974,pipeUNK02,phi2,2,1,pipeUNK02 op-T0-cld/sed
+975,n_975,static,1,1,n_975
+977,alub0,phi1,0,0,alub0
+978,a2,phi1,0,0,a2
+982,n_982,phi2,2,1,n_982 n_837
+989,y4,phi1,0,0,y4
+991,idb1,both,0,0,idb1
+993,n_993,phi2,0,0,n_993
+994,n_994,phi1,0,0,n_994
+999,n_999,phi1,0,0,n_999
+1000,n_1000,phi1,0,0,n_1000
+1001,sb7,both,0,0,sb7
+1008,pipeUNK29,phi2,2,1,pipeUNK29 n_139
+1011,pipeUNK11,phi2,2,1,pipeUNK11 n_666
+1012,n_1012,phi1,0,0,n_1012
+1013,n_1013,phi1,0,0,n_1013
+1014,n_1014,both,0,0,n_1014
+1020,n_1020,phi2,0,0,n_1020
+1022,pcl1,phi1,0,0,pcl1
+1027,n_1027,phi2,0,0,n_1027
+1029,nots6,phi2,2,1,nots6 s6
+1030,n_1030,static,1,1,n_1030
+1032,NMIP,static,1,1,NMIP
+1036,pipephi2Reset0x,phi2,2,1,pipephi2Reset0x cclk
+1041,n_1041,phi1,0,0,n_1041
+1049,n_1049,phi2,0,0,n_1049 cclk
+1051,pipeUNK16,phi2,2,1,pipeUNK16 p0
+1053,n_1053,phi1,0,0,n_1053
+1059,n_1059,static,1,1,n_1059
+1061,n_1061,static,1,1,n_1061
+1062,#ABH0,phi1,0,0,#ABH0
+1064,nots1,phi2,2,1,nots1 s1
+1071,#aluresult3,both,0,0,#aluresult3
+1076,n_1076,both,0,0,n_1076
+1078,pipeUNK17,phi2,0,0,pipeUNK17
+1080,n_1080,static,1,1,n_1080
+1095,n_1095,both,0,0,n_1095
+1098,s5,phi1,0,0,s5
+1100,n_1100,phi1,0,0,n_1100
+1102,#pclp1,phi2,0,0,#pclp1
+1103,n_1103,phi1,0,0,n_1103
+1104,pipeUNK42,phi2,2,1,pipeUNK42 op-T0-clc/sec
+1108,idb0,both,0,0,idb0
+1113,n_1113,phi2,0,0,n_1113 cclk
+1118,n_1118,phi1,0,0,n_1118
+1121,n_1121,phi2,0,0,n_1121 cclk
+1123,notalu7,phi2,0,0,notalu7
+1124,n_1124,phi2,2,1,n_1124 op-T0-cli/sei
+1126,n_1126,phi2,2,1,n_1126 n_689
+1128,#ABH5,phi1,0,0,#ABH5
+1131,pipe#WR.phi2,phi2,0,0,pipe#WR.phi2
+1132,n_1132,phi1,2,1,n_1132 brk-done
+1136,a6,phi1,0,0,a6
+1139,pcl0,phi1,0,0,pcl0
+1142,alua4,phi1,0,0,alua4
+1147,n_1147,both,0,0,n_1147
+1148,y1,phi1,0,0,y1
+1149,n_1149,static,1,1,n_1149
+1150,sb1,both,0,0,sb1
+1158,n_1158,phi1,0,0,n_1158
+1160,adh4,both,0,0,adh4
+1161,n_1161,phi1,2,1,n_1161 n_1380
+1162,n_1162,phi2,0,0,n_1162
+1167,alua0,phi1,0,0,alua0
+1176,pipeUNK21,phi2,2,1,pipeUNK21 n_1409
+1177,n_1177,static,1,1,n_1177
+1183,n_1183,both,0,0,n_1183 pd7.clearIR
+1188,sb3,both,0,0,sb3
+1189,n_1189,phi2,0,0,n_1189
+1191,n_1191,phi1,0,0,n_1191
+1212,s6,phi1,0,0,s6
+1216,x0,phi1,0,0,x0
+1221,n_1221,phi2,0,0,n_1221
+1234,a1,phi1,0,0,a1
+1235,dpc32_PCHADH,phi2,0,0,dpc32_PCHADH n_10
+1237,ab12,phi1,0,0,ab12
+1242,adl2,both,0,0,adl2
+1248,alua1,phi1,0,0,alua1
+1249,n_1249,static,1,1,n_1249
+1252,n_1252,static,1,1,n_1252
+1254,n_1254,phi1,0,0,n_1254
+1266,notdor5,phi1,0,0,notdor5
+1269,n_1269,phi2,2,1,n_1269 n_636
+1272,notRdy0.phi1,static,1,1,notRdy0.phi1
+1274,n_1274,static,1,1,n_1274
+1276,n_1276,static,1,1,n_1276
+1278,n_1278,phi1,0,0,n_1278
+1279,n_1279,static,1,1,n_1279
+1280,n_1280,phi1,0,0,n_1280
+1282,adl1,both,0,0,adl1
+1283,pipeUNK12,phi2,2,1,pipeUNK12 op-clv
+1284,notidl3,phi2,0,0,notidl3
+1287,sb2,both,0,0,sb2
+1288,notdor2,phi1,0,0,notdor2
+1291,n_1291,phi1,2,1,n_1291 n_861
+1296,n_1296,phi1,0,0,n_1296
+1298,n_1298,both,0,0,n_1298
+1299,adl7,both,0,0,adl7
+1300,n_1300,phi1,0,0,n_1300
+1302,idb3,both,0,0,idb3
+1307,#ABL6,phi1,0,0,#ABL6
+1310,n_1310,phi1,0,0,n_1310
+1321,pipeUNK26,phi2,2,1,pipeUNK26 n_31
+1326,#pclp5,phi2,0,0,#pclp5
+1330,n_1330,phi1,0,0,n_1330
+1332,alua2,phi1,0,0,alua2
+1333,n_1333,phi2,3,1,n_1333 n_1130 n_267
+1336,sb6,both,0,0,sb6
+1338,n_1338,phi1,2,1,n_1338 pipeUNK34
+1341,n_1341,static,1,1,n_1341
+1351,n_1351,phi1,0,0,n_1351
+1353,n_1353,both,0,0,n_1353
+1354,n_1354,phi1,0,0,n_1354
+1359,pcl3,phi1,0,0,pcl3
+1360,n_1360,phi1,0,0,n_1360 cp1
+1362,n_1362,static,1,1,n_1362
+1365,n_1365,static,1,1,n_1365
+1373,pipeT4out,phi2,0,0,pipeT4out cclk
+1378,n_1378,both,0,0,n_1378 pd5.clearIR
+1387,n_1387,both,0,0,n_1387
+1388,n_1388,both,0,0,n_1388
+1390,n_1390,phi1,0,0,n_1390
+1395,n_1395,phi1,1,1,n_1395
+1397,n_1397,phi1,0,0,n_1397
+1403,s0,phi1,0,0,s0
+1404,n_1404,phi2,0,0,n_1404 cclk
+1405,sb4,both,0,0,sb4
+1409,n_1409,phi1,2,1,n_1409 #alucout
+1411,n_1411,phi2,0,0,n_1411
+1418,notdor6,phi1,0,0,notdor6
+1424,n_1424,both,0,0,n_1424
+1426,n_1426,both,0,0,n_1426
+1431,pipe#VEC,phi2,3,1,pipe#VEC VEC0 VEC1
+1432,alub1,both,0,0,alub1
+1435,s7,phi1,0,0,s7
+1436,pipeUNK03,phi2,0,0,pipeUNK03 clock2
+1437,adl4,both,0,0,adl4
+1438,pipeUNK41,phi2,2,1,pipeUNK41 n_440
+1442,pipeUNK13,phi2,2,1,pipeUNK13 p7
+1445,n_1445,both,0,0,n_1445
+1447,n_1447,phi1,0,0,n_1447
+1450,n_1450,static,1,1,n_1450
+1451,n_1451,both,0,0,n_1451
+1452,n_1452,phi2,2,1,n_1452 n_698
+1456,n_1456,static,1,1,n_1456
+1467,n_1467,both,1,1,n_1467
+1470,n_1470,both,0,0,n_1470
+1472,n_1472,phi1,2,1,n_1472 INTG
+1473,idb2,both,0,0,idb2
+1477,n_1477,phi2,0,0,n_1477
+1480,n_1480,phi1,0,0,n_1480
+1483,n_1483,phi1,0,0,n_1483
+1485,notidl2,phi2,0,0,notidl2
+1489,n_1489,phi1,0,0,n_1489
+1490,notalu4,phi2,0,0,notalu4
+1493,ab7,phi1,0,0,ab7
+1498,n_1498,phi1,0,0,n_1498
+1501,n_1501,both,0,0,n_1501
+1503,idb5,both,0,0,idb5
+1505,n_1505,phi2,0,0,n_1505
+1508,n_1508,phi1,0,0,n_1508
+1509,n_1509,phi2,2,1,n_1509 n_272
+1510,n_1510,both,0,0,n_1510
+1513,#ABL5,phi1,0,0,#ABL5
+1514,n_1514,both,0,0,n_1514
+1515,n_1515,phi2,0,0,n_1515
+1516,notidl4,phi2,0,0,notidl4
+1522,alua7,phi1,0,0,alua7
+1527,n_1527,phi2,0,0,n_1527
+1528,n_1528,phi1,0,0,n_1528
+1529,n_1529,phi1,2,1,n_1529 n_1574
+1530,pipeUNK01,static,1,1,pipeUNK01
+1532,s3,phi1,0,0,s3
+1533,n_1533,phi1,2,1,n_1533 pipe#T0
+1535,alub7,phi1,0,0,alub7
+1537,notidl6,phi2,0,0,notidl6
+1538,n_1538,phi1,0,0,n_1538
+1539,adh7,both,0,0,adh7
+1545,n_1545,phi1,0,0,n_1545
+1546,n_1546,both,0,0,n_1546
+1550,n_1550,both,0,0,n_1550
+1551,pch6,phi1,0,0,pch6
+1553,p2,phi1,0,0,p2
+1555,n_1555,phi1,0,0,n_1555
+1556,n_1556,both,0,0,n_1556
+1559,n_1559,phi1,0,0,n_1559
+1563,n_1563,phi1,0,0,n_1563
+1565,n_1565,static,1,1,n_1565
+1570,n_1570,phi1,2,1,n_1570 n_850
+1572,n_1572,phi1,0,0,n_1572
+1574,n_1574,phi2,2,1,n_1574 n_669
+1577,pipeUNK15,phi2,0,0,pipeUNK15 cclk
+1579,n_1579,phi1,3,1,n_1579 pipe#WR.phi2 C1x5Reset
+1581,n_1581,phi1,0,0,n_1581
+1584,n_1584,static,1,1,n_1584
+1590,n_1590,both,0,0,n_1590 pd3.clearIR
+1598,n_1598,phi2,0,0,n_1598
+1602,n_1602,phi2,0,0,n_1602 cclk
+1603,nots4,phi2,2,1,nots4 s4
+1604,n_1604,phi1,0,0,n_1604
+1606,n_1606,phi1,0,0,n_1606 cp1
+1607,pipeUNK14,phi2,2,1,pipeUNK14 p1
+1608,n_1608,phi1,0,0,n_1608
+1609,n_1609,phi1,0,0,n_1609
+1611,pcl7,phi1,0,0,pcl7
+1615,n_1615,static,1,1,n_1615
+1616,n_1616,phi2,0,0,n_1616
+1617,n_1617,phi1,0,0,n_1617
+1620,n_1620,phi1,0,0,n_1620
+1624,n_1624,static,1,1,n_1624
+1625,p6,phi1,0,0,p6
+1627,alua6,phi1,0,0,alua6
+1630,adl5,both,0,0,adl5
+1633,n_1633,phi1,0,0,n_1633
+1636,n_1636,both,0,0,n_1636
+1639,n_1639,phi1,0,0,n_1639
+1644,n_1644,phi2,0,0,n_1644
+1645,alub4,both,0,0,alub4
+1648,x3,phi1,0,0,x3
+1651,adh2,both,0,0,adh2
+1652,pipeUNK30,phi2,3,1,pipeUNK30 n_604 n_1377
+1653,a7,phi1,0,0,a7
+1661,n_1661,both,0,0,n_1661
+1667,n_1667,both,0,0,n_1667
+1669,pd6,phi2,0,0,pd6
+1670,pch0,phi1,2,1,pch0 #pchp0
+1673,n_1673,phi2,0,0,n_1673 clock2
+1674,n_1674,phi1,2,1,n_1674 n_415
+1675,n_1675,phi1,0,0,n_1675
+1678,alub5,both,0,0,alub5
+1679,n_1679,static,1,1,n_1679
+1680,alua3,phi1,0,0,alua3
+1681,n_1681,phi1,0,0,n_1681
+1683,n_1683,phi2,0,0,n_1683 cclk
+1685,n_1685,phi1,0,0,n_1685
+1690,pd7,phi2,0,0,pd7
+1692,n_1692,both,0,0,n_1692
+1693,n_1693,phi2,2,1,n_1693 n_1312
+1695,n_1695,phi1,0,0,n_1695
+1699,n_1699,static,1,1,n_1699
+1702,s4,phi1,0,0,s4
+1706,n_1706,phi1,0,0,n_1706
+1707,n_1707,phi1,0,0,n_1707
+1713,pipeUNK35,phi2,0,0,pipeUNK35
+1723,n_1723,both,0,0,n_1723
