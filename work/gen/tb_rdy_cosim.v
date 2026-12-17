@@ -374,7 +374,7 @@ module tb;
         ncmp = ncmp + 1;
         if (nd_dbg[71] !== gold[8][7]) begin
           nerr[71] = nerr[71] + 1;
-          errors = errors + 1; if (badnode < 0) begin badnode = 71; $display("  first mismatch node  (71) at half cycle %0d", h); end
+          errors = errors + 1; if (badnode < 0) begin badnode = 71; $display("  first mismatch node n_71 (71) at half cycle %0d", h); end
         end
         ncmp = ncmp + 1;
         if (nd_dbg[72] !== gold[9][0]) begin
@@ -440,11 +440,6 @@ module tb;
         if (nd_dbg[88] !== gold[11][0]) begin
           nerr[88] = nerr[88] + 1;
           errors = errors + 1; if (badnode < 0) begin badnode = 88; $display("  first mismatch node n_88 (88) at half cycle %0d", h); end
-        end
-        ncmp = ncmp + 1;
-        if (nd_dbg[89] !== gold[11][1]) begin
-          nerr[89] = nerr[89] + 1;
-          errors = errors + 1; if (badnode < 0) begin badnode = 89; $display("  first mismatch node rdy (89) at half cycle %0d", h); end
         end
         ncmp = ncmp + 1;
         if (nd_dbg[90] !== gold[11][2]) begin
@@ -1034,7 +1029,7 @@ module tb;
         ncmp = ncmp + 1;
         if (nd_dbg[225] !== gold[28][1]) begin
           nerr[225] = nerr[225] + 1;
-          errors = errors + 1; if (badnode < 0) begin badnode = 225; $display("  first mismatch node  (225) at half cycle %0d", h); end
+          errors = errors + 1; if (badnode < 0) begin badnode = 225; $display("  first mismatch node n_225 (225) at half cycle %0d", h); end
         end
         ncmp = ncmp + 1;
         if (nd_dbg[226] !== gold[28][2]) begin
@@ -1049,7 +1044,7 @@ module tb;
         ncmp = ncmp + 1;
         if (nd_dbg[228] !== gold[28][4]) begin
           nerr[228] = nerr[228] + 1;
-          errors = errors + 1; if (badnode < 0) begin badnode = 228; $display("  first mismatch node  (228) at half cycle %0d", h); end
+          errors = errors + 1; if (badnode < 0) begin badnode = 228; $display("  first mismatch node n_228 (228) at half cycle %0d", h); end
         end
         ncmp = ncmp + 1;
         if (nd_dbg[229] !== gold[28][5]) begin
@@ -1179,7 +1174,7 @@ module tb;
         ncmp = ncmp + 1;
         if (nd_dbg[255] !== gold[31][7]) begin
           nerr[255] = nerr[255] + 1;
-          errors = errors + 1; if (badnode < 0) begin badnode = 255; $display("  first mismatch node  (255) at half cycle %0d", h); end
+          errors = errors + 1; if (badnode < 0) begin badnode = 255; $display("  first mismatch node n_255 (255) at half cycle %0d", h); end
         end
         ncmp = ncmp + 1;
         if (nd_dbg[256] !== gold[32][0]) begin
@@ -1299,7 +1294,7 @@ module tb;
         ncmp = ncmp + 1;
         if (nd_dbg[282] !== gold[35][2]) begin
           nerr[282] = nerr[282] + 1;
-          errors = errors + 1; if (badnode < 0) begin badnode = 282; $display("  first mismatch node  (282) at half cycle %0d", h); end
+          errors = errors + 1; if (badnode < 0) begin badnode = 282; $display("  first mismatch node n_282 (282) at half cycle %0d", h); end
         end
         ncmp = ncmp + 1;
         if (nd_dbg[283] !== gold[35][3]) begin
@@ -2039,7 +2034,7 @@ module tb;
         ncmp = ncmp + 1;
         if (nd_dbg[441] !== gold[55][1]) begin
           nerr[441] = nerr[441] + 1;
-          errors = errors + 1; if (badnode < 0) begin badnode = 441; $display("  first mismatch node  (441) at half cycle %0d", h); end
+          errors = errors + 1; if (badnode < 0) begin badnode = 441; $display("  first mismatch node n_441 (441) at half cycle %0d", h); end
         end
         ncmp = ncmp + 1;
         if (nd_dbg[442] !== gold[55][2]) begin
@@ -2724,7 +2719,7 @@ module tb;
         ncmp = ncmp + 1;
         if (nd_dbg[602] !== gold[75][2]) begin
           nerr[602] = nerr[602] + 1;
-          errors = errors + 1; if (badnode < 0) begin badnode = 602; $display("  first mismatch node  (602) at half cycle %0d", h); end
+          errors = errors + 1; if (badnode < 0) begin badnode = 602; $display("  first mismatch node n_602 (602) at half cycle %0d", h); end
         end
         ncmp = ncmp + 1;
         if (nd_dbg[603] !== gold[75][3]) begin
@@ -2999,7 +2994,7 @@ module tb;
         ncmp = ncmp + 1;
         if (nd_dbg[662] !== gold[82][6]) begin
           nerr[662] = nerr[662] + 1;
-          errors = errors + 1; if (badnode < 0) begin badnode = 662; $display("  first mismatch node  (662) at half cycle %0d", h); end
+          errors = errors + 1; if (badnode < 0) begin badnode = 662; $display("  first mismatch node n_662 (662) at half cycle %0d", h); end
         end
         ncmp = ncmp + 1;
         if (nd_dbg[664] !== gold[83][0]) begin
@@ -3209,7 +3204,7 @@ module tb;
         ncmp = ncmp + 1;
         if (nd_dbg[708] !== gold[88][4]) begin
           nerr[708] = nerr[708] + 1;
-          errors = errors + 1; if (badnode < 0) begin badnode = 708; $display("  first mismatch node  (708) at half cycle %0d", h); end
+          errors = errors + 1; if (badnode < 0) begin badnode = 708; $display("  first mismatch node n_708 (708) at half cycle %0d", h); end
         end
         ncmp = ncmp + 1;
         if (nd_dbg[709] !== gold[88][5]) begin
@@ -3629,7 +3624,7 @@ module tb;
         ncmp = ncmp + 1;
         if (nd_dbg[800] !== gold[100][0]) begin
           nerr[800] = nerr[800] + 1;
-          errors = errors + 1; if (badnode < 0) begin badnode = 800; $display("  first mismatch node  (800) at half cycle %0d", h); end
+          errors = errors + 1; if (badnode < 0) begin badnode = 800; $display("  first mismatch node n_800 (800) at half cycle %0d", h); end
         end
         ncmp = ncmp + 1;
         if (nd_dbg[801] !== gold[100][1]) begin
@@ -4314,7 +4309,7 @@ module tb;
         ncmp = ncmp + 1;
         if (nd_dbg[956] !== gold[119][4]) begin
           nerr[956] = nerr[956] + 1;
-          errors = errors + 1; if (badnode < 0) begin badnode = 956; $display("  first mismatch node  (956) at half cycle %0d", h); end
+          errors = errors + 1; if (badnode < 0) begin badnode = 956; $display("  first mismatch node n_956 (956) at half cycle %0d", h); end
         end
         ncmp = ncmp + 1;
         if (nd_dbg[957] !== gold[119][5]) begin
@@ -4379,7 +4374,7 @@ module tb;
         ncmp = ncmp + 1;
         if (nd_dbg[969] !== gold[121][1]) begin
           nerr[969] = nerr[969] + 1;
-          errors = errors + 1; if (badnode < 0) begin badnode = 969; $display("  first mismatch node  (969) at half cycle %0d", h); end
+          errors = errors + 1; if (badnode < 0) begin badnode = 969; $display("  first mismatch node n_969 (969) at half cycle %0d", h); end
         end
         ncmp = ncmp + 1;
         if (nd_dbg[971] !== gold[121][3]) begin
@@ -4679,7 +4674,7 @@ module tb;
         ncmp = ncmp + 1;
         if (nd_dbg[1043] !== gold[130][3]) begin
           nerr[1043] = nerr[1043] + 1;
-          errors = errors + 1; if (badnode < 0) begin badnode = 1043; $display("  first mismatch node  (1043) at half cycle %0d", h); end
+          errors = errors + 1; if (badnode < 0) begin badnode = 1043; $display("  first mismatch node n_1043 (1043) at half cycle %0d", h); end
         end
         ncmp = ncmp + 1;
         if (nd_dbg[1044] !== gold[130][4]) begin
@@ -4699,7 +4694,7 @@ module tb;
         ncmp = ncmp + 1;
         if (nd_dbg[1047] !== gold[130][7]) begin
           nerr[1047] = nerr[1047] + 1;
-          errors = errors + 1; if (badnode < 0) begin badnode = 1047; $display("  first mismatch node  (1047) at half cycle %0d", h); end
+          errors = errors + 1; if (badnode < 0) begin badnode = 1047; $display("  first mismatch node n_1047 (1047) at half cycle %0d", h); end
         end
         ncmp = ncmp + 1;
         if (nd_dbg[1048] !== gold[131][0]) begin

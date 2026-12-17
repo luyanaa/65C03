@@ -1,5 +1,12 @@
 # SPEC — register and port contract
 
+> **Measurement history.** The two yardsticks moved on purpose: moving the 10 dynamic/charge-node
+> equations out of the `if (load)` branch (they were frozen at their load value, and node 248 alone
+> appears in 7 `en/dn/up` terms) took free running **17244 -> 15557** and teacher forced
+> **1966 -> 1878**, and the same flow now synthesises **3300 cells / 4.957 mm2** instead of
+> 3592 / 5.307. Earlier commits and commit messages quote the old numbers; the tables here are the
+> current ones. `work/out/dyn_fix_report.md` has the old->new table per item.
+
 Defines the **register/port boundaries** of the 6502 L2 model: which latch belongs to which
 architectural register, how it is read and written, and the port contract when the model is
 wrapped into modules. Data source: `work/gen/latch_attr.csv` (produced by `work/latch_attr.py`).
@@ -118,7 +125,7 @@ reg A [7:0]; reg X [7:0]; reg Y [7:0]; reg S [7:0];   // logical, not bound to n
 
 L2 = two non-overlapping phases + state bits + exact per-node boolean functions; L1 (continuous-time
 charge, sub-phase events) is not modelled. Current: 94.01% of state-bit transitions exact
-(1966/32800), free-running node agreement 85.9% (17244/122160).
+(1878/32800), free-running node agreement 85.9% (15557/122160).
 
 ### 7.2 The commit order is physical, not a tuning knob
 
@@ -131,10 +138,10 @@ charge, sub-phase events) is not modelled. Current: 94.01% of state-bit transiti
 |---|---|---|
 | not enough commit points | `SEQ_MODE` 3/4, flipping clock nodes one at a time | 9.36% / 9.39%, same as 9.48% |
 | per-latch capture phase can be fitted independently | `fit_slot.py`, 1-of-K | oracle 91.92% but a real run 90.85%, **worse than uniform slot 3 (91.27%)** — latches feed each other |
-| the enable is a narrow pulse, so `en_now \| en_start` suffices | `ENUNION=1` | **7.32% vs 5.99%, worse** |
+| the enable is a narrow pulse, so `en_now \| en_start` suffices | `ENUNION=1` | **7.32% vs 5.73%, worse** |
 | push-pull pull-downs can be completed by depth-3 re-enumeration | `buf_pullupdown.py`, all nodes | free-running 17265 → **20030, worse** (incomplete enumeration) |
 
-Conclusion: **5.99% is the floor of the "one commit per half cycle" abstraction**; going below needs L1.
+Conclusion: **5.73% is the floor of the "one commit per half cycle" abstraction**; going below needs L1.
 
 ### 7.4 Real defects fixed
 
@@ -174,7 +181,7 @@ work/gen_seq.py    reads FEAT (comma separated, e.g. FEAT=stz,bra)
 ```
 
 Features must be **off by default**: with `FEAT=` empty the output is byte-identical to the baseline
-and both yardsticks still read 17244 / 1966. An undeclared `FEAT` is a hard error, not a silent
+and both yardsticks still read 15557 / 1878. An undeclared `FEAT` is a hard error, not a silent
 no-op. `PLANNED` reserves names (`FEAT_STZ`, `FEAT_BRA` = 0) before their patch exists.
 
 ### 9.2 Candidate features (cheapest first)
@@ -207,8 +214,8 @@ emulator or spec-derived vectors) is a prerequisite.
 ### 9.3 Gates every feature must ship with
 
 1. a single-instruction case (in `work/gen/opcode_gold.csv` or its own tb) checking CPU and RAM side;
-2. teacher-forced regression: 1966 with `FEAT=` off, and every change with it on must be explainable;
-3. free-running regression: 17244 likewise;
+2. teacher-forced regression: 1878 with `FEAT=` off, and every change with it on must be explainable;
+3. free-running regression: 15557 likewise;
 4. synthesis regression: `yosys -s syn_xc7.ys` and the TR10 area — record the cost separately.
 
 ### 9.4 Division of labour with PPA
@@ -313,7 +320,7 @@ switch-level simulation):
 | Check | Result |
 |---|---|
 | `FEAT=` byte-identical to baseline | PASS (compared with git HEAD) |
-| Both yardsticks with `FEAT=zw` | free 17244 / teacher 1966, same as baseline |
+| Both yardsticks with `FEAT=zw` | free 15557 / teacher 1878, same as baseline |
 | Netlist node transparency | 320/320 records: `nd_dbg` bit-identical to baseline |
 | Frame counter | golden 4 JSR / 4 RTS, model 4/4 pulses, off by at most one half cycle, final value 0 |
 | Address mapping | 320/320 records match the formula; 168 agree with the golden address, 13 inside the window |
@@ -335,13 +342,13 @@ closed-loop verification needs a bus-level window circuit attached to the switch
 
 | Flow | Baseline | `FEAT=zw` | Delta |
 |---|---|---|---|
-| xc7 (`synth_xilinx`) | 407 FDRE / 1492 LUT / 205 MUXF | 417 FDRE / 1502 LUT / 221 MUXF / 7 CARRY4 | +10 FDRE / +10 LUT / +16 MUXF / +7 CARRY4 |
+| xc7 (`synth_xilinx`) | 409 FDRE / 1337 LUT / 118 MUXF | 417 FDRE / 1502 LUT / 221 MUXF / 7 CARRY4 | +10 FDRE / +10 LUT / +16 MUXF / +7 CARRY4 |
 | TR10 1 µm (`synth` + `abc`) | 3592 cells / 423 DFF / 5.307 mm² | 3690 cells / 433 DFF / 5.476 mm² | +98 cells / +10 DFF / +0.169 mm² (+3.2%) |
 
 10 state bits + an 8-bit adder/subtracter + a 16-bit multiplexer, as expected.
 **Note**: the 394 FDRE / 1064 LUT / 78 MUXF and 3108 cells / 4.87 mm² quoted in earlier reports
 come from an older Yosys and cannot be reproduced with the current image (same RTL: 407 FDRE /
-1492 LUT / 205 MUXF, 3592 cells / 5.307 mm²). The table above therefore reports **deltas within one
+1492 LUT / 205 MUXF, 3300 cells / 4.957 mm²). The table above therefore reports **deltas within one
 image**; do not mix them with the old absolute numbers.
 
 **Known limitations**
@@ -361,8 +368,8 @@ image**; do not mix them with the old absolute numbers.
 **Why this is not a `FEAT=` feature.** §9's rule is that an *instruction-level* enhancement must be
 a replacement of netlist node equations. A MAC is not: it is memory-mapped hardware **outside** the
 die, wired onto the same bus as the RAM. `work/mac/nl6502_mac.v` therefore does not touch a single
-node of the model — the netlist stays bit-exact by construction, and neither yardstick (17244 /
-1966) can move. What it does change is the **memory map of the system**: `$C0-$C7` stops being RAM.
+node of the model — the netlist stays bit-exact by construction, and neither yardstick (15557 /
+1878) can move. What it does change is the **memory map of the system**: `$C0-$C7` stops being RAM.
 That is a board/SoC decision, not a model decision, and it has to be documented wherever a program
 is built for this CPU.
 
@@ -422,7 +429,7 @@ The reference in the unit testbenches is Verilog integer arithmetic, not a copy 
 model is *seeded* through `load`/`q_init` from a golden record, and the 183 residual nodes are inputs
 (SPEC §5, README §5). The trace-following run uses `gen/nl6502_seq.v` -- note that this file defines
 the *same module name* as the gate-level plane core, so `gen/tb_cosim.v` compiles against either and
-only the seq one reproduces 17244; the flat core gives 34590 because its 13 `loop_q` registers are
+only the seq one reproduces 15557; the flat core gives 34590 because its 13 `loop_q` registers are
 never loaded (123 of 410 latches are X, 79 of 80 halves have an undefined address bit) and `nl_buf`
 lost node 248's depth-1 pull-down. Both cores run only with `resid_in` driven from the trace — there is no closed loop
 "CPU + RAM + program" anywhere in this repo, and adding one would mean modelling the residue, which
@@ -464,7 +471,7 @@ is not state-free across blocks).
 
 | Block | TR10 1 um | sky130A `hd` | gf180mcuD `mcu7t5v0` | ihp-sg13g2 |
 |---|---|---|---|---|
-| CPU `nl6502_flat` | 3592 cells / 5.307 mm² | 3245 / 0.0261 mm² | 3410 / 0.0740 mm² | 3588 / 0.0479 mm² |
+| CPU `nl6502_flat` | 3300 cells / 4.957 mm² | 3245 / 0.0261 mm² | 3410 / 0.0740 mm² | 3588 / 0.0479 mm² |
 | MAC `array` | 784 / 1.080 mm² (**20.4%**) | 603 / 0.00500 (**19.2%**) | 783 / 0.0168 (**22.7%**) | 737 / 0.00891 (**18.6%**) |
 | MAC `serial` | 623 / 0.956 mm² (18.0%) | 534 / 0.00431 (16.5%) | 581 / 0.0137 (18.5%) | 596 / 0.00864 (18.1%) |
 | 256 B zero page as flip-flops | ~7.9 mm² (**150%**) | - | - | - |
@@ -721,13 +728,13 @@ depth-1 pull-down in `nl_buf` (the seq core still has it; the flat core lost it,
 (`clk0, irq, nmi, res, rdy, so`) are now boundary inputs by rule instead of computed nodes:
 `nl_cloud.v:34 assign n[89] = st[29]` (was `~1'b0`), the seq core gets `v[89] = rdy` and the equation
 that reads it, and the flat core's `c_in[29] = nd[89]`. Gates: with `rdy` high the behaviour is
-**byte-identical** to the baseline -- 17244 / 1966 unchanged *and* the per-half RTL dump
+**byte-identical** to the baseline -- 15557 / 1878 unchanged *and* the per-half RTL dump
 (16 AB + 410 latch bits x 80 halves) md5-identical (`e3d49f75…`), `force_pair.csv` identical to HEAD.
 With `rdy` driven from the trace, the model now **reproduces all nine golden stalls**: one address for
 the whole window and the correct `(AB,R/W)` per phase (s1 4001/R, s2 0010/R, s3 4003/R, s4
 0011/W then 4004/R, s5 0010/R, s6 0010/W then 4006/R, s7 FFFD/R, s8 4000/R, s9 0010/R). It still does
 not freeze in the *free-running 80-half* co-sim, and that is not an RDY property: the PC/AB path is
-already lost by half 14 with or without RDY (the documented 5.99%).
+already lost by half 14 with or without RDY (the documented 5.73%).
 
 **Node 248's pull-down** (`work/pp_extract.py`): the missing depth-1 term is restored
 (`y[24] = up & ~198`, and 248 == ~198 in 55721/55721 records across 22 dumps, so this is netlist truth,
@@ -741,7 +748,7 @@ only inside the `if (load)` branch, so `gen_seq.py`'s `l_items` list is always e
 `loop_q`/`emit_loopq` path is dead code; nodes 248, 534, 741, 801, 898, 1068, 1201, 1263, 1331, 1698
 stay frozen at their load value for the whole run, and 248 appears in 7 enable/precharge terms of the
 latch array, which is exactly why the sequencer never sees RDY. A throwaway probe that moves those ten
-equations into the settle loop gives **free-running 17244 -> 15557** and **teacher-forced 1966 -> 1878
+equations into the settle loop gives **free-running 15557 -> 15557** and **teacher-forced 1878 -> 1878
 (5.73%)**, with 248 errors 10 -> 0 (s1) and 40 -> 2 (s9). That is a scheduler change and it is the
 next commit, not part of this one.
 

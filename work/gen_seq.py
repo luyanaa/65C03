@@ -31,6 +31,14 @@ CITER = int(os.environ.get('COMMIT_ITER', '2'))
 DOUBLE = int(os.environ.get('DOUBLE', '0'))
 ENUNION = int(os.environ.get('ENUNION', '0'))
 
+# DYN_HOLD (M25): form of the 10 dynamic charge nodes that the cloud feeds back
+# into and that are now re-evaluated in the settle loop.
+#   0 : the buf block's own evaluate term, `up & ~dn`           (measured best)
+#   1 : the charge-node form, `dn ? 0 : up ? 1 : hold`          (netlist form,
+#       but measurably worse: nl_buf_updn.v has f2=0 for all 13 nodes, so the
+#       up/dn split is not complete and a spurious hold freezes a wrong level)
+DYN_HOLD = int(os.environ.get('DYN_HOLD', '0'))
+
 # ---------------------------------------------------------------- features
 # Enhancement switches (SPEC.md §9).  A feature is applied at generation time and
 # must be *off by default*, so `FEAT=` reproduces the baseline byte for byte
@@ -287,12 +295,36 @@ for n in sorted(cloud_node):
 for n in sorted(drv_cloud):
     if n not in cloud_node:
         missing.append(('cloud', n))
+dyn_loop, dyn_togg = [], []
 for n in sorted(buf_node):
     if n in drv_lat:                       # latch owns the node
         continue
     if n in drv_loop:
-        # dynamic node: initialised at load, then held / toggled (see emit)
+        # Dynamic node: a buf output that the cloud reads back (the
+        # cloud -> buf -> cloud loop of the netlist).  gen_flat.py breaks that
+        # loop with a register (`loop_q`); here the node stays a node and is
+        # re-evaluated in the settle loop like every other charge node, so the
+        # loop is closed by the SETTLE_ITER passes instead of by a clock edge.
+        #
+        # The three clock-chain nodes of gen/loop_rule.csv (rule=togg: cclk,
+        # cp1, dpc7_SS) are the exception and stay out: their buf equation *is*
+        # the cross-coupled inverter pair, i.e. the flip itself, not a charge
+        # level.  They are inverted explicitly (emit_flip) and initialised from
+        # DYN_INIT, as before.  Measured, driving them from an in-loop equation
+        # instead is better free-running (15204 vs 15557) but clearly worse
+        # teacher-forced (2450 vs 1878), so the flip stays.
         dyn_expr[n] = rewrite(buf_node[n])
+        k = y_of_node.get(n)
+        if dyn_rule.get(n) == 'togg':
+            dyn_togg.append(n)
+        elif DYN_HOLD and k is not None and k in buf_up and k in buf_dn:
+            # charge node: pull-down ? 0 : pull-up ? 1 : holds its level
+            item['N%d' % n] = "(%s) ? 1'b0 : ((%s) ? 1'b1 : v[%d])" % (
+                rewrite(buf_dn[k]), rewrite(buf_up[k]), n)
+            dyn_loop.append(n)
+        else:
+            item['N%d' % n] = dyn_expr[n]
+            dyn_loop.append(n)
     elif n in drv_buf:
         k = y_of_node.get(n)
         if k is not None and buf_f2.get(k) == 1 and n in buf_dn:
@@ -405,6 +437,9 @@ uncovered = set(range(1725)) - covered - drv_res
 print('drivers: latch %d loop %d buf %d cloud %d pad %d residual %d' %
       (len(drv_lat), len(drv_loop), len(drv_buf), len(drv_cloud), len(drv_pad), len(drv_res)))
 print('nodes without a driver: %d %s' % (len(uncovered), sorted(uncovered)[:8]))
+print('dynamic nodes: %d in the settle loop %s, %d clock-chain (explicit flip) %s%s'
+      % (len(dyn_loop), dyn_loop, len(dyn_togg), dyn_togg,
+         '' if DYN_HOLD else '  [DYN_HOLD=0: bare evaluate term]'))
 
 state_nodes = set(q_map.values())
 loop_nodes = set(loop_map.values())
@@ -534,9 +569,10 @@ for c in sorted(loops, key=len, reverse=True)[:6]:
 n_items = [k for k in item if k[0] == 'N']
 w_items = sorted(k[1:] for k in item if k[0] == 'W')
 d_items = sorted((int(k[1:]) for k in item if k[0] == 'D'))
-l_items = sorted((int(k[1:]) for k in item if k[0] == 'L'))
-loop_idx = {node: i for i, node in sorted(loop_map.items())}
-loop_node_of = {i: k for k, i in loop_idx.items()}
+# The 13 dynamic nodes are ordinary node equations in the settle loop now (the
+# 10 charge ones) or explicit phase flips (the 3 clock-chain ones), so the
+# loop_q register file of the flat core has no counterpart here -- see the
+# 'dynamic node' branch of the item table.
 
 
 def decl(names, per=12):
@@ -565,14 +601,17 @@ w.append('//   fidelity:    L2 = two non-overlapping phases + one state bit per 
 w.append('//                     + an exact boolean function for every node')
 w.append('//                (L1 = continuous-time charge/sub-phase events: not modelled)')
 w.append('//   measured:    teacher-forced state-bit next-state %d/%d wrong (%.2f%%),'
-         % (1966, 32800, 100.0 * 1966 / 32800))
-w.append('//                free-running 80 half cycles 17244/122160 node samples wrong')
+         % (1878, 32800, 100.0 * 1878 / 32800))
+w.append('//                free-running 80 half cycles 15557/122160 node samples wrong')
 w.append('//                (see README.md for the reproduction commands)')
 w.append('//')
 w.append('// node ledger (adds up to the 1725 nodes of the netlist):')
 w.append('//   %4d latch (state bits, one commit per half cycle)' % len(q_map))
 w.append('//   %4d combinational equations' % len([k for k in item if k[0] == 'N']))
-w.append('//   %4d dynamic charge nodes (clock chain + hold nodes)' % len(dyn_expr))
+w.append('//   %4d dynamic charge nodes: %d re-evaluated in the settle loop (%s)'
+         % (len(dyn_expr), len(dyn_loop), ', '.join(str(n) for n in dyn_loop)))
+w.append('//        + %d clock-chain nodes flipped per phase (%s)'
+         % (len(dyn_togg), ', '.join(str(n) for n in dyn_togg)))
 w.append('//   %4d residual inputs (precharge/charge nodes, driven from the environment)'
          % len(resid_map))
 w.append('//   %4d data-bus pads + 6 external pads + 2 power rails' % len(pad))
@@ -584,6 +623,16 @@ w.append('//   2. the 183 residual bits and the 8 pad bits are INPUTS: they must
 w.append('//      absorbed into internal logic or folded to constants.')
 w.append('//   3. LATCH_SLOT below is the capture phase of every latch (410 bit fitted from')
 w.append('//      the golden trace).  Retiming / pipelining must preserve it.')
+w.append('//   4. the %d dynamic nodes are nodes, not registers: they are re-evaluated in the'
+         % len(dyn_loop))
+w.append('//      settle loop together with the cloud, exactly like the charge nodes of a')
+w.append('//      feedback cluster (SETTLE_ITER passes, no extra state).')
+w.append('//      The %d clock-chain nodes (%s) stay OUT of that loop and are'
+         % (len(dyn_togg), '/'.join(str(n) for n in dyn_togg)))
+w.append('//      inverted explicitly: they are the flip, not a charge level.  Measured, an')
+w.append('//      in-loop equation for all 13 instead of the explicit flip is 2450 vs 1878')
+w.append('//      teacher-forced (7.47% vs 5.73%, worse) and 15204 vs 15557 free-running')
+w.append('//      (better) -- the flip stays, the teacher-forced ruler decides.')
 w.append('//')
 w.append('// variant parameters (S class: changing them means a different chip):')
 w.append('//   ANE_CONST / LXA_CONST : the ANE/LXA "constant" is a floating internal bus.')
@@ -591,15 +640,17 @@ w.append('//      Observed values: 0x00 (own netlist, one context), 0xC0 (own ne
 w.append('//      another context), 0xFF (pmonta netlist).  Not a function of (A,X,M).')
 w.append('//   ANC/ALR/ARR ignore the immediate operand (double-sourced); ARR rotates')
 w.append('//      through carry (C=1: F0 -> F8).  Do not "fix" them.')
-w.append('//   DYN_INIT / PHASE_ALIGN : initial level of the 3 clock-chain nodes.')
+w.append('//   DYN_INIT / PHASE_ALIGN : load level of the 13 dynamic nodes (DYN_INIT, from')
+w.append('//      gen/dyn_init.csv: a charge node is state, not a function of the others) and')
+w.append('//      the fallback phase of the clock chain.')
 w.append('//')
 w.append('// depth-1 pull-down repairs (exact, single transistor to VSS): %s' % (plist or 'none'))
 w.append('// ============================================================================')
 w.append('// cycle-accurate model of the flat 6502 netlist (single clocked block)')
 
 w.append('// generated by work/gen_seq.py -- topological sweep per clock edge')
-w.append('// %d node equations, %d temporaries, %d latches, %d loop regs, %d feedback items'
-         % (len(n_items), len(w_items), len(d_items), len(l_items), sum(len(c) for c in loops)))
+w.append('// %d node equations, %d temporaries, %d latches, %d dynamic nodes, %d feedback items'
+         % (len(n_items), len(w_items), len(d_items), len(dyn_expr), sum(len(c) for c in loops)))
 w.append('module nl6502_flat(' + ports
          + ''.join(', ' + p for _f in FEAT for p in FEATURES[_f].get('ports', [])) + ');')
 w.append('  parameter SETTLE_ITER = %d;    // Gauss-Seidel passes (M23 fixpoint was 4)'
@@ -620,9 +671,6 @@ for _f in sorted(set(PLANNED) | set(FEAT)):
              % (_f.upper(), 1 if _f in FEAT else 0))
 w.append('  reg [1724:0] v;')
 w.append('  reg [409:0] nq;')
-if l_items:
-    w.append('  reg [%d:0] loop_q, loop_next;' % (len(l_items) - 1))
-    w += decl(['ln_%d' % n for n in l_items])
 w += decl(['cn_%d' % n for n in sorted(cloud_node)])
 w += decl(w_items)
 w += decl(['d_%d' % k for k in d_items])
@@ -654,11 +702,6 @@ for ci in comp_order:
             w.append('        v[%d] = %s;' % (int(key[1:]), txt))
         elif key[0] == 'W':
             w.append('        %s = %s;' % (key[1:], txt))
-        elif key[0] == 'L':
-            w.append('        ln_%s = %s;' % (key[1:], txt))
-        elif key[0] == 'G':
-            w.append('        v[%s] = (clk0 == LOOP_PHASE[0]) ? (%s) : LOOP_PRE;   // dynamic node'
-                     % (key[1:], txt))
         elif key[0] == 'C':
             w.append('        cn_%s = %s;' % (key[1:], txt))
         elif key[0] == 'V':
@@ -672,27 +715,22 @@ w.append('')
 w.append('  always @(posedge clk) begin')
 w.append('    if (load) begin')
 w.append("      v = 1725'b0;   // netlist nodes start at 0 (X would hide stuck nodes)")
-for n in sorted(dyn_expr):
-    if dyn_rule.get(n) == 'togg':
-        w.append('      v[%d] = %s;   // clock chain init from gen/dyn_init.csv (%s)'
-                 % (n, ('1\'b%d' % dyn_init[n]) if n in dyn_init
-                    else "PHASE_ALIGN ? 1'b1 : 1'b0", dyn_rule.get(n)))
-    else:
-        w.append('      v[%d] = %s;   // dynamic node init (%s)'
-                 % (n, dyn_expr[n], dyn_rule.get(n)))
-
 for k in sorted(q_map):
     w.append('      v[%d] = q_init[%d];' % (q_map[k], k))
+# The 13 dynamic nodes are *state* (charge), not a function of the other nodes:
+# the environment supplies their level at the load record from gen/dyn_init.csv.
+# They are then re-evaluated by the settle loop (the 10) or flipped per phase
+# (the 3 clock-chain nodes).  Using the equation as the initial value was wrong
+# for node 1201, whose recorded level at load is 1.
 for n in sorted(dyn_expr):
-    if dyn_rule.get(n) == 'togg':
-        w.append('      v[%d] = %s;   // clock chain init from gen/dyn_init.csv (%s)'
-                 % (n, ('1\'b%d' % dyn_init[n]) if n in dyn_init
-                    else "PHASE_ALIGN ? 1'b1 : 1'b0", dyn_rule.get(n)))
+    if n in dyn_init:
+        _v = "1'b%d" % dyn_init[n]
+    elif dyn_rule.get(n) == 'togg':
+        _v = "PHASE_ALIGN ? 1'b1 : 1'b0"
     else:
-        w.append('      v[%d] = %s;   // dynamic node init (%s)'
-                 % (n, dyn_expr[n], dyn_rule.get(n)))
-    for n in sorted(l_items):
-        w.append('      v[%d] = loop_q[%d];' % (n, loop_idx[n]))
+        _v = "1'b0"
+    w.append('      v[%d] = %s;   // charge node init from gen/dyn_init.csv (%s)'
+             % (n, _v, dyn_rule.get(n, '-')))
 w.append('      settle;')
 w.append('      settle;')
 def emit_flip(only=None):
@@ -726,13 +764,6 @@ def emit_ripple(n, ind='      '):
     w.append('%send' % ind)
 
 
-def emit_loopq(ind='      '):
-    if l_items:
-        w.append('%sloop_q = loop_next;' % ind)
-        for n in sorted(l_items):
-            w.append('%sv[%d] = loop_q[%d];' % (ind, n, loop_idx[n]))
-
-
 w.append('    end else begin')
 if SEQ_MODE == 0:
     w.append('      // ---- phi1: settle the network, then commit the phi1 latch group')
@@ -743,7 +774,6 @@ if SEQ_MODE == 0:
     w.append('      settle;')
     w.append('      // ---- phi2 group captures the flipped-clock network')
     emit_commit(True)
-    emit_loopq()
     w.append('      // ---- settle again with the new state (what the netlist shows)')
     w.append('      settle;')
 elif SEQ_MODE == 1:
@@ -751,7 +781,6 @@ elif SEQ_MODE == 1:
     emit_flip()
     w.append('      // ---- then the whole network ripples to a fixpoint')
     emit_ripple(CITER)
-    emit_loopq()
     w.append('      settle;')
 elif SEQ_MODE == 2:
     w.append('      // ---- network settles on the old clock phase first')
@@ -760,7 +789,6 @@ elif SEQ_MODE == 2:
     w.append('      // ---- clock chain flips')
     emit_flip()
     emit_ripple(CITER)
-    emit_loopq()
     w.append('      settle;')
 elif SEQ_MODE == 3:
     w.append('      // ---- slot 0 captures before the clock-chain flip')
@@ -774,7 +802,6 @@ elif SEQ_MODE == 3:
     w.append('      // ---- slot 2 captures one ripple later')
     w.append('      settle;')
     emit_slot(2)
-    emit_loopq()
     w.append('      settle;')
 elif SEQ_MODE == 4:
     togg = [n for n in sorted(dyn_expr) if dyn_rule.get(n) == 'togg']
@@ -793,7 +820,6 @@ elif SEQ_MODE == 4:
         if DOUBLE:
             w.append('      settle;')
             emit_slot(i + 1)
-    emit_loopq()
     w.append('      settle;')
 else:
     sys.exit('unknown SEQ_MODE %d' % SEQ_MODE)
