@@ -28,6 +28,8 @@ and tools).
 | Illegal opcodes | **256 / 256 covered** | including the measured ANE/LXA/SHA/SHX/SHY/TAS/LAS contracts |
 | Synthesisable baseline | Yosys 0.68: 407 FDRE / 1492 LUT / 205 MUXF (xc7); 3592 cells / 5.307 mm² (TR10 1 µm) | `gen/nl6502_synth_ff.v`, OpenROAD / yosys |
 | Same RTL on the open PDKs | CPU 3245/0.0261 mm² (sky130), 3410/0.0740 (gf180mcu), 3588/0.0479 (ihp-sg13g2); MAC 19/23/19 % of it; smallest 256 B SRAM macro / CPU = 640 / 200 / **37 %** | `work/syn_pdk_compare.ys`, `SPEC.md` §9.8 |
+| ZP-ALU coprocessor (escape opcodes + `RDY` bus stealing) | 428 cells / 0.682 mm² on TR10 (12.8 % of the CPU), 55 FDRE / 99 LUT on xc7; `checks=61889 errors=0` in 4 configurations; 5 mutants all caught | `work/mac/nl6502_zpalu.v`, `tb_zpalu.v`, `SPEC.md` §9.9 |
+| `RDY` pin semantics | measured on 9 stall scenarios: effect at a phase boundary, bus frozen and re-presented, 0/410 latch bits change, a pending write is deferred not aborted | `work/trace_rdy.c`, `analyze_rdy.py`, §9.9.1 |
 | 8x8 MAC peripheral | 131072 MACs exact (all operand pairs, unsigned + signed, both impls); 1-cycle `array` / 9-cycle `serial`; 784 cells / 1.080 mm² (`array`) and 623 / 0.956 mm² (`serial`) on TR10 = 20.4 % / 18.0 % of the CPU | `work/mac/tb_mac.v`, `tb_mac_exh.v`, `work/syn_mac_asic.ys` |
 
 Node ledger (adds up to 1725):
@@ -194,6 +196,12 @@ docker run --rm -v ~/6503:/work -v ~/TR10:/TR10 hpretl/iic-osic-tools:latest --s
 docker run --rm -v ~/6503:/work hpretl/iic-osic-tools:latest --skip \
   yosys -s /work/work/syn_pdk_compare.ys  # CPU + both MACs on sky130 / gf180mcu / ihp-sg13g2
 # on FPGA the array maps onto a DSP48E1; with -nodsp it is 210 LUT / 27 MUXF / 14 CARRY4
+cd ~/6503/work/mac && iverilog -g2012 -o /tmp/zpa.vvp -s tb_zpalu tb_zpalu.v nl6502_zpalu.v && vvp /tmp/zpa.vvp
+#   → ZPALU: PASS checks=61889 errors=0
+cd ~/6503/work && cc -O3 -I../src/perfect6502 -o /tmp/trace_rdy trace_rdy.c \
+  ../src/perfect6502/perfect6502.o ../src/perfect6502/netlist_sim.o
+/tmp/trace_rdy - 0x4000 200 out/trace_rdy_base 500 - 0 && python3 analyze_rdy.py
+#   → the RDY semantics in SPEC.md §9.9.1 (18 more scenarios listed in the report)
 cd ~/6503/work/mac && iverilog -g2012 -o /tmp/soc.vvp nl6502_mac.v tb_soc.v \
   ../gen/nl6502_flat.v ../gen/nl_cloud.v ../gen/nl_buf.v ../gen/nl6502_synth_ff.v && vvp /tmp/soc.vvp
 #   → the real netlist CPU executing MACs through the $C0-$C7 window
@@ -228,6 +236,8 @@ the result of that round**, and one run reproduces it.
 | PLA literal table | `work/pla_literals.py` → `work/gen/pla_literals.csv` (28/29, see SPEC.md §9.5) |
 | Zero-page windows feature and its gate | `work/zw_gate.py` and `_zw_feature()` in `gen_seq.py` / `gen_flat.py` |
 | 8x8 MAC peripheral (register map, arithmetic, cost, per-process policy) | `work/mac/nl6502_mac.v` header, `SPEC.md` §9.7 and §9.8 |
+| ZP-ALU coprocessor: escape opcode table, `RDY` bus stealing, ISA, cost | `work/mac/nl6502_zpalu.v` header, `SPEC.md` §9.9 |
+| `RDY` / escape-opcode measurements (switch-level, C simulator) | `work/trace_rdy.c`, `work/opcode_bus.c` + the two `analyze_*.py` |
 | Module boundaries | `SPEC.md` |
 | Enhancement roadmap per process (external RAM vs SRAM macro, array vs serial multiplier) | `SPEC.md` §9.8, flows in `work/syn_pdk_compare.ys` |
 

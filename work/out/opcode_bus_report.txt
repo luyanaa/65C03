@@ -1,0 +1,122 @@
+======================================================================================================================
+PER-OPCODE BUS CYCLES -- program: LDA #$5A / LDX #$AA / LDY #$55, then the opcode at
+$0106 with operand bytes $34,$12 at $0107/$0108; $0034=$99, $0012=$77, $0000=$11
+one row per bus cycle = the half cycle in which the memory access happened
+
+$04  NOP zp (cand)   3 bus cycles, 0 write, RAM bytes changed: 0
+    cycle 1  R 0106  data 04   <- SYNC (opcode fetch)
+    cycle 2  R 0107  data 34
+    cycle 3  R 0034  data 99
+
+$44  NOP zp (cand)   3 bus cycles, 0 write, RAM bytes changed: 0
+    cycle 1  R 0106  data 44   <- SYNC (opcode fetch)
+    cycle 2  R 0107  data 34
+    cycle 3  R 0034  data 99
+
+$64  NOP zp (cand)   3 bus cycles, 0 write, RAM bytes changed: 0
+    cycle 1  R 0106  data 64   <- SYNC (opcode fetch)
+    cycle 2  R 0107  data 34
+    cycle 3  R 0034  data 99
+
+$80  NOP # (cand)    2 bus cycles, 0 write, RAM bytes changed: 0
+    cycle 1  R 0106  data 80   <- SYNC (opcode fetch)
+    cycle 2  R 0107  data 34
+
+$82  NOP # (cand)    2 bus cycles, 0 write, RAM bytes changed: 0
+    cycle 1  R 0106  data 82   <- SYNC (opcode fetch)
+    cycle 2  R 0107  data 34
+
+$89  NOP # (cand)    2 bus cycles, 0 write, RAM bytes changed: 0
+    cycle 1  R 0106  data 89   <- SYNC (opcode fetch)
+    cycle 2  R 0107  data 34
+
+$C2  NOP # (cand)    2 bus cycles, 0 write, RAM bytes changed: 0
+    cycle 1  R 0106  data C2   <- SYNC (opcode fetch)
+    cycle 2  R 0107  data 34
+
+$E2  NOP # (cand)    2 bus cycles, 0 write, RAM bytes changed: 0
+    cycle 1  R 0106  data E2   <- SYNC (opcode fetch)
+    cycle 2  R 0107  data 34
+
+$EA  NOP imp (ref)   2 bus cycles, 0 write, RAM bytes changed: 0
+    cycle 1  R 0106  data EA   <- SYNC (opcode fetch)
+    cycle 2  R 0107  data 34
+
+$A5  LDA zp (ref)    3 bus cycles, 0 write, RAM bytes changed: 0
+    cycle 1  R 0106  data A5   <- SYNC (opcode fetch)
+    cycle 2  R 0107  data 34
+    cycle 3  R 0034  data 99
+
+$85  STA zp (ref)    3 bus cycles, 1 write, RAM bytes changed: 1
+    cycle 1  R 0106  data 85   <- SYNC (opcode fetch)
+    cycle 2  R 0107  data 34
+    cycle 3  W 0034  data 5A
+    RAM changed: $0034  $99 -> $5A
+
+$A9  LDA # (ref)     2 bus cycles, 0 write, RAM bytes changed: 0
+    cycle 1  R 0106  data A9   <- SYNC (opcode fetch)
+    cycle 2  R 0107  data 34
+
+$E6  INC zp (ref)    5 bus cycles, 2 write, RAM bytes changed: 1
+    cycle 1  R 0106  data E6   <- SYNC (opcode fetch)
+    cycle 2  R 0107  data 34
+    cycle 3  R 0034  data 99
+    cycle 4  W 0034  data 99
+    cycle 5  W 0034  data 9A
+    RAM changed: $0034  $99 -> $9A
+
+======================================================================================================================
+SUMMARY -- write-free check for the eight candidates (and the reference opcodes)
+
+op   kind           cycles writes RAM diff reads ZP?  addresses read on the bus
+04   NOP zp (cand)       3      0        0     yes  0106 0107 0034
+44   NOP zp (cand)       3      0        0     yes  0106 0107 0034
+64   NOP zp (cand)       3      0        0     yes  0106 0107 0034
+80   NOP # (cand)        2      0        0      no  0106 0107
+82   NOP # (cand)        2      0        0      no  0106 0107
+89   NOP # (cand)        2      0        0      no  0106 0107
+C2   NOP # (cand)        2      0        0      no  0106 0107
+E2   NOP # (cand)        2      0        0      no  0106 0107
+EA   NOP imp (ref)       2      0        0      no  0106 0107
+A5   LDA zp (ref)        3      0        0     yes  0106 0107 0034
+85   STA zp (ref)        3      1        1     yes  0106 0107 0034
+A9   LDA # (ref)         2      0        0      no  0106 0107
+E6   INC zp (ref)        5      2        1     yes  0106 0107 0034 0034 0034
+
+  "reads ZP?" = the bus carried a read of $0034, the zero page address that comes from
+  the operand byte.  $A5 (LDA zp) and $85 (STA zp) are the controls for that shape,
+  $A9 (LDA #) and $EA (NOP imp) are the controls for the 2-cycle immediate shape.
+
+======================================================================================================================
+SAME RUN WITH OPERAND BYTE = $00 -- the ZP address follows the operand byte
+
+op   cycles reads ZP?  addresses read on the bus
+04        3 yes ($0000)  0106 0107 0000
+44        3 yes ($0000)  0106 0107 0000
+64        3 yes ($0000)  0106 0107 0000
+80        2       no  0106 0107
+82        2       no  0106 0107
+89        2       no  0106 0107
+C2        2       no  0106 0107
+E2        2       no  0106 0107
+
+  with operand $00 the three zp escapes read $0000 instead of $0034, so the address
+  really is taken from the operand byte; the five immediate escapes never read it.
+
+======================================================================================================================
+RUN OF THE SAME OPCODE -- 4 copies back to back from $0106, one row per instruction
+
+op   kind           per instruction: addresses on the bus / writes
+  ($EA is a 1-byte instruction, so a 2-byte layout cannot line it up; it is left out.)
+04   NOP zp (cand)  0106 0107 0034 | 0108 0109 0034 | 010A 010B 0034 | 010C 010D 0034   => total writes 0, RAM bytes changed 0
+44   NOP zp (cand)  0106 0107 0034 | 0108 0109 0034 | 010A 010B 0034 | 010C 010D 0034   => total writes 0, RAM bytes changed 0
+64   NOP zp (cand)  0106 0107 0034 | 0108 0109 0034 | 010A 010B 0034 | 010C 010D 0034   => total writes 0, RAM bytes changed 0
+80   NOP # (cand)   0106 0107 | 0108 0109 | 010A 010B | 010C 010D   => total writes 0, RAM bytes changed 0
+82   NOP # (cand)   0106 0107 | 0108 0109 | 010A 010B | 010C 010D   => total writes 0, RAM bytes changed 0
+89   NOP # (cand)   0106 0107 | 0108 0109 | 010A 010B | 010C 010D   => total writes 0, RAM bytes changed 0
+C2   NOP # (cand)   0106 0107 | 0108 0109 | 010A 010B | 010C 010D   => total writes 0, RAM bytes changed 0
+E2   NOP # (cand)   0106 0107 | 0108 0109 | 010A 010B | 010C 010D   => total writes 0, RAM bytes changed 0
+A5   LDA zp (ref)   0106 0107 0034 | 0108 0109 0034 | 010A 010B 0034 | 010C 010D 0034   => total writes 0, RAM bytes changed 0
+85   STA zp (ref)   0106 0107 0034 [1W] | 0108 0109 0034 [1W] | 010A 010B 0034 [1W] | 010C 010D 0034 [1W]   => total writes 4, RAM bytes changed 1
+A9   LDA # (ref)    0106 0107 | 0108 0109 | 010A 010B | 010C 010D   => total writes 0, RAM bytes changed 0
+E6   INC zp (ref)   0106 0107 0034 0034 0034 [2W] | 0108 0109 0034 0034 0034 [2W] | 010A 010B 0034 0034 0034 [2W] | 010C 010D 0034 0034 0034 [2W]   => total writes 8, RAM bytes changed 1

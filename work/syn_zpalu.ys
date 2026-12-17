@@ -1,0 +1,80 @@
+# syn_zpalu.ys -- zero-page ALU coprocessor (work/mac/nl6502_zpalu.v) on the
+# TR10 1 um library and on xc7.  One run, four blocks (two flows x RDY_MODE),
+# modelled on work/syn_mac_asic.ys + work/syn_mac_xc7.ys (which are modelled on
+# work/syn_flat_asic*.ys / syn_flat.ys / syn_xc7.ys).
+#
+# Invocation (paths inside the container are /work/...):
+#
+#   docker run --rm -v /home/debian/6503:/work -v ~/TR10:/TR10 \
+#       hpretl/iic-osic-tools:latest --skip yosys -s /work/work/syn_zpalu.ys
+#
+# yosys 0.68.  Cell library: TR10 cmp_sc, typ 5.0 V / 25 C -- the same one the
+# 1 um CPU/MAC numbers come from:
+#   /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+#
+# Differences to the MAC scripts:
+#   * `-top` is the wrapper work/mac/zpalu_array.v, which passes RDY_MODE
+#     through (module default 1 = hold also covers the operand cycle, the only
+#     setting that stays correct if the chip acts on RDY one cycle late).
+#   * blocks 2 and 4 are the same design with RDY_MODE = 0 (hold = the steal
+#     cycles only, one cycle cheaper) via `hierarchy -chparam`, so the price of
+#     the safe setting is measured instead of guessed.  All four blocks use the
+#     same wrapper and the same `-flatten` path, so the differences are the RTL
+#     and not the flow.
+#   * every block starts with `design -reset`, because ABC is not state-free
+#     across blocks.
+#   * the pre-pass `proc; opt -fast; check` (from work/syn_flat.ys) flushes the
+#     processes so a "Latch inferred" warning would be printed, `check` proves
+#     there are no problems, and the first `stat` proves the block is
+#     memory-less before mapping.
+#   * the area is printed with `stat -liberty`; plain `stat` prints cell counts.
+#
+# The numbers this prints are pasted into the header of work/mac/nl6502_zpalu.v.
+
+log "===== zpalu RDY_MODE=1 (default) : TR10 1um (synth + dfflibmap + abc) ====="
+read_verilog /work/work/mac/zpalu_array.v /work/work/mac/nl6502_zpalu.v
+hierarchy -top zpalu_array
+proc; opt -fast; check
+stat
+synth -top zpalu_array -flatten
+read_liberty -lib /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+dfflibmap -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+abc -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+opt_clean -purge
+stat
+stat -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+
+design -reset
+
+log "===== zpalu RDY_MODE=0 : TR10 1um (same flow) ====="
+read_verilog /work/work/mac/zpalu_array.v /work/work/mac/nl6502_zpalu.v
+hierarchy -top zpalu_array -chparam RDY_MODE 0
+proc; opt -fast; check
+stat
+synth -top zpalu_array -flatten
+read_liberty -lib /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+dfflibmap -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+abc -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+opt_clean -purge
+stat
+stat -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+
+design -reset
+
+log "===== zpalu RDY_MODE=1 (default) : xc7 (synth_xilinx -family xc7) ====="
+read_verilog /work/work/mac/zpalu_array.v /work/work/mac/nl6502_zpalu.v
+hierarchy -top zpalu_array
+proc; opt -fast; check
+stat
+synth_xilinx -family xc7 -top zpalu_array -flatten
+stat
+
+design -reset
+
+log "===== zpalu RDY_MODE=0 : xc7 (same flow) ====="
+read_verilog /work/work/mac/zpalu_array.v /work/work/mac/nl6502_zpalu.v
+hierarchy -top zpalu_array -chparam RDY_MODE 0
+proc; opt -fast; check
+stat
+synth_xilinx -family xc7 -top zpalu_array -flatten
+stat

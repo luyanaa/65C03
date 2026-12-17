@@ -1,0 +1,205 @@
+========================================================================================================================
+TABLE 1 -- where rdy=0 takes effect.  half h = the state after h step() calls
+  phi1 = the step in which clk0 goes 1->0 (clk1out high, no bus access)
+  phi2 = the step in which clk0 goes 0->1 (clk2out high; perfect6502 does the memory
+         access exactly here -- step() calls handleMemory() when the old clk0 was 0)
+
+scenario        rdy=0@ phase AB at that step   advances    AB while    rw   stable bus cycles while frozen
+s1_phi1_read        20  phi1 4001->4001        stop after 20       4001     1      yes 5 x 4001/R (sync=0)
+s2_phi2_read        21  phi2 0010->0010        none            0010     1      yes 5 x 0010/R (sync=0)
+s3_phi1_write       26  phi1 4003->4003        stop after 26       4003     1      yes 5 x 4003/R (sync=0)
+s4_phi2_write       27  phi2 0011->0011        stop after 30       4004     1      yes 3 x 4004/R (sync=1)
+s5_phi1_incwr       34  phi1 0010->0010        none            0010     1      yes 5 x 0010/R (sync=0)
+s6_phi2_incwr       35  phi2 0010->0010        stop after 40       4006     1      yes 2 x 4006/R (sync=1)
+s7_phi1_fetch       16  phi1 FFFD->FFFD        stop after 16       FFFD     1      yes 5 x FFFD/R (sync=0)
+s8_phi2_fetch       17  phi2 4000->4000        stop after 18       4000     1      yes 4 x 4000/R (sync=1)
+s9_long_read        21  phi2 0010->0010        none            0010     1      yes 20 x 0010/R (sync=0)
+
+  "advances: none" means PC/IR/AB/R-W did not change in any half cycle of the stall.
+  "bus cycles while frozen" = the half cycles in which perfect6502 performed the memory
+  access: the same (address, R/W) pair is presented once per phi2, i.e. once per cycle.
+
+========================================================================================================================
+TABLE 2 -- the 410 latch bits of gen/latch_slot.csv, and all 1725 nodes, around the stall
+  A: phase-aligned, last half before rdy=0 vs last half of the stall
+  B: phase-aligned, first half of the freeze (control state stopped) vs last stall half
+
+scenario        A halves    A bits/410 B bits/410 B: the 410-latch nodes that moved
+s1_phi1_read    19 vs 29    47         0         (none)
+s2_phi2_read    20 vs 30    68         4         n387, notalu0, notRdy0.delay_559, q_n1170_661
+s3_phi1_write   25 vs 35    52         0         (none)
+s4_phi2_write   26 vs 36    88         0         (none)
+s5_phi1_incwr   33 vs 43    51         2         n387, notRdy0.delay_559
+s6_phi2_incwr   34 vs 44    92         0         (none)
+s7_phi1_fetch   15 vs 25    65         0         (none)
+s8_phi2_fetch   16 vs 26    61         0         (none)
+s9_long_read    20 vs 60    68         4         n387, notalu0, notRdy0.delay_559, q_n1170_661
+
+  every latch that moved in a comparison B also moves in the unstalled baseline
+  (flip rate = fraction of half cycles in which the node changes there):
+     notalu0                  node  394   baseline flip rate 0.19
+     q_n1170_661              node  661   baseline flip rate 0.00
+     n387                     node  387   baseline flip rate 0.00
+     notRdy0.delay_559        node  559   baseline flip rate 0.00
+
+  same comparison over ALL 1725 nodes of the record (not just the 410 latches):
+  nodes that change while the CPU is frozen, and whether any of them is control state
+     s1_phi1_read    halves 22 vs 28:  0 of 1725 nodes change; control-state nodes among them: none
+     s2_phi2_read    halves 22 vs 30: 24 of 1725 nodes change; control-state nodes among them: none
+     s3_phi1_write   halves 28 vs 34:  0 of 1725 nodes change; control-state nodes among them: none
+     s4_phi2_write   halves 32 vs 36:  0 of 1725 nodes change; control-state nodes among them: none
+     s5_phi1_incwr   halves 34 vs 42: 12 of 1725 nodes change; control-state nodes among them: none
+     s6_phi2_incwr   halves 42 vs 44:  0 of 1725 nodes change; control-state nodes among them: none
+     s7_phi1_fetch   halves 18 vs 24:  0 of 1725 nodes change; control-state nodes among them: none
+     s8_phi2_fetch   halves 20 vs 26:  0 of 1725 nodes change; control-state nodes among them: none
+     s9_long_read    halves 22 vs 60: 24 of 1725 nodes change; control-state nodes among them: none
+
+  model view (readA/readX/readY/readSP/readP/readPC/readIR equivalents) decoded from the
+  records at the two phase-aligned halves of comparison A:
+     s1_phi1_read    A=00 X=C0 Y=00 S=BD P=16 PC=4001 IR=A5 AB=4001 rw=1  changes: pc
+     s2_phi2_read    A=00 X=C0 Y=00 S=BD P=16 PC=4002 IR=A5 AB=0010 rw=1  changes: a,p
+     s3_phi1_write   A=33 X=C0 Y=00 S=BD P=14 PC=4003 IR=85 AB=4003 rw=1  changes: pc
+     s4_phi2_write   A=33 X=C0 Y=00 S=BD P=14 PC=4004 IR=85 AB=0011 rw=0  changes: pc,ab,rw
+     s5_phi1_incwr   A=33 X=C0 Y=00 S=BD P=14 PC=4006 IR=E6 AB=0010 rw=1  changes: none
+     s6_phi2_incwr   A=33 X=C0 Y=00 S=BD P=14 PC=4006 IR=E6 AB=0010 rw=0  changes: pc,ab,rw
+     s7_phi1_fetch   A=00 X=C0 Y=00 S=BD P=16 PC=EAE9 IR=00 AB=FFFD rw=1  changes: pc
+     s8_phi2_fetch   A=00 X=C0 Y=00 S=BD P=16 PC=4000 IR=00 AB=4000 rw=1  changes: pc
+     s9_long_read    A=00 X=C0 Y=00 S=BD P=16 PC=4002 IR=A5 AB=0010 rw=1  changes: a,p
+
+  note: a0..a7, x0..x7, y0..y7, p0..p7 are NOT in gen/latch_slot.csv -- in this model
+  they are bus views, not storage latches, so their value follows the repeated read.
+
+========================================================================================================================
+TABLE 3 -- after rdy=1: how long until the bus moves again and until the next fetch
+  sync=1 is the SYNC line (node 539) = T1 of an instruction;
+  "opcode read" = a half cycle with mem=1 and sync=1 = the opcode byte on the bus
+
+scenario        release@  phase AB@release  next sync=1 next opcode read  AB moves at
+s1_phi1_read          30   phi1       4001      32 (+2)        33 (+3)      30 (+0)
+s2_phi2_read          31   phi2       0010      32 (+1)        33 (+2)      32 (+1)
+s3_phi1_write         36   phi1       4003      38 (+2)        39 (+3)      36 (+0)
+s4_phi2_write         37   phi2       4004      37 (+0)        37 (+0)      38 (+1)
+s5_phi1_incwr         44   phi1       0010      48 (+4)        49 (+5)      48 (+4)
+s6_phi2_incwr         45   phi2       4006      45 (+0)        45 (+0)      46 (+1)
+s7_phi1_fetch         26   phi1       FFFD      26 (+0)        27 (+1)      26 (+0)
+s8_phi2_fetch         27   phi2       4000      27 (+0)        27 (+0)      28 (+1)
+s9_long_read          61   phi2       0010      62 (+1)        63 (+2)      62 (+1)
+
+  for s4/s7/s8 the CPU is frozen inside an opcode fetch, so SYNC is already high
+  while it is stalled and the "next sync=1" row is that frozen cycle itself.
+
+========================================================================================================================
+TABLE 4 -- did the store land?  32-cycle runs that end while rdy is still low
+  RAM starts $10=$33 $11=$00; loop LDA $10 / STA $11 / INC $10, so the STA writes $33
+  to $11 and the INC turns $10 into $34.  If the write is aborted the byte keeps $00.
+
+run                    rdy=0@   len   rel@  mem[$10]  mem[$11]  write cycles presented while rdy=0
+w0_nostall                  -     -      -       $33       $00  -
+w1_phi1_before_wr          26    60     86       $34       $34  4 x 0011<-33
+w2_phi2_the_wr             27    60     87       $34       $34  4 x 0011<-33
+w3_phi1_before_inc         34    60     94       $34       $34  3 x 0010<-33
+w4_phi2_inc_wr             35    60     95       $34       $34  3 x 0010<-33
+
+========================================================================================================================
+TABLE 5 -- is the interrupted read re-executed?  harness pokes $0010 $33->$99
+  the STA $11 write cycle carries A, so its data byte shows which $0010 value the CPU used
+
+run                                    STA $11 writes (half:data) reads of $0010 (half:data)
+no poke (baseline)                     27:33 55:34 83:35        21:33 33:33 49:34 61:34 77:35 89:35 105:36 117:36 133:37 145:37 161:38 173:38
+poke $0010=$99 at 20, no stall         27:99 55:9A 83:9B        21:99 33:99 49:9A 61:9A 77:9B 89:9B 105:9C 117:9C 133:9D 145:9D 161:9E 173:9E
+poke $0010=$99 at 25, mid-stall        37:99 65:9A 93:9B        21:33 23:33 25:99 27:99 29:99 31:99 43:99 59:9A 71:9A 87:9B 99:9B 115:9C
+poke $0010=$99 at 30, pre-release      37:99 65:9A 93:9B        21:33 23:33 25:33 27:33 29:33 31:99 43:99 59:9A 71:9A 87:9B 99:9B 115:9C
+
+========================================================================================================================
+RECORD CHECK -- out/trace_rdy_s2_phi2_read.nodes really is the normal .nodes format
+  401 records; decoding AB/DB/RW/SYNC/RDY from the bitmap and comparing with the .io
+  rows: 0 mismatches 
+  half 20  record 21  AB=0010 D=10 R/W=1 SYNC=0 RDY=1  first 16 bytes 280c05f59ad1c8c3048c02f6eadcf61c
+  half 21  record 22  AB=0010 D=33 R/W=1 SYNC=0 RDY=0  first 16 bytes 2c3c04f5d298c8c3948c86d5eadce69c
+  half 30  record 31  AB=0010 D=33 R/W=1 SYNC=0 RDY=0  first 16 bytes 0c3c64f59a10c96b148c8655ea98c618
+  half 31  record 32  AB=0010 D=33 R/W=1 SYNC=0 RDY=1  first 16 bytes 0c3c45f5d258c84b948c8656eab8c698
+  half 32  record 33  AB=4002 D=33 R/W=1 SYNC=1 RDY=1  first 16 bytes 0c3c27f59ad0c963108cc7d6eab1c618
+
+------------------------------------------------------------------------------------------------------------------------
+bus: s1_phi1_read -- rdy=0 at half 20 (phi1, the step that would latch AB=0010)
+half clk0b clk0a   AB  D RW SY   PC IR rdy clk1 clk2 mem st
+  18     1     0 4001 A5  1  0 4001 A5   1    1    0   0 0
+  19     0     1 4001 10  1  0 4001 A5   1    0    1   1 0
+  20     1     0 4001 10  1  0 4002 A5   0    1    0   0 1
+  21     0     1 4001 10  1  0 4002 A5   0    0    1   1 1
+  22     1     0 4001 10  1  0 4002 A5   0    1    0   0 1
+  23     0     1 4001 10  1  0 4002 A5   0    0    1   1 1
+  24     1     0 4001 10  1  0 4002 A5   0    1    0   0 1
+  25     0     1 4001 10  1  0 4002 A5   0    0    1   1 1
+  26     1     0 4001 10  1  0 4002 A5   0    1    0   0 1
+  27     0     1 4001 10  1  0 4002 A5   0    0    1   1 1
+  28     1     0 4001 10  1  0 4002 A5   0    1    0   0 1
+  29     0     1 4001 10  1  0 4002 A5   0    0    1   1 1
+  30     1     0 0010 10  1  0 4002 A5   1    1    0   0 0
+  31     0     1 0010 33  1  0 4002 A5   1    0    1   1 0
+  32     1     0 4002 33  1  1 4002 A5   1    1    0   0 0
+  33     0     1 4002 85  1  1 4002 A5   1    0    1   1 0
+  34     1     0 4003 85  1  0 4003 85   1    1    0   0 0
+
+------------------------------------------------------------------------------------------------------------------------
+bus: s2_phi2_read -- rdy=0 at half 21 (phi2, the read of $0010 itself)
+half clk0b clk0a   AB  D RW SY   PC IR rdy clk1 clk2 mem st
+  19     0     1 4001 10  1  0 4001 A5   1    0    1   1 0
+  20     1     0 0010 10  1  0 4002 A5   1    1    0   0 0
+  21     0     1 0010 33  1  0 4002 A5   0    0    1   1 1
+  22     1     0 0010 33  1  0 4002 A5   0    1    0   0 1
+  23     0     1 0010 33  1  0 4002 A5   0    0    1   1 1
+  24     1     0 0010 33  1  0 4002 A5   0    1    0   0 1
+  25     0     1 0010 33  1  0 4002 A5   0    0    1   1 1
+  26     1     0 0010 33  1  0 4002 A5   0    1    0   0 1
+  27     0     1 0010 33  1  0 4002 A5   0    0    1   1 1
+  28     1     0 0010 33  1  0 4002 A5   0    1    0   0 1
+  29     0     1 0010 33  1  0 4002 A5   0    0    1   1 1
+  30     1     0 0010 33  1  0 4002 A5   0    1    0   0 1
+  31     0     1 0010 33  1  0 4002 A5   1    0    1   1 0
+  32     1     0 4002 33  1  1 4002 A5   1    1    0   0 0
+  33     0     1 4002 85  1  1 4002 A5   1    0    1   1 0
+  34     1     0 4003 85  1  0 4003 85   1    1    0   0 0
+  35     0     1 4003 11  1  0 4003 85   1    0    1   1 0
+
+------------------------------------------------------------------------------------------------------------------------
+bus: s3_phi1_write -- rdy=0 at half 26 (phi1, the step that would present the STA write)
+half clk0b clk0a   AB  D RW SY   PC IR rdy clk1 clk2 mem st
+  24     1     0 4003 85  1  0 4003 85   1    1    0   0 0
+  25     0     1 4003 11  1  0 4003 85   1    0    1   1 0
+  26     1     0 4003 11  1  0 4004 85   0    1    0   0 1
+  27     0     1 4003 11  1  0 4004 85   0    0    1   1 1
+  28     1     0 4003 11  1  0 4004 85   0    1    0   0 1
+  29     0     1 4003 11  1  0 4004 85   0    0    1   1 1
+  30     1     0 4003 11  1  0 4004 85   0    1    0   0 1
+  31     0     1 4003 11  1  0 4004 85   0    0    1   1 1
+  32     1     0 4003 11  1  0 4004 85   0    1    0   0 1
+  33     0     1 4003 11  1  0 4004 85   0    0    1   1 1
+  34     1     0 4003 11  1  0 4004 85   0    1    0   0 1
+  35     0     1 4003 11  1  0 4004 85   0    0    1   1 1
+  36     1     0 0011 11  0  0 4004 85   1    1    0   0 0
+  37     0     1 0011 33  0  0 4004 85   1    0    1   1 0
+  38     1     0 4004 11  1  1 4004 85   1    1    0   0 0
+  39     0     1 4004 E6  1  1 4004 85   1    0    1   1 0
+  40     1     0 4005 E6  1  0 4005 E6   1    1    0   0 0
+
+------------------------------------------------------------------------------------------------------------------------
+bus: s4_phi2_write -- rdy=0 at half 27 (phi2, the STA write itself)
+half clk0b clk0a   AB  D RW SY   PC IR rdy clk1 clk2 mem st
+  24     1     0 4003 85  1  0 4003 85   1    1    0   0 0
+  25     0     1 4003 11  1  0 4003 85   1    0    1   1 0
+  26     1     0 0011 11  0  0 4004 85   1    1    0   0 0
+  27     0     1 0011 33  0  0 4004 85   0    0    1   1 1
+  28     1     0 4004 11  1  1 4004 85   0    1    0   0 1
+  29     0     1 4004 E6  1  1 4004 85   0    0    1   1 1
+  30     1     0 4004 E6  1  1 4005 85   0    1    0   0 1
+  31     0     1 4004 E6  1  1 4005 85   0    0    1   1 1
+  32     1     0 4004 E6  1  1 4005 85   0    1    0   0 1
+  33     0     1 4004 E6  1  1 4005 85   0    0    1   1 1
+  34     1     0 4004 E6  1  1 4005 85   0    1    0   0 1
+  35     0     1 4004 E6  1  1 4005 85   0    0    1   1 1
+  36     1     0 4004 E6  1  1 4005 85   0    1    0   0 1
+  37     0     1 4004 E6  1  1 4005 85   1    0    1   1 0
+  38     1     0 4005 E6  1  0 4005 E6   1    1    0   0 0
+  39     0     1 4005 10  1  0 4005 E6   1    0    1   1 0
+  40     1     0 0010 10  1  0 4006 E6   1    1    0   0 0

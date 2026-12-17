@@ -2,3 +2,7 @@
 __pycache__/
 .tmp/
 work/*.vvp
+# regenerable measurement traces (deterministic; see work/trace_rdy.c / work/opcode_bus.c)
+work/out/trace_rdy_*
+work/out/opcode_bus*
+!work/out/*_report.txt

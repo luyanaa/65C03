@@ -70,3 +70,18 @@ Any change in either number means the model was broken (or deliberately improved
   The saturation rail must follow the sign bit of the wrapped sum, not `sub`.
 - Still open: an 8-bit DSP benchmark program (FIR 8 taps) to measure cycles per tap with and without
   the zero-page window, which is the only honest way to say whether the window pays for itself.
+
+## ZP as a register file: the escape-opcode coprocessor (SPEC.md §9.9)
+
+- **Never patch the netlist for a new *data* instruction.** The coprocessor route costs 428 cells
+  (12.8% of the CPU) and buys 8 instructions at once; one PLA surgery buys one instruction and has
+  no golden reference.
+- **The split is by flags, not by taste.** Anything that must set `C/Z/N/V` goes inside the netlist
+  (`CMPZ`, `CMPW`, `BLT/BGE`); anything that produces a memory result goes into the coprocessor.
+- The escape opcodes `$04/$44/$64/$80/$82/$89/$C2/$E2` are **spent**. They were measured write-free
+  on all 65536 RAM bytes before being used. `$64` used to be reserved for `FEAT=stz`; `MOVZ` subsumes
+  `STZ`, so nothing was lost, but the slot is gone.
+- `RDY` semantics are measured, not assumed (`work/trace_rdy.c`): boundary effect, bus frozen and
+  re-presented every phi2, state survives, pending writes deferred. The one thing still open is which
+  `RDY_MODE` the real integration needs -- that needs the SoC harness, which needs a core that can
+  execute a program, which needs the residual nodes modelled. That chain is the next milestone.

@@ -491,3 +491,113 @@ the `.lib` `area` of each top cell, they agree to the last digit).
 - **Register-model fit**: the MAC is three 8-bit registers plus a 16-bit accumulator with a single
   read port, so it can sit directly on an `aw=8, dw=8` SRAM/register-file macro, and the coefficients
   can live in the same zero page that the CPU addresses - no second port, no dual-clock crossing.
+
+### 9.9 Zero page as a register file: escape opcodes + bus stealing (implemented)
+
+Motivation is a cycle count, not an idea: `ZP[$20] += ZP[$21]` costs 11 cycles on this CPU
+(`LDA $20` 3 + `CLC` 2 + `ADC $21` 3 + `STA $20` 3), and a compiler emits that shape everywhere. But
+§9.2 shows the price of the honest route: a *single* new instruction (`STZ`) needs a PLA row, a data
+path and a golden trace that does not exist. So the new instructions live **outside the netlist**:
+
+1. the CPU executes a legal **escape opcode** from the NOP family (2 bytes, reads its operand, never
+   writes, measured below);
+2. a coprocessor decodes it from `SYNC` + the data bus, the way §9.6's window sniffs JSR/RTS;
+3. it pulls the CPU's `RDY` low and performs the operation with **its own bus cycles**;
+4. it releases `RDY`; the CPU continues at the next opcode, having never seen a non-6502 instruction.
+
+The model stays bit-exact by construction, so both yardsticks are untouched by definition. The cost is
+a rule that must be written down: **these instructions are defined by the coprocessor's microcode, not
+by the netlist, so they can never be validated by netlist cosim** -- only by the coprocessor's own
+reference model plus a golden trace in which `RDY` actually moves (below).
+
+**Flags cannot come from outside.** `P` lives inside the CPU and nothing on the pads writes it. A
+comparison in the coprocessor would have to be read back with `BIT` (4 cycles) or `LDA` (3) before it
+can affect a branch, i.e. `CMPZ $21` + `BIT` + `BMI` >= 11 cycles against 8 for the CPU's own
+`LDA $20 / CMP $21 / BCC` -- and the 16-bit case is no better. Therefore **every flag-producing
+instruction (`CMPZ`, `CMPW`, `BLT/BGE/BLE/BGT`) belongs inside the netlist** where `P` is, and the
+coprocessor only does operations that produce a **memory** result. This split is the design rule, not
+a preference.
+
+#### 9.9.1 What `RDY` actually does (measured, `work/trace_rdy.c` + `analyze_rdy.py`)
+
+Nine scenarios, each stalling a read, a write, an `INC zp` write pair and an opcode fetch, at both
+phases (`out/trace_rdy_report.txt`). The trace format is byte-identical to `trace.c`'s (md5 match on
+the same RAM), so these are ordinary `.nodes` records.
+
+| Question | Measured |
+|---|---|
+| when does `RDY` low take effect | at a **phase boundary**: pulling it at phi1 stops that half; the address latch keeps the old value, and the same `(AB,R/W)` pair is presented again on every phi2. Pulling it at phi2 does not abort an access already on the bus. |
+| is the bus stable while stalled | yes, one address, one R/W, repeated each phi2 (20 repeats in a 40-half stall). `cp1`/`clk2out` keep running: RDY stops the *state advance*, not the clock. |
+| does internal state survive | yes: 0 of 410 latch bits change in 7 of 9 scenarios; the other two differ in 4 bits, all clock-phase / RDY-chain nodes (`n387`, `notalu0`, `notRdy0.delay_559`, `q_n1170_661`). No PC/IR/AB/R/W/S/P bit moves. `A`/`P` as *decoded from the bus* follow the repeated read -- a bus view, not a register write. |
+| after release | the interrupted read **completes with the current bus data** and the instruction is not executed twice; a fetch stall re-presents the fetch (`SYNC` stays high, `IR` unchanged). |
+| read vs write | a write already at phi2 lands and is not aborted (and a stalled write is re-issued once per phi2 -- idempotent for RAM); a write that has not reached phi2 is simply **deferred** until after release. |
+
+So a peripheral *can* steal bus cycles, but it can only start a write; it cannot cancel one. That is
+why the escape opcodes are NOPs: there is never a pending write to cancel.
+
+#### 9.9.2 The escape opcodes (measured write-free, `work/opcode_bus.c` + `analyze_opcode_bus.py`)
+
+All 65536 bytes of RAM diffed around each run, plus the cycle-by-cycle `(address, R/W)` list:
+
+| opcode | shape | cycles | bus activity | writes |
+|---|---|---|---|---|
+| `$04 $44 $64` | NOP zp | 3 | fetch, operand fetch, **real read of `ZP[operand]`** | 0 |
+| `$80 $82 $89 $C2 $E2` | NOP # | 2 | fetch, operand fetch (PC only) | 0 |
+
+`$04/$44/$64` reading the operand address is a gift: the coprocessor gets the source byte **for free**
+from the CPU's own cycle.
+
+#### 9.9.3 Instruction set (v1)
+
+Every instruction is 2 bytes: escape opcode + one zero-page operand. A destination pointer `D`
+(8 bit, inside the coprocessor, set by `LDZ`) supplies the second address, so no instruction needs a
+third byte -- the CPU would otherwise fetch it as an opcode.
+
+| opcode | mnemonic | semantics | program cycles (`RDY_MODE=0/1`) |
+|---|---|---|---|
+| `$04` | `LDZ zp` | `D <- zp` | 2 / 2 (3 / 3 with the real `NOP zp` dummy read) |
+| `$44` | `MOVZ zp` | `ZP[D] <- ZP[zp]` | 4 / 5 |
+| `$64` | `ADDZ zp` | `ZP[D] <- ZP[D] + ZP[zp]` | 5 / 6 |
+| `$80` | `SUBZ zp` | `ZP[D] <- ZP[D] - ZP[zp]` | 5 / 6 |
+| `$82` | `INCW zp` | `ZP16[zp] <- ZP16[zp] + 1` | 6 / 7 |
+| `$89` | `DECW zp` | `ZP16[zp] <- ZP16[zp] - 1` | 6 / 7 |
+| `$C2` | `ADDW zp` | `ZP16[D] <- ZP16[D] + ZP16[zp]` | 8 / 9 |
+| `$E2` | `SUBW zp` | `ZP16[D] <- ZP16[D] - ZP16[zp]` | 8 / 9 |
+
+Against the software forms: `ADDZ` 6 vs 11, `MOVZ` 5 vs 6 (**and `A` stays live**, which is the real
+win -- it removes the `PHA`/`PLA` pairs around a live accumulator), `INCW` 7 vs 13-16,
+`ADDW` 9 vs ~24. The `*W` ops are **two 8-bit passes through one 9-bit adder with a registered
+carry**; there is no 16-bit datapath.
+
+`RDY_MODE` is the one unverified knob (see 9.9.5): 1 also stalls the operand cycle, 0 assumes `RDY`
+acts in the cycle it is driven. The measured semantics (9.9.1) say a boundary effect, so the
+`RDY_MODE=0` + dummy-read column is the predicted one; the parameter exists so the choice is a
+constant, not a rewrite.
+
+#### 9.9.4 Cost and verification
+
+| | value |
+|---|---|
+| TR10 1 um (`work/syn_zpalu.ys`) | **428 cells / 0.682 mm²** = 11.9% / 12.8% of the CPU, 55 DFF |
+| xc7 | 55 FDRE, 99 LUT, 33 MUXF, 8 CARRY4 |
+| structure | 8 states (3 bit), one 9-bit adder, `D`/`zp`/four operand bytes/carry = exactly the 55 inferred flops |
+| TB (`work/mac/tb_zpalu.v`) | `checks=61889 errors=0` in 4 configurations (both `RDY_MODE`, with and without the dummy read); compares the **whole zero page after every instruction** and the exact bus transaction list |
+| mutation check | 5 mutants (ADDZ writing `ZP[zp]`, dropped INCW carry, MOVZ clobbering `D`, `hold` tied low, inverted SUBW borrow) all FAIL -- and the first RTL version really did have a `hold` bug that the TB caught |
+| yosys `check` | 0 problems, no latch, no memory |
+
+#### 9.9.5 Open items (honest)
+
+1. **`RDY_MODE` is not settled.** Only the bus protocol is verified; the coprocessor has never been
+   wired to the real core, and the core cannot execute a program (SPEC §9.7), so the integration test
+   is the next milestone and needs the SoC harness, not just a TB.
+2. **`SYNC`/`din` alignment** belongs to the SoC: `SYNC` is high a half cycle before `din` carries
+   the opcode; the coprocessor assumes a whole-cycle view sampled at phi2.
+3. **Opcode budget.** `$64` used to be reserved for `FEAT=stz` in §9.2; it is now `SUBZ`'s escape.
+   This costs nothing: with `MOVZ` in the ISA, `STZ` is subsumed (`MOVZ` from a zero cell, or a
+   `CLRZ` on one of the spare immediates), so that feature loses a customer rather than a slot.
+   `$04/$44/$64/$80/$82/$89/$C2/$E2` are now taken and must not be reused.
+4. **Deferred with numbers, not opinions.** `LDA (zp)+` is a wash: pointer write-back 2 cycles ~
+   `INY` 2, so its value is freeing `Y` and dropping the 256-byte wrap epilogue, not cycles. A 16-bit
+   `EAR` would cut `(zp),Y` from 5 to 4 in every sample fetch (about -15% on the FIR inner loop), but
+   it changes cycle counts and the two yardsticks do not measure cycles, so it needs a reference
+   model of its own -- after the coprocessor is integrated.
