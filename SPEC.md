@@ -936,3 +936,40 @@ were x-tautologies created by the bug.
 and are the address chain's fault (the harness answers every read out of `mem[0xFFFF]`); 119 of 296 on
 *write* halves are wrong, i.e. **59.8% of the CPU-driven pad samples are right** -- the first genuine
 measurement of the CPU's own data output in this project, and independent of the address chain.
+
+### 9.13 The address-latch chain is not precharge-shaped: L1 stops here
+
+Following 9.12 the obvious next target was the class that owns 70% of the contract misses: the 16
+address-output latches (`ABL0..7` 153 107 707 825 364 1513 1307 28, `ABH0..7` 1062 907 768 92 668
+1128 289 429), which leave the trace at half 7 (`m2`, `sweep256`) / half 3 (`klaus`) and collapse to
+all-zero. `work/gen_l1_ab_group.py` scoped the chain from the netlist with the *same* criterion that
+produced the 32-node bus group (rail device gated by a clock-chain node, no static pull-up):
+
+| test | result |
+|---|---|
+| chain nodes (discovered from the 16 `ab` exports, 2 netlist steps = 97 nodes) with such a device | **0** |
+| of the 16 storage latches: rail devices of any kind | **0** |
+| the same criterion over all 1725 nodes | **32** -- bit-for-bit the existing bus group, i.e. **saturated** |
+
+So there is no first sub-phase step to take: the latches' only two devices are pass gates (data gate
+`ADL/ABL`, `ADH/ABH`, and the `cclk` gate), and the `cclk` gate lands on a *second dynamic node*
+(`q_cclk_*`), which is cross-tied to the latch -- a charge-sharing bistable, not a precharge. In the
+extracted equations the difference is visible in one line: the bus group has `cclk` **bare** in `up`
+(31/31, so the sub-phase can write `1'b1`), the address latches have it 16/16 only **ANDed with a
+partner** (`up41 = (gin[208] & d[62]) | (gin[318] & q[260])`), i.e. it copies an unknown.
+
+`L1_AB` exists as a sub-switch defaulting to `L1_BUS`, its generated group has **0 rows**, and the
+emitted model is byte-identical (`md5 2d83a934…`) in five switch settings -- both rulers, the contract
+gate and the area are what they were (10826 / 1829 / 9641 of 16640 / 3149 cells).
+
+**Falsification, because "it does nothing" must be measured, not assumed.** Forcing the borrowed
+precharge onto the 16 latches anyway: free 10826 -> 10586 and contract 9641 -> 9193 *look* like a gain,
+but the teacher-forced ruler goes **1829 -> 2681 (5.58% -> 8.17%)** and every one of the +852 new
+errors is inside the class being "fixed" (each latch 1-12 wrong transitions -> 42-76 of 80). The
+contract gain is one pad bit (`ab9`) moving from stuck-at-1 (613/640 wrong) to stuck-at-0 (17/640) --
+the luckier constant, not a computed address. Gate fails, mechanism not shipped.
+
+The remaining candidates for that 70%, in the netlist's own terms, are none of them L1-shaped: the
+cross-gated `ABL`<->`q_cclk` pair is a *ratio* problem (continuous time, bistable resolution); 9 of the
+16 pads are ratioed one stage later; and 7 of the 16 latches sit in slot 2 while the pads they drive are
+committed from slot 0/1 (and slot moves on this chain already measured as losses, 9.10).

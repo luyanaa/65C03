@@ -1,0 +1,1 @@
+node,name,bus,model_owner,is_state,q_index,slot,precharge_gate,precharge_gate_node,precharge_level,keeper_gate,n_devices,n_pass_gates,pass_gates,n_en_terms,en_gates,n_up_terms,up_gates,n_dn_terms,dn_gates,precharge_in_up,precharge_in_en,feeds_latches,n_feeds

@@ -63,6 +63,23 @@ L1_HOLD = int(os.environ.get('L1_HOLD', '0'))
 L1_ITER = int(os.environ.get('L1_ITER', '1'))
 L1_PRE = int(os.environ.get('L1_PRE', '1'))
 L1_CSV = os.environ.get('L1_CSV', 'gen/l1_group.csv')
+# L1_AB (M27): the same sub-phase, offered to the *address-output latch chain*
+# (the ABL0..7 / ABH0..7 latches that own the ab0..ab15 pads and 70 % of the
+# contract misses).  The group is data like the bus group: gen/l1_ab_group.csv,
+# generated from the netlist by work/gen_l1_ab_group.py with the *same*
+# criterion (a rail device gated by a clock-chain node on a node with no static
+# pull-up).  That criterion yields ZERO nodes for the chain -- the netlist's
+# cclk device on all 16 latches is a pass gate to a second charge node, not to
+# a rail -- so the file has no rows, nothing is emitted, and the model stays
+# byte-identical whether this switch is on or off.  It is kept as a switch, and
+# not as a hard-wired no-op, so the negatives are reproducible and so a netlist
+# with a real precharge there would be picked up without new code.
+#   L1_AB 0 : off
+#          1 : emit the sub-phase for the rows of gen/l1_ab_group.csv (none today)
+#   default: follow L1_BUS (the sub-switch inherits the parent's state)
+#   L1_AB_CSV : the group file (default gen/l1_ab_group.csv)
+L1_AB = int(os.environ.get('L1_AB', str(L1_BUS)))
+L1_AB_CSV = os.environ.get('L1_AB_CSV', 'gen/l1_ab_group.csv')
 
 # ---------------------------------------------------------------- features
 # Enhancement switches (SPEC.md §9).  A feature is applied at generation time and
@@ -642,11 +659,19 @@ for c in sorted(loops, key=len, reverse=True)[:6]:
 # boundary input: the environment already supplies its golden level, so it gets
 # no sub-phase write -- the group's state is the 31 latches.
 l1_pre, l1_eval, l1_hold = [], [], set()
-if L1_BUS and SEQ_MODE != 4:
-    sys.exit('L1_BUS=1 needs SEQ_MODE=4 (the sub-phase is appended to that schedule)')
-if L1_BUS or L1_HOLD:
+if (L1_BUS or L1_AB) and SEQ_MODE != 4:
+    sys.exit('L1_BUS=1/L1_AB=1 needs SEQ_MODE=4 (the sub-phase is appended to that schedule)')
+
+
+def _l1_load(path, required):
+    """read one L1 group file and append its state nodes to the sub-phase.
+
+    A node of a group that is not a latch (sb0, node 54) is a residual boundary
+    input: the environment already supplies its golden level, so it gets no
+    sub-phase write.  Returns (rows, number of state nodes taken)."""
     import csv as _csv6
-    _rows = list(_csv6.DictReader(open(L1_CSV)))
+    _rows = list(_csv6.DictReader(open(path)))
+    _got = 0
     for _r in _rows:
         _n, _k = int(_r['node']), int(_r['q_index'])
         if _k < 0:
@@ -654,10 +679,22 @@ if L1_BUS or L1_HOLD:
         l1_pre.append((_n, int(_r['precharge_gate_node']), int(_r['precharge_level'])))
         l1_eval.append((_n, _k))
         l1_hold.add(_k)
+        _got += 1
+    if required and not _got:
+        sys.exit('L1_HOLD/L1_BUS: %s has no latch rows' % path)
+    return _rows, _got
+
+
+if L1_BUS or L1_HOLD:
+    _rows, _got = _l1_load(L1_CSV, True)
     print('L1 sub-phase: %d precharged nodes, %d state bits (L1_ITER=%d, L1_PRE=%d)'
-          % (len(_rows), len(l1_eval), L1_ITER, L1_PRE))
-    if not l1_eval:
-        sys.exit('L1_HOLD/L1_BUS: %s has no latch rows' % L1_CSV)
+          % (len(_rows), _got, L1_ITER, L1_PRE))
+if L1_AB:
+    _rows, _got = _l1_load(L1_AB_CSV, False)
+    print('L1_AB sub-phase: %d nodes in %s, %d state bits -- %s'
+          % (len(_rows), L1_AB_CSV, _got,
+             'nothing to emit, the chain is not precharged' if not _got
+             else 'appended after the bus group'))
 
 
 # ---------------------------------------------------------------- emit
@@ -956,7 +993,7 @@ elif SEQ_MODE == 4:
             w.append('      settle;')
             emit_slot(i + 1)
     w.append('      settle;')
-    if L1_BUS:
+    if (L1_BUS or L1_AB) and l1_eval:
         emit_l1_subphase()
 else:
     sys.exit('unknown SEQ_MODE %d' % SEQ_MODE)

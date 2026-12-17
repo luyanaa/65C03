@@ -174,3 +174,16 @@ that ever looked at the data bus.
   right) -- that write-half number is the one to watch next.
 - Lesson worth keeping: a generator that silently degrades to a constant is worse than one that
   crashes. Both pad_wire() and the bit-index loop now assert.
+
+## L1 does NOT extend to the address chain -- measured, not assumed (SPEC 9.13)
+
+- The criterion that scoped the 32-node bus group is **saturated** netlist-wide: re-running it on the
+  97-node address-output chain returns 0 nodes, and on all 1725 nodes it returns exactly the bus group.
+- The 16 address latches have **no rail device at all**; their `cclk` gate lands on a second dynamic
+  node cross-tied to them, i.e. charge sharing with a ratio, not a precharge. In the equations: `cclk`
+  is bare in the bus latches' `up` (31/31) and only ANDed with a partner here (16/16).
+- Borrowing the mechanism anyway (falsification): free -240 and contract -448 look good, but
+  teacher-forced +852 (1829 -> 2681) with every new error inside the class being fixed, and the
+  contract "gain" is ab9 moving from stuck-at-1 to stuck-at-0. Not shipped.
+- So the 70% ab class is a *ratio/continuous-time* problem, not a schedule one. Do not reopen L1 for it
+  without a ratio model; slot moves were already measured as losses.
