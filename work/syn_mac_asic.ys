@@ -1,0 +1,44 @@
+# syn_mac_asic.ys -- 8x8 MAC (work/mac/nl6502_mac.v) on the TR10 1 um library,
+# both IMPL values.
+#
+# Same invocation as work/syn_flat_asic_zw.ys / work/syn_flat_asic.ys:
+#   docker run --rm -v <repo>:/work -v ~/TR10:/TR10 \
+#       hpretl/iic-osic-tools:latest --skip yosys -s /work/work/syn_mac_asic.ys
+# (yosys 0.68).  Cell library: TR10 cmp_sc, typ 5.0 V / 25 C, the same one the
+# existing 1 um numbers come from:
+#   /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib  (= ~/TR10/...)
+# Only differences to syn_flat_asic_zw.ys: `-top` must be a module name, so
+# IMPL is fixed by work/mac/mac_array.v / mac_serial.v; `proc; opt -fast; check`
+# is run first (from work/syn_flat.ys) for the latch / memory sanity check; no
+# `write_verilog` of a mapped netlist (stdout only, nothing is written next to
+# the existing artefacts); and the area is printed with `stat -liberty`, which
+# is what SPEC.md §9.6 names as the source of the mm^2 figures (plain `stat`
+# prints cell counts only).
+
+log "===== IMPL=array : TR10 1um (synth + dfflibmap + abc) ====="
+read_verilog /work/work/mac/mac_array.v /work/work/mac/nl6502_mac.v
+hierarchy -top mac_array
+proc; opt -fast; check
+stat
+synth -top mac_array -flatten
+read_liberty -lib /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+dfflibmap -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+abc -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+opt_clean -purge
+stat
+stat -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+
+design -reset
+
+log "===== IMPL=serial : TR10 1um (synth + dfflibmap + abc) ====="
+read_verilog /work/work/mac/mac_serial.v /work/work/mac/nl6502_mac.v
+hierarchy -top mac_serial
+proc; opt -fast; check
+stat
+synth -top mac_serial -flatten
+read_liberty -lib /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+dfflibmap -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+abc -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+opt_clean -purge
+stat
+stat -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib

@@ -1,0 +1,31 @@
+# syn_mac_xc7.ys -- 8x8 MAC (work/mac/nl6502_mac.v) on xc7, both IMPL values.
+#
+# Same invocation as work/syn_xc7.ys:
+#   docker run --rm -v <repo>:/work -v ~/TR10:/TR10 \
+#       hpretl/iic-osic-tools:latest --skip yosys -s /work/work/syn_mac_xc7.ys
+# (yosys 0.68; paths inside the container are /work/...).  Only difference:
+# `-top` must be a module name, so IMPL is fixed by the thin wrappers
+# work/mac/mac_array.v and work/mac/mac_serial.v.
+#
+# The pre-pass `proc; opt -fast; check` is the one from work/syn_flat.ys: it
+# flushes the processes so that yosys prints (or does not print) a
+# "Latch inferred" warning, and the first `stat` proves the block is
+# memory-less (no memories / memory bits) before mapping.
+
+log "===== IMPL=array : xc7 (synth_xilinx -family xc7) ====="
+read_verilog /work/work/mac/mac_array.v /work/work/mac/nl6502_mac.v
+hierarchy -top mac_array
+proc; opt -fast; check
+stat
+synth_xilinx -family xc7 -top mac_array -flatten
+stat
+
+design -reset
+
+log "===== IMPL=serial : xc7 (synth_xilinx -family xc7) ====="
+read_verilog /work/work/mac/mac_serial.v /work/work/mac/nl6502_mac.v
+hierarchy -top mac_serial
+proc; opt -fast; check
+stat
+synth_xilinx -family xc7 -top mac_serial -flatten
+stat
