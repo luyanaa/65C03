@@ -346,3 +346,131 @@ image**; do not mix them with the old absolute numbers.
 - The synthesisable baseline is already covered (both flavours); `gen_synth.py`'s latch array needs
   **no** change — it has no access to `op-T5-jsr` / `op-T5-rts` / the ab nodes (those live in
   `nl_cloud` / `nl_buf`), so the feature can only sit at the plane core's output stage.
+
+### 9.7 `MAC`: 8x8 multiply/accumulate peripheral (implemented; `work/mac/`)
+
+**Why this is not a `FEAT=` feature.** §9's rule is that an *instruction-level* enhancement must be
+a replacement of netlist node equations. A MAC is not: it is memory-mapped hardware **outside** the
+die, wired onto the same bus as the RAM. `work/mac/nl6502_mac.v` therefore does not touch a single
+node of the model — the netlist stays bit-exact by construction, and neither yardstick (17244 /
+1966) can move. What it does change is the **memory map of the system**: `$C0-$C7` stops being RAM.
+That is a board/SoC decision, not a model decision, and it has to be documented wherever a program
+is built for this CPU.
+
+**Window.** `$C0-$C7`, i.e. the fixed segment of zero page that `FEAT=zw` never translates
+(`SEL = 0` because A7&A6 = 1, §9.6). So the same binaries work with and without zero-page windows,
+and on a vanilla 6502 as well. Zero-page addressing keeps an access at 3 cycles instead of 4 for an
+absolute address; a MAC (2 writes + 2 reads) therefore costs 12 cycles of bus traffic, not 16.
+
+| Addr | Read | Write |
+|---|---|---|
+| `$C0` | MA | multiplicand |
+| `$C1` | MB | multiplier; **this write starts the MAC** |
+| `$C2` | ACCL | accumulator bits 7:0 |
+| `$C3` | ACCH | accumulator bits 15:8 |
+| `$C4` | STAT = `{5'b0, zf, busy, ovf}` | CTL = `{4'b0, sat, clr, signed, sub}` |
+| `$C5` | 0 | any write clears the sticky `ovf` |
+| `$C6,$C7` | 0 | - |
+
+`ACC <- ACC +/- MA*MB` (16 bit, wrap). Software driver:
+
+```
+        LDA #lo    ; STA $C0      ; 2 x 3 cycles
+        LDA #hi    ; STA $C1      ; triggers
+        LDA $C2    ; STA dst      ; read back, or leave it accumulating
+        LDA $C3    ; STA dst+1
+```
+
+**Arithmetic.** With `CTL.signed` the operands are two's complement and the product is exact modulo
+2^16: the unsigned 8x8 product minus `(ma7 ? mb<<8 : 0)` and `(mb7 ? ma<<8 : 0)`. The `ma7*mb7*2^16`
+term vanishes modulo 2^16, so **no 16x16 multiplier is built** — two conditional rows on top of one
+8x8 array. `CTL.sat` clamps a signed overflow to `$7FFF`/`$8000`; the rail is chosen from the sign
+bit of the *wrapped* sum, because `ACC - (negative product)` overflows positive (this was a real bug
+caught by the unit test). `STAT.ovf` is sticky until `$C5` is written; unsigned mode reports
+carry/borrow instead of signed overflow and is never saturated.
+
+**Two implementations**, same ports and same software-visible behaviour except `busy`:
+
+| `IMPL` | Structure | Latency | Use |
+|---|---|---|---|
+| `"array"` | one 8x8 array + correction rows | 1 cycle | sky130 / gf180mcu / ihp130 / FPGA |
+| `"serial"` | one adder, 8 shift-add steps (16-bit register holds product high byte + multiplier low byte) | 9 cycles, `busy` high | 1 um TR10 |
+
+`busy` is 0 in the array flavour, so a driver that polls it is correct on both.
+
+**Verification** (`work/mac/`, iverilog):
+
+| Test | Scope | Result |
+|---|---|---|
+| `tb_mac.v` | directed corner cases (sign rows, wrap, both saturation rails, borrow, sticky clear, STAT) + 300 random MACs, both impls side by side | `checks=317 errors=0` |
+| `tb_mac_exh.v` | all 65536 operand pairs, unsigned **and** signed, both impls = 131072 MACs | `errors=0` (`MAC EXHAUSTIVE: PASS`) |
+
+The reference in both testbenches is Verilog integer arithmetic, not a copy of the RTL.
+
+**Cost.** The MAC is additive: the CPU keeps its own area (the netlist is untouched), so the numbers
+below are simply added to the baseline of §9.6's table.
+
+| Target | `IMPL=array` | `IMPL=serial` |
+|---|---|---|
+| xc7 (`synth_xilinx -family xc7`) | 37 FDRE / 79 LUT / 0 MUXF / 14 CARRY4 **+ 1 DSP48E1**; with `-nodsp`: 37 FDRE / 210 LUT / 27 MUXF / 14 CARRY4 | 74 FDRE / 105 LUT / 3 MUXF / 18 CARRY4, no DSP |
+| TR10 1 um | **784 cells / 1.080 mm²** (13.2% sequential) = 20.4% of the 5.307 mm² CPU | **623 cells / 0.956 mm²** (29.8% sequential) = 18.0% of the CPU |
+
+Flows: `work/syn_mac_xc7.ys`, `work/syn_mac_asic.ys` (wrappers `work/mac/mac_array.v` /
+`mac_serial.v` fix `IMPL`). Yosys `check` reports 0 problems, no latch or memory is inferred, and
+the inferred state matches the RTL bit for bit (37 / 74 registers).
+
+**What the numbers change.** The `serial` variant was expected to be about a third of the array on
+1 um; it is 11.5% smaller in cells and 11.5% in area, because its 37 extra flip-flops (3.85 kum²
+each in this library) eat most of the multiplier saving. Its real advantage is the ~160 fewer
+combinational cells (routing, and a shorter critical path), not silicon. So on 1 um the choice is
+**software multiply vs. `serial`, not `array` vs. `serial`**: at 20% of the CPU area the MAC must be
+justified by a measured DSP kernel, which is what `work/mac/` still owes (MEMORY.md).
+
+### 9.8 Storage and multiplier policy per process (measured)
+
+The zero page is **system memory, not CPU state**: §9.6 only translates addresses, it never stores a
+byte. Keeping it off-die costs zero area and is free as long as there is a memory bus. The question
+is what happens on the open PDKs, so all of it was measured (flows: `work/syn_pdk_compare.ys`,
+`work/syn_mac_xc7.ys`, `work/syn_mac_asic.ys`; yosys 0.68, one fresh process per block because ABC
+is not state-free across blocks).
+
+| Block | TR10 1 um | sky130A `hd` | gf180mcuD `mcu7t5v0` | ihp-sg13g2 |
+|---|---|---|---|---|
+| CPU `nl6502_flat` | 3592 cells / 5.307 mm² | 3245 / 0.0261 mm² | 3410 / 0.0740 mm² | 3588 / 0.0479 mm² |
+| MAC `array` | 784 / 1.080 mm² (**20.4%**) | 603 / 0.00500 (**19.2%**) | 783 / 0.0168 (**22.7%**) | 737 / 0.00891 (**18.6%**) |
+| MAC `serial` | 623 / 0.956 mm² (18.0%) | 534 / 0.00431 (16.5%) | 581 / 0.0137 (18.5%) | 596 / 0.00864 (18.1%) |
+| 256 B zero page as flip-flops | ~7.9 mm² (**150%**) | - | - | - |
+| 256 B zero page as SRAM macro | no macro in PDK | 0.168 mm² (**640%**) | 0.147 mm² (**200%**) | 0.0176 mm² (**37%**) |
+
+Measured sources of the last two rows: 2048 bits x 3849 um² (the TR10 DFF area, from the `serial`
+MAC's 74 DFFs = 284833 um²) for the flip-flop form; the smallest >=256x8 macro of each PDK
+(`sram_1rw1r_32_256_8_sky130` 376.48x446.235 um, `gf180mcu_fd_ip_sram__sram256x8m8wm1`
+431.86x340.88 um, `RM_IHPSG13_1P_256x8_c3_bm_bist` 236.8x74.1 um; LEF `SIZE` cross-checked against
+the `.lib` `area` of each top cell, they agree to the last digit).
+
+**What the numbers say (and where the intuitive rule is wrong).**
+
+- **"External above 0.5 um, on-die below" does not survive measurement.** The deciding quantity is
+  `macro_area / CPU_area`, and it is not monotonic in feature size: the CPU is 5.3 mm² at 1 um and
+  0.026 mm² at 130 nm, while SRAM macros scale much more slowly. On sky130 the smallest 1 kbyte
+  OpenRAM macro is **6.4x the whole CPU**; on gf180mcu 2.0x; on ihp-sg13g2 (IHP's own compiler,
+  236.8x74.1 um for 256x8) only 0.37x. Ironically the *1 um* die is the one where a 2 kbit macro
+  would be cheapest relative to the CPU (~0.1 mm² of bitcells at 40-60 um²/bit, i.e. ~5%) - but
+  TR10 ships no SRAM macro, and a hand-built one is a separate project.
+- **Never build the zero page out of flops**, on any process: 1.5x the CPU on TR10, and the same
+  order everywhere else.
+- **If a macro is paid for, buy the width not the depth check**: the measured scaling is roughly
+  proportional to bits, not periphery-dominated (sky130 32x256 -> 32x512 is 1.7x; sg13g2 256x8 ->
+  512x8 is 1.5x, -> 1024x8 is 2.8x). An earlier claim in this file that the periphery dominates at
+  2 kbit was wrong.
+- **On-die zero page is a single-chip-DSP decision, not a PPA one.** It only makes sense where the
+  whole system is one die and the macro ratio is below ~0.5 (measured: ihp-sg13g2 only). With a
+  memory bus, external RAM wins by definition: it costs zero area.
+- **The MAC is worth integrating on all four**, at 16-23% of the CPU with either implementation, and
+  it does not scale the CPU at all (it is outside the netlist, §9.7). `serial` is 11-23% smaller than
+  `array` depending on how expensive a flip-flop is in that library (TR10 11.5%, sky130 16%,
+  gf180mcu 23%, sg13g2 3%) - the array's advantage is cycles, and on FPGA it costs no LUTs at all
+  because `synth_xilinx` infers a DSP48E1.
+- **Register-model fit**: the MAC is three 8-bit registers plus a 16-bit accumulator with a single
+  read port, so it can sit directly on an `aw=8, dw=8` SRAM/register-file macro, and the coefficients
+  can live in the same zero page that the CPU addresses - no second port, no dual-clock crossing.

@@ -27,6 +27,8 @@ and tools).
 | Free-running node agreement | 85.9% (17244 / 122160 wrong) | 80 half cycles × 1725 nodes, errors accumulate |
 | Illegal opcodes | **256 / 256 covered** | including the measured ANE/LXA/SHA/SHX/SHY/TAS/LAS contracts |
 | Synthesisable baseline | Yosys 0.68: 407 FDRE / 1492 LUT / 205 MUXF (xc7); 3592 cells / 5.307 mm² (TR10 1 µm) | `gen/nl6502_synth_ff.v`, OpenROAD / yosys |
+| Same RTL on the open PDKs | CPU 3245/0.0261 mm² (sky130), 3410/0.0740 (gf180mcu), 3588/0.0479 (ihp-sg13g2); MAC 19/23/19 % of it; smallest 256 B SRAM macro / CPU = 640 / 200 / **37 %** | `work/syn_pdk_compare.ys`, `SPEC.md` §9.8 |
+| 8x8 MAC peripheral | 131072 MACs exact (all operand pairs, unsigned + signed, both impls); 1-cycle `array` / 9-cycle `serial`; 784 cells / 1.080 mm² (`array`) and 623 / 0.956 mm² (`serial`) on TR10 = 20.4 % / 18.0 % of the CPU | `work/mac/tb_mac.v`, `tb_mac_exh.v`, `work/syn_mac_asic.ys` |
 
 Node ledger (adds up to 1725):
 
@@ -114,6 +116,7 @@ src/        reference implementations (read-only; external clones, not committed
   v6502/ klaus/  node-name table, Klaus Dormann functional tests
 work/       all tools (generators + probes)
   gen/      generated RTL, parameter tables, intermediate artefacts
+  mac/      hand-written peripherals: 8x8 MAC + its unit and SoC-level testbenches
   out/      simulation traces (*.nodes = 81 × 216-byte bitmaps; the golden data)
 ```
 
@@ -177,6 +180,25 @@ cd ~/6503/work && yosys -s syn_xc7_zw.ys        # +10 FDRE / +10 LUT / +16 MUXF 
 cd ~/6503/work && yosys -s syn_flat_asic_zw.ys  # +98 cells / +10 DFF / +0.169 mm²
 ```
 
+MAC peripheral (`SPEC.md` §9.7; it is outside the netlist, so these runs cannot change any metric):
+
+```bash
+cd ~/6503/work/mac && iverilog -g2005 -o /tmp/mac.vvp nl6502_mac.v tb_mac.v && vvp /tmp/mac.vvp
+#   → mac unit test: checks=317 errors=0 / MAC UNIT: PASS
+cd ~/6503/work/mac && iverilog -g2005 -o /tmp/exh.vvp nl6502_mac.v tb_mac_exh.v && vvp /tmp/exh.vvp
+#   → mac exhaustive: macs=131072 errors=0 / MAC EXHAUSTIVE: PASS   (~1 min)
+docker run --rm -v ~/6503:/work -v ~/TR10:/TR10 hpretl/iic-osic-tools:latest --skip \
+  yosys -s /work/work/syn_mac_xc7.ys      # 37 FDRE / 79 LUT / 14 CARRY4 + 1 DSP48E1 (array)
+docker run --rm -v ~/6503:/work -v ~/TR10:/TR10 hpretl/iic-osic-tools:latest --skip \
+  yosys -s /work/work/syn_mac_asic.ys     # 784 cells / 1.080 mm² (array), 623 / 0.956 mm² (serial)
+docker run --rm -v ~/6503:/work hpretl/iic-osic-tools:latest --skip \
+  yosys -s /work/work/syn_pdk_compare.ys  # CPU + both MACs on sky130 / gf180mcu / ihp-sg13g2
+# on FPGA the array maps onto a DSP48E1; with -nodsp it is 210 LUT / 27 MUXF / 14 CARRY4
+cd ~/6503/work/mac && iverilog -g2012 -o /tmp/soc.vvp nl6502_mac.v tb_soc.v \
+  ../gen/nl6502_flat.v ../gen/nl_cloud.v ../gen/nl_buf.v ../gen/nl6502_synth_ff.v && vvp /tmp/soc.vvp
+#   → the real netlist CPU executing MACs through the $C0-$C7 window
+```
+
 Note: the 394 FDRE / 1064 LUT / 78 MUXF and 3108 cells / 4.87 mm² quoted in earlier reports come
 from an older Yosys; with the current image the same RTL is 407 / 1492 / 205 and 3592 / 5.307 mm².
 Always compare **differences within the same image**, never against the old absolute numbers.
@@ -205,7 +227,9 @@ the result of that round**, and one run reproduces it.
 | Switch-level traces (per-cycle node dump) | `work/trace.c`, `work/regtrace.c` |
 | PLA literal table | `work/pla_literals.py` → `work/gen/pla_literals.csv` (28/29, see SPEC.md §9.5) |
 | Zero-page windows feature and its gate | `work/zw_gate.py` and `_zw_feature()` in `gen_seq.py` / `gen_flat.py` |
+| 8x8 MAC peripheral (register map, arithmetic, cost, per-process policy) | `work/mac/nl6502_mac.v` header, `SPEC.md` §9.7 and §9.8 |
 | Module boundaries | `SPEC.md` |
+| Enhancement roadmap per process (external RAM vs SRAM macro, array vs serial multiplier) | `SPEC.md` §9.8, flows in `work/syn_pdk_compare.ys` |
 
 Convention: new findings go into a **script docstring** and `SPEC.md`; no new prose logs.
 

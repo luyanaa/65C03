@@ -1,0 +1,61 @@
+# syn_pdk_compare.ys -- std-cell area of the three RTL blocks of this repo on the
+# three open PDKs that ship inside hpretl/iic-osic-tools:latest
+# ($PDK_ROOT = /foss/pdks: sky130A, gf180mcuD, ihp-sg13g2).
+#
+#   docker run --rm -v /home/debian/6503:/work \
+#       hpretl/iic-osic-tools:latest --skip yosys -s /work/work/syn_pdk_compare.ys
+#
+# Flow per block = the pattern of work/syn_mac_asic.ys:
+#   read_verilog; hierarchy -top; proc; opt -fast; check      (latch/memory check)
+#   synth -top <top> -flatten                                  (generic synthesis)
+#   read_liberty -lib; dfflibmap -liberty; abc -liberty        (cell mapping)
+#   opt_clean -purge; stat -liberty <lib>
+# Taken from `stat -liberty`: the "<N> <area> cells" line for the cell count and
+# the "Chip area for module ...: <A>" line for the area; A is in um^2, so
+# mm^2 = A / 1e6.
+#
+# Every block is a *nested* `yosys -p` on purpose.  yosys keeps one ABC frame per
+# process, so a second `abc -liberty` in the same process does not start from the
+# same state: measured on sky130A/mac_array this exact block gives 5002.2976 um^2
+# as the first block of a process but 5118.6592 um^2 as the second block.  One
+# fresh yosys per block is the only way the numbers below are reproducible; the
+# children inherit stdout, so the log still reads as one flat transcript.
+#
+# Typical corner used per PDK (the only *tt*/*typ* liberty shipped for that cell
+# library; the area is identical across the voltage corners of one library --
+# checked: gf180mcu_fd_sc_mcu7t5v0 5v00 vs 1v80 and sg13g2_stdcell 1p20V vs 1p50V
+# have bit-identical per-cell area tables):
+#   sky130A    sky130_fd_sc_hd           sky130_fd_sc_hd__tt_025C_1v80.lib        1.80 V 25 C
+#   gf180mcuD  gf180mcu_fd_sc_mcu7t5v0   gf180mcu_fd_sc_mcu7t5v0__tt_025C_5v00.lib 5.00 V 25 C
+#   ihp-sg13g2 sg13g2_stdcell            sg13g2_stdcell_typ_1p20V_25C.lib       1.20 V 25 C
+
+# --------------------------------------------------------------------------
+# PDK sky130A / sky130_fd_sc_hd
+# --------------------------------------------------------------------------
+!echo "##### RESULT design=nl6502_flat pdk=sky130A lib=sky130_fd_sc_hd #####"
+!yosys -Q -T -p "read_verilog /work/work/gen/nl6502_flat.v /work/work/gen/nl_cloud.v /work/work/gen/nl_buf.v /work/work/gen/nl6502_synth_ff.v; hierarchy -top nl6502_flat; proc; opt -fast; check; synth -top nl6502_flat -flatten; read_liberty -lib /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib; dfflibmap -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib; abc -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib; opt_clean -purge; stat -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib"
+!echo "##### RESULT design=mac_array pdk=sky130A lib=sky130_fd_sc_hd #####"
+!yosys -Q -T -p "read_verilog /work/work/mac/mac_array.v /work/work/mac/nl6502_mac.v; hierarchy -top mac_array; proc; opt -fast; check; synth -top mac_array -flatten; read_liberty -lib /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib; dfflibmap -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib; abc -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib; opt_clean -purge; stat -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib"
+!echo "##### RESULT design=mac_serial pdk=sky130A lib=sky130_fd_sc_hd #####"
+!yosys -Q -T -p "read_verilog /work/work/mac/mac_serial.v /work/work/mac/nl6502_mac.v; hierarchy -top mac_serial; proc; opt -fast; check; synth -top mac_serial -flatten; read_liberty -lib /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib; dfflibmap -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib; abc -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib; opt_clean -purge; stat -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib"
+
+# --------------------------------------------------------------------------
+# PDK gf180mcuD / gf180mcu_fd_sc_mcu7t5v0
+# --------------------------------------------------------------------------
+!echo "##### RESULT design=nl6502_flat pdk=gf180mcuD lib=gf180mcu_fd_sc_mcu7t5v0 #####"
+!yosys -Q -T -p "read_verilog /work/work/gen/nl6502_flat.v /work/work/gen/nl_cloud.v /work/work/gen/nl_buf.v /work/work/gen/nl6502_synth_ff.v; hierarchy -top nl6502_flat; proc; opt -fast; check; synth -top nl6502_flat -flatten; read_liberty -lib /foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__tt_025C_5v00.lib; dfflibmap -liberty /foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__tt_025C_5v00.lib; abc -liberty /foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__tt_025C_5v00.lib; opt_clean -purge; stat -liberty /foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__tt_025C_5v00.lib"
+!echo "##### RESULT design=mac_array pdk=gf180mcuD lib=gf180mcu_fd_sc_mcu7t5v0 #####"
+!yosys -Q -T -p "read_verilog /work/work/mac/mac_array.v /work/work/mac/nl6502_mac.v; hierarchy -top mac_array; proc; opt -fast; check; synth -top mac_array -flatten; read_liberty -lib /foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__tt_025C_5v00.lib; dfflibmap -liberty /foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__tt_025C_5v00.lib; abc -liberty /foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__tt_025C_5v00.lib; opt_clean -purge; stat -liberty /foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__tt_025C_5v00.lib"
+!echo "##### RESULT design=mac_serial pdk=gf180mcuD lib=gf180mcu_fd_sc_mcu7t5v0 #####"
+!yosys -Q -T -p "read_verilog /work/work/mac/mac_serial.v /work/work/mac/nl6502_mac.v; hierarchy -top mac_serial; proc; opt -fast; check; synth -top mac_serial -flatten; read_liberty -lib /foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__tt_025C_5v00.lib; dfflibmap -liberty /foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__tt_025C_5v00.lib; abc -liberty /foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__tt_025C_5v00.lib; opt_clean -purge; stat -liberty /foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__tt_025C_5v00.lib"
+
+# --------------------------------------------------------------------------
+# PDK ihp-sg13g2 / sg13g2_stdcell
+# --------------------------------------------------------------------------
+!echo "##### RESULT design=nl6502_flat pdk=ihp-sg13g2 lib=sg13g2_stdcell #####"
+!yosys -Q -T -p "read_verilog /work/work/gen/nl6502_flat.v /work/work/gen/nl_cloud.v /work/work/gen/nl_buf.v /work/work/gen/nl6502_synth_ff.v; hierarchy -top nl6502_flat; proc; opt -fast; check; synth -top nl6502_flat -flatten; read_liberty -lib /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib; dfflibmap -liberty /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib; abc -liberty /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib; opt_clean -purge; stat -liberty /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib"
+!echo "##### RESULT design=mac_array pdk=ihp-sg13g2 lib=sg13g2_stdcell #####"
+!yosys -Q -T -p "read_verilog /work/work/mac/mac_array.v /work/work/mac/nl6502_mac.v; hierarchy -top mac_array; proc; opt -fast; check; synth -top mac_array -flatten; read_liberty -lib /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib; dfflibmap -liberty /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib; abc -liberty /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib; opt_clean -purge; stat -liberty /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib"
+!echo "##### RESULT design=mac_serial pdk=ihp-sg13g2 lib=sg13g2_stdcell #####"
+!yosys -Q -T -p "read_verilog /work/work/mac/mac_serial.v /work/work/mac/nl6502_mac.v; hierarchy -top mac_serial; proc; opt -fast; check; synth -top mac_serial -flatten; read_liberty -lib /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib; dfflibmap -liberty /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib; abc -liberty /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib; opt_clean -purge; stat -liberty /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib"
+

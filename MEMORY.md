@@ -56,3 +56,17 @@ Any change in either number means the model was broken (or deliberately improved
 - New findings go into a **script docstring** and `SPEC.md`; no new prose logs.
 - Every number must come with the command that reproduces it; numbers without a command do not
   belong in the docs.
+
+## Open: MAC peripheral (SPEC.md §9.7/§9.8)
+
+- `work/mac/` is **hand-written**, not generated from the netlist: the MAC is memory-mapped
+  hardware outside the CPU, so it must never be turned into a `FEAT=` patch (that would make the
+  regression yardsticks meaningless).
+- It takes `$C0-$C7` out of the system memory map. `$C0-$FF` is the segment `FEAT=zw` never
+  translates, so windows and no-windows binaries both work — but any test program that expects RAM
+  at `$C0` will now see the MAC.
+- `IMPL="serial"` was the buggy one first (a 16-bit "shift the partial product left" loop is wrong;
+  the classic form keeps the multiplier in the low byte and shifts the *whole* register right).
+  The saturation rail must follow the sign bit of the wrapped sum, not `sub`.
+- Still open: an 8-bit DSP benchmark program (FIR 8 taps) to measure cycles per tap with and without
+  the zero-page window, which is the only honest way to say whether the window pays for itself.
