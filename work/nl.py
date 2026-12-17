@@ -55,6 +55,24 @@ def load_v6502_names():
     return dict(by_id)
 
 
+# The six external *input* pads (the eight db pads are bidirectional and are
+# handled separately by work/gen_flat.py).  Their driver is off-chip, so the
+# netlist contains no pull-down path for them: any path enumeration reports
+# "always 1", which is how `rdy` became `assign n[89] = ~1'b0;` (SPEC.md 9.9.7).
+# Anything that decides "is this node computed or is it a boundary input?" must
+# therefore treat these as boundary inputs.
+CONTROL_PADS = ('clk0', 'irq', 'nmi', 'res', 'rdy', 'so')
+
+
+def external_pads():
+    """{name: node} for the external control/status input pads."""
+    inv = {}
+    for i, ns in load_v6502_names().items():
+        for x in ns:
+            inv.setdefault(x, i)
+    return {n: inv[n] for n in CONTROL_PADS if n in inv}
+
+
 def load_spice(path=None):
     """pmonta GDS extraction.  M<name> <drain> <gate> <source> <bulk> <efet|dfet>"""
     path = path or os.path.join(SRC, 'FPGA-netlist-tools', 'masks', '6502', '6502.spice')

@@ -1,9 +1,9 @@
 `timescale 1ns/1ps
 module tb_cloud;
-  reg [437:0] st;
-  wire [1095:0] co;
+  reg [438:0] st;
+  wire [1094:0] co;
   reg [7:0] bytes [0:215];
-  integer errs [0:1095];
+  integer errs [0:1094];
   integer fd, i, b, c, samples, bad, nodes_bad, nbad, done, skip, limit;
   reg keep;
   reg [1023:0] fname;
@@ -12,7 +12,7 @@ module tb_cloud;
     samples = 0; nodes_bad = 0; bad = 0; done = 0;
     if (!$value$plusargs("skip=%d", skip)) skip = 0;
     if (!$value$plusargs("limit=%d", limit)) limit = 4000;
-    for (i = 0; i < 1096; i = i + 1) errs[i] = 0;
+    for (i = 0; i < 1095; i = i + 1) errs[i] = 0;
     if (!$value$plusargs("dump=%s", fname)) fname = "out/a20k.nodes";
     fd = $fopen(fname, "rb");
     if (fd == 0) begin $display("cannot open dump"); $finish; end
@@ -55,415 +55,416 @@ module tb_cloud;
         st[26] = bytes[10] >> 6 & 1;
         st[27] = bytes[10] >> 7 & 1;
         st[28] = bytes[11] >> 0 & 1;
-        st[29] = bytes[11] >> 4 & 1;
-        st[30] = bytes[11] >> 6 & 1;
-        st[31] = bytes[11] >> 7 & 1;
-        st[32] = bytes[12] >> 0 & 1;
-        st[33] = bytes[12] >> 2 & 1;
-        st[34] = bytes[12] >> 3 & 1;
-        st[35] = bytes[12] >> 5 & 1;
-        st[36] = bytes[12] >> 7 & 1;
-        st[37] = bytes[13] >> 3 & 1;
-        st[38] = bytes[14] >> 2 & 1;
-        st[39] = bytes[14] >> 3 & 1;
-        st[40] = bytes[14] >> 4 & 1;
-        st[41] = bytes[14] >> 7 & 1;
-        st[42] = bytes[15] >> 1 & 1;
-        st[43] = bytes[15] >> 6 & 1;
-        st[44] = bytes[17] >> 0 & 1;
-        st[45] = bytes[17] >> 2 & 1;
-        st[46] = bytes[18] >> 7 & 1;
-        st[47] = bytes[19] >> 1 & 1;
-        st[48] = bytes[19] >> 6 & 1;
-        st[49] = bytes[19] >> 7 & 1;
-        st[50] = bytes[20] >> 2 & 1;
-        st[51] = bytes[20] >> 4 & 1;
-        st[52] = bytes[20] >> 6 & 1;
-        st[53] = bytes[21] >> 2 & 1;
-        st[54] = bytes[21] >> 7 & 1;
-        st[55] = bytes[22] >> 5 & 1;
-        st[56] = bytes[22] >> 7 & 1;
-        st[57] = bytes[23] >> 1 & 1;
-        st[58] = bytes[23] >> 5 & 1;
-        st[59] = bytes[23] >> 6 & 1;
-        st[60] = bytes[24] >> 5 & 1;
-        st[61] = bytes[24] >> 7 & 1;
-        st[62] = bytes[25] >> 5 & 1;
-        st[63] = bytes[26] >> 2 & 1;
-        st[64] = bytes[26] >> 6 & 1;
-        st[65] = bytes[26] >> 7 & 1;
-        st[66] = bytes[27] >> 6 & 1;
-        st[67] = bytes[27] >> 7 & 1;
-        st[68] = bytes[28] >> 2 & 1;
-        st[69] = bytes[29] >> 3 & 1;
-        st[70] = bytes[30] >> 6 & 1;
-        st[71] = bytes[31] >> 0 & 1;
-        st[72] = bytes[31] >> 2 & 1;
-        st[73] = bytes[33] >> 1 & 1;
-        st[74] = bytes[33] >> 2 & 1;
-        st[75] = bytes[34] >> 4 & 1;
-        st[76] = bytes[34] >> 5 & 1;
-        st[77] = bytes[36] >> 1 & 1;
-        st[78] = bytes[36] >> 4 & 1;
-        st[79] = bytes[36] >> 6 & 1;
-        st[80] = bytes[37] >> 0 & 1;
-        st[81] = bytes[37] >> 1 & 1;
-        st[82] = bytes[38] >> 0 & 1;
-        st[83] = bytes[38] >> 1 & 1;
-        st[84] = bytes[38] >> 6 & 1;
-        st[85] = bytes[39] >> 1 & 1;
-        st[86] = bytes[39] >> 3 & 1;
-        st[87] = bytes[39] >> 4 & 1;
-        st[88] = bytes[40] >> 3 & 1;
-        st[89] = bytes[41] >> 2 & 1;
-        st[90] = bytes[42] >> 2 & 1;
-        st[91] = bytes[42] >> 3 & 1;
-        st[92] = bytes[43] >> 4 & 1;
-        st[93] = bytes[44] >> 1 & 1;
-        st[94] = bytes[44] >> 5 & 1;
-        st[95] = bytes[45] >> 0 & 1;
-        st[96] = bytes[45] >> 1 & 1;
-        st[97] = bytes[45] >> 2 & 1;
-        st[98] = bytes[45] >> 4 & 1;
-        st[99] = bytes[46] >> 1 & 1;
-        st[100] = bytes[46] >> 7 & 1;
-        st[101] = bytes[47] >> 1 & 1;
-        st[102] = bytes[49] >> 1 & 1;
-        st[103] = bytes[49] >> 2 & 1;
-        st[104] = bytes[49] >> 6 & 1;
-        st[105] = bytes[50] >> 2 & 1;
-        st[106] = bytes[50] >> 6 & 1;
-        st[107] = bytes[50] >> 7 & 1;
-        st[108] = bytes[51] >> 0 & 1;
-        st[109] = bytes[51] >> 5 & 1;
-        st[110] = bytes[51] >> 7 & 1;
-        st[111] = bytes[52] >> 0 & 1;
-        st[112] = bytes[52] >> 2 & 1;
-        st[113] = bytes[53] >> 5 & 1;
-        st[114] = bytes[53] >> 6 & 1;
-        st[115] = bytes[55] >> 3 & 1;
-        st[116] = bytes[56] >> 0 & 1;
-        st[117] = bytes[56] >> 1 & 1;
-        st[118] = bytes[56] >> 4 & 1;
-        st[119] = bytes[57] >> 0 & 1;
-        st[120] = bytes[57] >> 3 & 1;
-        st[121] = bytes[57] >> 4 & 1;
-        st[122] = bytes[57] >> 7 & 1;
-        st[123] = bytes[58] >> 5 & 1;
-        st[124] = bytes[59] >> 5 & 1;
-        st[125] = bytes[60] >> 3 & 1;
-        st[126] = bytes[61] >> 5 & 1;
-        st[127] = bytes[61] >> 7 & 1;
-        st[128] = bytes[62] >> 2 & 1;
-        st[129] = bytes[62] >> 6 & 1;
-        st[130] = bytes[63] >> 5 & 1;
-        st[131] = bytes[64] >> 0 & 1;
-        st[132] = bytes[64] >> 2 & 1;
-        st[133] = bytes[65] >> 1 & 1;
-        st[134] = bytes[65] >> 4 & 1;
-        st[135] = bytes[65] >> 6 & 1;
-        st[136] = bytes[65] >> 7 & 1;
-        st[137] = bytes[66] >> 1 & 1;
-        st[138] = bytes[66] >> 2 & 1;
-        st[139] = bytes[66] >> 6 & 1;
-        st[140] = bytes[67] >> 0 & 1;
-        st[141] = bytes[67] >> 1 & 1;
-        st[142] = bytes[67] >> 5 & 1;
-        st[143] = bytes[68] >> 3 & 1;
-        st[144] = bytes[69] >> 2 & 1;
-        st[145] = bytes[69] >> 7 & 1;
-        st[146] = bytes[70] >> 0 & 1;
-        st[147] = bytes[70] >> 1 & 1;
-        st[148] = bytes[70] >> 2 & 1;
-        st[149] = bytes[71] >> 5 & 1;
-        st[150] = bytes[72] >> 0 & 1;
-        st[151] = bytes[72] >> 1 & 1;
-        st[152] = bytes[72] >> 5 & 1;
-        st[153] = bytes[73] >> 0 & 1;
-        st[154] = bytes[73] >> 5 & 1;
-        st[155] = bytes[73] >> 6 & 1;
-        st[156] = bytes[74] >> 4 & 1;
-        st[157] = bytes[74] >> 5 & 1;
-        st[158] = bytes[74] >> 6 & 1;
-        st[159] = bytes[74] >> 7 & 1;
-        st[160] = bytes[75] >> 1 & 1;
-        st[161] = bytes[76] >> 2 & 1;
-        st[162] = bytes[76] >> 6 & 1;
-        st[163] = bytes[76] >> 7 & 1;
-        st[164] = bytes[77] >> 5 & 1;
-        st[165] = bytes[77] >> 6 & 1;
-        st[166] = bytes[78] >> 3 & 1;
-        st[167] = bytes[80] >> 2 & 1;
-        st[168] = bytes[80] >> 4 & 1;
-        st[169] = bytes[81] >> 2 & 1;
-        st[170] = bytes[81] >> 5 & 1;
-        st[171] = bytes[81] >> 6 & 1;
-        st[172] = bytes[81] >> 7 & 1;
-        st[173] = bytes[82] >> 3 & 1;
-        st[174] = bytes[82] >> 7 & 1;
-        st[175] = bytes[83] >> 2 & 1;
-        st[176] = bytes[83] >> 4 & 1;
-        st[177] = bytes[83] >> 7 & 1;
-        st[178] = bytes[84] >> 3 & 1;
-        st[179] = bytes[85] >> 0 & 1;
-        st[180] = bytes[85] >> 3 & 1;
-        st[181] = bytes[85] >> 4 & 1;
-        st[182] = bytes[85] >> 5 & 1;
-        st[183] = bytes[86] >> 0 & 1;
-        st[184] = bytes[87] >> 1 & 1;
-        st[185] = bytes[87] >> 2 & 1;
-        st[186] = bytes[88] >> 0 & 1;
-        st[187] = bytes[88] >> 1 & 1;
-        st[188] = bytes[88] >> 2 & 1;
-        st[189] = bytes[88] >> 3 & 1;
-        st[190] = bytes[88] >> 6 & 1;
-        st[191] = bytes[89] >> 4 & 1;
-        st[192] = bytes[89] >> 7 & 1;
-        st[193] = bytes[90] >> 2 & 1;
-        st[194] = bytes[90] >> 7 & 1;
-        st[195] = bytes[91] >> 1 & 1;
-        st[196] = bytes[92] >> 1 & 1;
-        st[197] = bytes[92] >> 2 & 1;
-        st[198] = bytes[92] >> 4 & 1;
-        st[199] = bytes[92] >> 5 & 1;
-        st[200] = bytes[93] >> 1 & 1;
-        st[201] = bytes[93] >> 7 & 1;
-        st[202] = bytes[94] >> 0 & 1;
-        st[203] = bytes[94] >> 4 & 1;
-        st[204] = bytes[94] >> 6 & 1;
-        st[205] = bytes[94] >> 7 & 1;
-        st[206] = bytes[95] >> 0 & 1;
-        st[207] = bytes[96] >> 0 & 1;
-        st[208] = bytes[97] >> 1 & 1;
-        st[209] = bytes[97] >> 4 & 1;
-        st[210] = bytes[98] >> 1 & 1;
-        st[211] = bytes[99] >> 0 & 1;
-        st[212] = bytes[99] >> 4 & 1;
-        st[213] = bytes[99] >> 7 & 1;
-        st[214] = bytes[100] >> 1 & 1;
-        st[215] = bytes[100] >> 5 & 1;
-        st[216] = bytes[102] >> 4 & 1;
-        st[217] = bytes[102] >> 7 & 1;
-        st[218] = bytes[103] >> 1 & 1;
-        st[219] = bytes[103] >> 4 & 1;
-        st[220] = bytes[103] >> 5 & 1;
-        st[221] = bytes[104] >> 0 & 1;
-        st[222] = bytes[104] >> 1 & 1;
-        st[223] = bytes[104] >> 4 & 1;
-        st[224] = bytes[105] >> 3 & 1;
-        st[225] = bytes[106] >> 0 & 1;
-        st[226] = bytes[106] >> 6 & 1;
-        st[227] = bytes[106] >> 7 & 1;
-        st[228] = bytes[107] >> 2 & 1;
-        st[229] = bytes[108] >> 0 & 1;
-        st[230] = bytes[108] >> 1 & 1;
-        st[231] = bytes[108] >> 4 & 1;
-        st[232] = bytes[109] >> 1 & 1;
-        st[233] = bytes[109] >> 6 & 1;
-        st[234] = bytes[111] >> 4 & 1;
-        st[235] = bytes[111] >> 5 & 1;
-        st[236] = bytes[111] >> 6 & 1;
-        st[237] = bytes[112] >> 1 & 1;
-        st[238] = bytes[112] >> 2 & 1;
-        st[239] = bytes[112] >> 3 & 1;
-        st[240] = bytes[112] >> 4 & 1;
-        st[241] = bytes[112] >> 6 & 1;
-        st[242] = bytes[113] >> 3 & 1;
-        st[243] = bytes[115] >> 7 & 1;
-        st[244] = bytes[117] >> 4 & 1;
-        st[245] = bytes[117] >> 7 & 1;
-        st[246] = bytes[118] >> 1 & 1;
-        st[247] = bytes[118] >> 4 & 1;
-        st[248] = bytes[119] >> 3 & 1;
-        st[249] = bytes[119] >> 5 & 1;
-        st[250] = bytes[120] >> 0 & 1;
-        st[251] = bytes[121] >> 0 & 1;
-        st[252] = bytes[121] >> 6 & 1;
-        st[253] = bytes[122] >> 1 & 1;
-        st[254] = bytes[122] >> 2 & 1;
-        st[255] = bytes[122] >> 6 & 1;
-        st[256] = bytes[123] >> 5 & 1;
-        st[257] = bytes[123] >> 7 & 1;
-        st[258] = bytes[124] >> 1 & 1;
-        st[259] = bytes[124] >> 2 & 1;
-        st[260] = bytes[125] >> 1 & 1;
-        st[261] = bytes[125] >> 5 & 1;
-        st[262] = bytes[126] >> 0 & 1;
-        st[263] = bytes[126] >> 3 & 1;
-        st[264] = bytes[126] >> 5 & 1;
-        st[265] = bytes[126] >> 6 & 1;
-        st[266] = bytes[127] >> 4 & 1;
-        st[267] = bytes[127] >> 6 & 1;
-        st[268] = bytes[128] >> 3 & 1;
-        st[269] = bytes[128] >> 5 & 1;
-        st[270] = bytes[129] >> 4 & 1;
-        st[271] = bytes[131] >> 1 & 1;
-        st[272] = bytes[131] >> 3 & 1;
-        st[273] = bytes[132] >> 5 & 1;
-        st[274] = bytes[132] >> 6 & 1;
-        st[275] = bytes[133] >> 0 & 1;
-        st[276] = bytes[133] >> 4 & 1;
-        st[277] = bytes[133] >> 7 & 1;
-        st[278] = bytes[134] >> 6 & 1;
-        st[279] = bytes[136] >> 7 & 1;
-        st[280] = bytes[137] >> 2 & 1;
-        st[281] = bytes[137] >> 6 & 1;
-        st[282] = bytes[138] >> 0 & 1;
-        st[283] = bytes[138] >> 4 & 1;
-        st[284] = bytes[139] >> 1 & 1;
-        st[285] = bytes[140] >> 1 & 1;
-        st[286] = bytes[140] >> 3 & 1;
-        st[287] = bytes[140] >> 4 & 1;
-        st[288] = bytes[140] >> 6 & 1;
-        st[289] = bytes[141] >> 0 & 1;
-        st[290] = bytes[141] >> 3 & 1;
-        st[291] = bytes[141] >> 4 & 1;
-        st[292] = bytes[142] >> 0 & 1;
-        st[293] = bytes[142] >> 3 & 1;
-        st[294] = bytes[142] >> 6 & 1;
-        st[295] = bytes[143] >> 3 & 1;
-        st[296] = bytes[143] >> 4 & 1;
-        st[297] = bytes[143] >> 5 & 1;
-        st[298] = bytes[143] >> 6 & 1;
-        st[299] = bytes[145] >> 0 & 1;
-        st[300] = bytes[145] >> 1 & 1;
-        st[301] = bytes[145] >> 2 & 1;
-        st[302] = bytes[145] >> 7 & 1;
-        st[303] = bytes[146] >> 3 & 1;
-        st[304] = bytes[147] >> 0 & 1;
-        st[305] = bytes[147] >> 1 & 1;
-        st[306] = bytes[148] >> 4 & 1;
-        st[307] = bytes[150] >> 1 & 1;
-        st[308] = bytes[151] >> 4 & 1;
-        st[309] = bytes[152] >> 0 & 1;
-        st[310] = bytes[152] >> 5 & 1;
-        st[311] = bytes[154] >> 2 & 1;
-        st[312] = bytes[154] >> 3 & 1;
-        st[313] = bytes[155] >> 2 & 1;
-        st[314] = bytes[156] >> 0 & 1;
-        st[315] = bytes[156] >> 4 & 1;
-        st[316] = bytes[157] >> 7 & 1;
-        st[317] = bytes[158] >> 2 & 1;
-        st[318] = bytes[158] >> 5 & 1;
-        st[319] = bytes[159] >> 0 & 1;
-        st[320] = bytes[159] >> 2 & 1;
-        st[321] = bytes[159] >> 4 & 1;
-        st[322] = bytes[160] >> 2 & 1;
-        st[323] = bytes[160] >> 3 & 1;
-        st[324] = bytes[160] >> 4 & 1;
-        st[325] = bytes[160] >> 7 & 1;
-        st[326] = bytes[161] >> 0 & 1;
-        st[327] = bytes[161] >> 3 & 1;
-        st[328] = bytes[162] >> 1 & 1;
-        st[329] = bytes[162] >> 2 & 1;
-        st[330] = bytes[162] >> 3 & 1;
-        st[331] = bytes[162] >> 4 & 1;
-        st[332] = bytes[162] >> 6 & 1;
-        st[333] = bytes[163] >> 3 & 1;
-        st[334] = bytes[165] >> 1 & 1;
-        st[335] = bytes[165] >> 6 & 1;
-        st[336] = bytes[166] >> 3 & 1;
-        st[337] = bytes[166] >> 4 & 1;
-        st[338] = bytes[166] >> 5 & 1;
-        st[339] = bytes[167] >> 0 & 1;
-        st[340] = bytes[167] >> 2 & 1;
-        st[341] = bytes[167] >> 5 & 1;
-        st[342] = bytes[168] >> 5 & 1;
-        st[343] = bytes[169] >> 1 & 1;
-        st[344] = bytes[169] >> 7 & 1;
-        st[345] = bytes[170] >> 0 & 1;
-        st[346] = bytes[171] >> 5 & 1;
-        st[347] = bytes[173] >> 3 & 1;
-        st[348] = bytes[173] >> 4 & 1;
-        st[349] = bytes[173] >> 6 & 1;
-        st[350] = bytes[174] >> 1 & 1;
-        st[351] = bytes[174] >> 3 & 1;
-        st[352] = bytes[175] >> 3 & 1;
-        st[353] = bytes[175] >> 4 & 1;
-        st[354] = bytes[175] >> 5 & 1;
-        st[355] = bytes[176] >> 1 & 1;
-        st[356] = bytes[176] >> 3 & 1;
-        st[357] = bytes[177] >> 2 & 1;
-        st[358] = bytes[178] >> 0 & 1;
-        st[359] = bytes[178] >> 7 & 1;
-        st[360] = bytes[179] >> 0 & 1;
-        st[361] = bytes[179] >> 3 & 1;
-        st[362] = bytes[179] >> 4 & 1;
-        st[363] = bytes[179] >> 5 & 1;
-        st[364] = bytes[179] >> 6 & 1;
-        st[365] = bytes[180] >> 2 & 1;
-        st[366] = bytes[180] >> 7 & 1;
-        st[367] = bytes[181] >> 2 & 1;
-        st[368] = bytes[181] >> 3 & 1;
-        st[369] = bytes[181] >> 4 & 1;
-        st[370] = bytes[184] >> 0 & 1;
-        st[371] = bytes[184] >> 1 & 1;
-        st[372] = bytes[184] >> 5 & 1;
-        st[373] = bytes[185] >> 3 & 1;
-        st[374] = bytes[185] >> 5 & 1;
-        st[375] = bytes[186] >> 2 & 1;
-        st[376] = bytes[187] >> 7 & 1;
-        st[377] = bytes[188] >> 1 & 1;
-        st[378] = bytes[188] >> 5 & 1;
-        st[379] = bytes[189] >> 1 & 1;
-        st[380] = bytes[189] >> 2 & 1;
-        st[381] = bytes[189] >> 4 & 1;
-        st[382] = bytes[190] >> 2 & 1;
-        st[383] = bytes[190] >> 7 & 1;
-        st[384] = bytes[191] >> 0 & 1;
-        st[385] = bytes[191] >> 1 & 1;
-        st[386] = bytes[191] >> 2 & 1;
-        st[387] = bytes[191] >> 4 & 1;
-        st[388] = bytes[191] >> 5 & 1;
-        st[389] = bytes[191] >> 7 & 1;
-        st[390] = bytes[192] >> 1 & 1;
-        st[391] = bytes[192] >> 3 & 1;
-        st[392] = bytes[193] >> 7 & 1;
-        st[393] = bytes[194] >> 1 & 1;
-        st[394] = bytes[195] >> 5 & 1;
-        st[395] = bytes[196] >> 2 & 1;
-        st[396] = bytes[196] >> 4 & 1;
-        st[397] = bytes[196] >> 6 & 1;
-        st[398] = bytes[197] >> 1 & 1;
-        st[399] = bytes[197] >> 3 & 1;
-        st[400] = bytes[197] >> 5 & 1;
-        st[401] = bytes[198] >> 7 & 1;
-        st[402] = bytes[200] >> 2 & 1;
-        st[403] = bytes[200] >> 3 & 1;
-        st[404] = bytes[200] >> 6 & 1;
-        st[405] = bytes[200] >> 7 & 1;
-        st[406] = bytes[201] >> 1 & 1;
-        st[407] = bytes[201] >> 3 & 1;
-        st[408] = bytes[202] >> 4 & 1;
-        st[409] = bytes[203] >> 0 & 1;
-        st[410] = bytes[203] >> 1 & 1;
-        st[411] = bytes[203] >> 3 & 1;
-        st[412] = bytes[203] >> 6 & 1;
-        st[413] = bytes[204] >> 4 & 1;
-        st[414] = bytes[205] >> 5 & 1;
-        st[415] = bytes[206] >> 0 & 1;
-        st[416] = bytes[206] >> 3 & 1;
-        st[417] = bytes[206] >> 4 & 1;
-        st[418] = bytes[206] >> 5 & 1;
-        st[419] = bytes[207] >> 5 & 1;
-        st[420] = bytes[208] >> 3 & 1;
-        st[421] = bytes[208] >> 5 & 1;
-        st[422] = bytes[208] >> 6 & 1;
-        st[423] = bytes[209] >> 0 & 1;
-        st[424] = bytes[209] >> 1 & 1;
-        st[425] = bytes[209] >> 2 & 1;
-        st[426] = bytes[209] >> 3 & 1;
-        st[427] = bytes[209] >> 6 & 1;
-        st[428] = bytes[209] >> 7 & 1;
-        st[429] = bytes[210] >> 0 & 1;
-        st[430] = bytes[210] >> 3 & 1;
-        st[431] = bytes[211] >> 2 & 1;
-        st[432] = bytes[211] >> 5 & 1;
-        st[433] = bytes[211] >> 7 & 1;
-        st[434] = bytes[212] >> 2 & 1;
-        st[435] = bytes[212] >> 3 & 1;
-        st[436] = bytes[212] >> 6 & 1;
-        st[437] = bytes[214] >> 1 & 1;
+        st[29] = bytes[11] >> 1 & 1;
+        st[30] = bytes[11] >> 4 & 1;
+        st[31] = bytes[11] >> 6 & 1;
+        st[32] = bytes[11] >> 7 & 1;
+        st[33] = bytes[12] >> 0 & 1;
+        st[34] = bytes[12] >> 2 & 1;
+        st[35] = bytes[12] >> 3 & 1;
+        st[36] = bytes[12] >> 5 & 1;
+        st[37] = bytes[12] >> 7 & 1;
+        st[38] = bytes[13] >> 3 & 1;
+        st[39] = bytes[14] >> 2 & 1;
+        st[40] = bytes[14] >> 3 & 1;
+        st[41] = bytes[14] >> 4 & 1;
+        st[42] = bytes[14] >> 7 & 1;
+        st[43] = bytes[15] >> 1 & 1;
+        st[44] = bytes[15] >> 6 & 1;
+        st[45] = bytes[17] >> 0 & 1;
+        st[46] = bytes[17] >> 2 & 1;
+        st[47] = bytes[18] >> 7 & 1;
+        st[48] = bytes[19] >> 1 & 1;
+        st[49] = bytes[19] >> 6 & 1;
+        st[50] = bytes[19] >> 7 & 1;
+        st[51] = bytes[20] >> 2 & 1;
+        st[52] = bytes[20] >> 4 & 1;
+        st[53] = bytes[20] >> 6 & 1;
+        st[54] = bytes[21] >> 2 & 1;
+        st[55] = bytes[21] >> 7 & 1;
+        st[56] = bytes[22] >> 5 & 1;
+        st[57] = bytes[22] >> 7 & 1;
+        st[58] = bytes[23] >> 1 & 1;
+        st[59] = bytes[23] >> 5 & 1;
+        st[60] = bytes[23] >> 6 & 1;
+        st[61] = bytes[24] >> 5 & 1;
+        st[62] = bytes[24] >> 7 & 1;
+        st[63] = bytes[25] >> 5 & 1;
+        st[64] = bytes[26] >> 2 & 1;
+        st[65] = bytes[26] >> 6 & 1;
+        st[66] = bytes[26] >> 7 & 1;
+        st[67] = bytes[27] >> 6 & 1;
+        st[68] = bytes[27] >> 7 & 1;
+        st[69] = bytes[28] >> 2 & 1;
+        st[70] = bytes[29] >> 3 & 1;
+        st[71] = bytes[30] >> 6 & 1;
+        st[72] = bytes[31] >> 0 & 1;
+        st[73] = bytes[31] >> 2 & 1;
+        st[74] = bytes[33] >> 1 & 1;
+        st[75] = bytes[33] >> 2 & 1;
+        st[76] = bytes[34] >> 4 & 1;
+        st[77] = bytes[34] >> 5 & 1;
+        st[78] = bytes[36] >> 1 & 1;
+        st[79] = bytes[36] >> 4 & 1;
+        st[80] = bytes[36] >> 6 & 1;
+        st[81] = bytes[37] >> 0 & 1;
+        st[82] = bytes[37] >> 1 & 1;
+        st[83] = bytes[38] >> 0 & 1;
+        st[84] = bytes[38] >> 1 & 1;
+        st[85] = bytes[38] >> 6 & 1;
+        st[86] = bytes[39] >> 1 & 1;
+        st[87] = bytes[39] >> 3 & 1;
+        st[88] = bytes[39] >> 4 & 1;
+        st[89] = bytes[40] >> 3 & 1;
+        st[90] = bytes[41] >> 2 & 1;
+        st[91] = bytes[42] >> 2 & 1;
+        st[92] = bytes[42] >> 3 & 1;
+        st[93] = bytes[43] >> 4 & 1;
+        st[94] = bytes[44] >> 1 & 1;
+        st[95] = bytes[44] >> 5 & 1;
+        st[96] = bytes[45] >> 0 & 1;
+        st[97] = bytes[45] >> 1 & 1;
+        st[98] = bytes[45] >> 2 & 1;
+        st[99] = bytes[45] >> 4 & 1;
+        st[100] = bytes[46] >> 1 & 1;
+        st[101] = bytes[46] >> 7 & 1;
+        st[102] = bytes[47] >> 1 & 1;
+        st[103] = bytes[49] >> 1 & 1;
+        st[104] = bytes[49] >> 2 & 1;
+        st[105] = bytes[49] >> 6 & 1;
+        st[106] = bytes[50] >> 2 & 1;
+        st[107] = bytes[50] >> 6 & 1;
+        st[108] = bytes[50] >> 7 & 1;
+        st[109] = bytes[51] >> 0 & 1;
+        st[110] = bytes[51] >> 5 & 1;
+        st[111] = bytes[51] >> 7 & 1;
+        st[112] = bytes[52] >> 0 & 1;
+        st[113] = bytes[52] >> 2 & 1;
+        st[114] = bytes[53] >> 5 & 1;
+        st[115] = bytes[53] >> 6 & 1;
+        st[116] = bytes[55] >> 3 & 1;
+        st[117] = bytes[56] >> 0 & 1;
+        st[118] = bytes[56] >> 1 & 1;
+        st[119] = bytes[56] >> 4 & 1;
+        st[120] = bytes[57] >> 0 & 1;
+        st[121] = bytes[57] >> 3 & 1;
+        st[122] = bytes[57] >> 4 & 1;
+        st[123] = bytes[57] >> 7 & 1;
+        st[124] = bytes[58] >> 5 & 1;
+        st[125] = bytes[59] >> 5 & 1;
+        st[126] = bytes[60] >> 3 & 1;
+        st[127] = bytes[61] >> 5 & 1;
+        st[128] = bytes[61] >> 7 & 1;
+        st[129] = bytes[62] >> 2 & 1;
+        st[130] = bytes[62] >> 6 & 1;
+        st[131] = bytes[63] >> 5 & 1;
+        st[132] = bytes[64] >> 0 & 1;
+        st[133] = bytes[64] >> 2 & 1;
+        st[134] = bytes[65] >> 1 & 1;
+        st[135] = bytes[65] >> 4 & 1;
+        st[136] = bytes[65] >> 6 & 1;
+        st[137] = bytes[65] >> 7 & 1;
+        st[138] = bytes[66] >> 1 & 1;
+        st[139] = bytes[66] >> 2 & 1;
+        st[140] = bytes[66] >> 6 & 1;
+        st[141] = bytes[67] >> 0 & 1;
+        st[142] = bytes[67] >> 1 & 1;
+        st[143] = bytes[67] >> 5 & 1;
+        st[144] = bytes[68] >> 3 & 1;
+        st[145] = bytes[69] >> 2 & 1;
+        st[146] = bytes[69] >> 7 & 1;
+        st[147] = bytes[70] >> 0 & 1;
+        st[148] = bytes[70] >> 1 & 1;
+        st[149] = bytes[70] >> 2 & 1;
+        st[150] = bytes[71] >> 5 & 1;
+        st[151] = bytes[72] >> 0 & 1;
+        st[152] = bytes[72] >> 1 & 1;
+        st[153] = bytes[72] >> 5 & 1;
+        st[154] = bytes[73] >> 0 & 1;
+        st[155] = bytes[73] >> 5 & 1;
+        st[156] = bytes[73] >> 6 & 1;
+        st[157] = bytes[74] >> 4 & 1;
+        st[158] = bytes[74] >> 5 & 1;
+        st[159] = bytes[74] >> 6 & 1;
+        st[160] = bytes[74] >> 7 & 1;
+        st[161] = bytes[75] >> 1 & 1;
+        st[162] = bytes[76] >> 2 & 1;
+        st[163] = bytes[76] >> 6 & 1;
+        st[164] = bytes[76] >> 7 & 1;
+        st[165] = bytes[77] >> 5 & 1;
+        st[166] = bytes[77] >> 6 & 1;
+        st[167] = bytes[78] >> 3 & 1;
+        st[168] = bytes[80] >> 2 & 1;
+        st[169] = bytes[80] >> 4 & 1;
+        st[170] = bytes[81] >> 2 & 1;
+        st[171] = bytes[81] >> 5 & 1;
+        st[172] = bytes[81] >> 6 & 1;
+        st[173] = bytes[81] >> 7 & 1;
+        st[174] = bytes[82] >> 3 & 1;
+        st[175] = bytes[82] >> 7 & 1;
+        st[176] = bytes[83] >> 2 & 1;
+        st[177] = bytes[83] >> 4 & 1;
+        st[178] = bytes[83] >> 7 & 1;
+        st[179] = bytes[84] >> 3 & 1;
+        st[180] = bytes[85] >> 0 & 1;
+        st[181] = bytes[85] >> 3 & 1;
+        st[182] = bytes[85] >> 4 & 1;
+        st[183] = bytes[85] >> 5 & 1;
+        st[184] = bytes[86] >> 0 & 1;
+        st[185] = bytes[87] >> 1 & 1;
+        st[186] = bytes[87] >> 2 & 1;
+        st[187] = bytes[88] >> 0 & 1;
+        st[188] = bytes[88] >> 1 & 1;
+        st[189] = bytes[88] >> 2 & 1;
+        st[190] = bytes[88] >> 3 & 1;
+        st[191] = bytes[88] >> 6 & 1;
+        st[192] = bytes[89] >> 4 & 1;
+        st[193] = bytes[89] >> 7 & 1;
+        st[194] = bytes[90] >> 2 & 1;
+        st[195] = bytes[90] >> 7 & 1;
+        st[196] = bytes[91] >> 1 & 1;
+        st[197] = bytes[92] >> 1 & 1;
+        st[198] = bytes[92] >> 2 & 1;
+        st[199] = bytes[92] >> 4 & 1;
+        st[200] = bytes[92] >> 5 & 1;
+        st[201] = bytes[93] >> 1 & 1;
+        st[202] = bytes[93] >> 7 & 1;
+        st[203] = bytes[94] >> 0 & 1;
+        st[204] = bytes[94] >> 4 & 1;
+        st[205] = bytes[94] >> 6 & 1;
+        st[206] = bytes[94] >> 7 & 1;
+        st[207] = bytes[95] >> 0 & 1;
+        st[208] = bytes[96] >> 0 & 1;
+        st[209] = bytes[97] >> 1 & 1;
+        st[210] = bytes[97] >> 4 & 1;
+        st[211] = bytes[98] >> 1 & 1;
+        st[212] = bytes[99] >> 0 & 1;
+        st[213] = bytes[99] >> 4 & 1;
+        st[214] = bytes[99] >> 7 & 1;
+        st[215] = bytes[100] >> 1 & 1;
+        st[216] = bytes[100] >> 5 & 1;
+        st[217] = bytes[102] >> 4 & 1;
+        st[218] = bytes[102] >> 7 & 1;
+        st[219] = bytes[103] >> 1 & 1;
+        st[220] = bytes[103] >> 4 & 1;
+        st[221] = bytes[103] >> 5 & 1;
+        st[222] = bytes[104] >> 0 & 1;
+        st[223] = bytes[104] >> 1 & 1;
+        st[224] = bytes[104] >> 4 & 1;
+        st[225] = bytes[105] >> 3 & 1;
+        st[226] = bytes[106] >> 0 & 1;
+        st[227] = bytes[106] >> 6 & 1;
+        st[228] = bytes[106] >> 7 & 1;
+        st[229] = bytes[107] >> 2 & 1;
+        st[230] = bytes[108] >> 0 & 1;
+        st[231] = bytes[108] >> 1 & 1;
+        st[232] = bytes[108] >> 4 & 1;
+        st[233] = bytes[109] >> 1 & 1;
+        st[234] = bytes[109] >> 6 & 1;
+        st[235] = bytes[111] >> 4 & 1;
+        st[236] = bytes[111] >> 5 & 1;
+        st[237] = bytes[111] >> 6 & 1;
+        st[238] = bytes[112] >> 1 & 1;
+        st[239] = bytes[112] >> 2 & 1;
+        st[240] = bytes[112] >> 3 & 1;
+        st[241] = bytes[112] >> 4 & 1;
+        st[242] = bytes[112] >> 6 & 1;
+        st[243] = bytes[113] >> 3 & 1;
+        st[244] = bytes[115] >> 7 & 1;
+        st[245] = bytes[117] >> 4 & 1;
+        st[246] = bytes[117] >> 7 & 1;
+        st[247] = bytes[118] >> 1 & 1;
+        st[248] = bytes[118] >> 4 & 1;
+        st[249] = bytes[119] >> 3 & 1;
+        st[250] = bytes[119] >> 5 & 1;
+        st[251] = bytes[120] >> 0 & 1;
+        st[252] = bytes[121] >> 0 & 1;
+        st[253] = bytes[121] >> 6 & 1;
+        st[254] = bytes[122] >> 1 & 1;
+        st[255] = bytes[122] >> 2 & 1;
+        st[256] = bytes[122] >> 6 & 1;
+        st[257] = bytes[123] >> 5 & 1;
+        st[258] = bytes[123] >> 7 & 1;
+        st[259] = bytes[124] >> 1 & 1;
+        st[260] = bytes[124] >> 2 & 1;
+        st[261] = bytes[125] >> 1 & 1;
+        st[262] = bytes[125] >> 5 & 1;
+        st[263] = bytes[126] >> 0 & 1;
+        st[264] = bytes[126] >> 3 & 1;
+        st[265] = bytes[126] >> 5 & 1;
+        st[266] = bytes[126] >> 6 & 1;
+        st[267] = bytes[127] >> 4 & 1;
+        st[268] = bytes[127] >> 6 & 1;
+        st[269] = bytes[128] >> 3 & 1;
+        st[270] = bytes[128] >> 5 & 1;
+        st[271] = bytes[129] >> 4 & 1;
+        st[272] = bytes[131] >> 1 & 1;
+        st[273] = bytes[131] >> 3 & 1;
+        st[274] = bytes[132] >> 5 & 1;
+        st[275] = bytes[132] >> 6 & 1;
+        st[276] = bytes[133] >> 0 & 1;
+        st[277] = bytes[133] >> 4 & 1;
+        st[278] = bytes[133] >> 7 & 1;
+        st[279] = bytes[134] >> 6 & 1;
+        st[280] = bytes[136] >> 7 & 1;
+        st[281] = bytes[137] >> 2 & 1;
+        st[282] = bytes[137] >> 6 & 1;
+        st[283] = bytes[138] >> 0 & 1;
+        st[284] = bytes[138] >> 4 & 1;
+        st[285] = bytes[139] >> 1 & 1;
+        st[286] = bytes[140] >> 1 & 1;
+        st[287] = bytes[140] >> 3 & 1;
+        st[288] = bytes[140] >> 4 & 1;
+        st[289] = bytes[140] >> 6 & 1;
+        st[290] = bytes[141] >> 0 & 1;
+        st[291] = bytes[141] >> 3 & 1;
+        st[292] = bytes[141] >> 4 & 1;
+        st[293] = bytes[142] >> 0 & 1;
+        st[294] = bytes[142] >> 3 & 1;
+        st[295] = bytes[142] >> 6 & 1;
+        st[296] = bytes[143] >> 3 & 1;
+        st[297] = bytes[143] >> 4 & 1;
+        st[298] = bytes[143] >> 5 & 1;
+        st[299] = bytes[143] >> 6 & 1;
+        st[300] = bytes[145] >> 0 & 1;
+        st[301] = bytes[145] >> 1 & 1;
+        st[302] = bytes[145] >> 2 & 1;
+        st[303] = bytes[145] >> 7 & 1;
+        st[304] = bytes[146] >> 3 & 1;
+        st[305] = bytes[147] >> 0 & 1;
+        st[306] = bytes[147] >> 1 & 1;
+        st[307] = bytes[148] >> 4 & 1;
+        st[308] = bytes[150] >> 1 & 1;
+        st[309] = bytes[151] >> 4 & 1;
+        st[310] = bytes[152] >> 0 & 1;
+        st[311] = bytes[152] >> 5 & 1;
+        st[312] = bytes[154] >> 2 & 1;
+        st[313] = bytes[154] >> 3 & 1;
+        st[314] = bytes[155] >> 2 & 1;
+        st[315] = bytes[156] >> 0 & 1;
+        st[316] = bytes[156] >> 4 & 1;
+        st[317] = bytes[157] >> 7 & 1;
+        st[318] = bytes[158] >> 2 & 1;
+        st[319] = bytes[158] >> 5 & 1;
+        st[320] = bytes[159] >> 0 & 1;
+        st[321] = bytes[159] >> 2 & 1;
+        st[322] = bytes[159] >> 4 & 1;
+        st[323] = bytes[160] >> 2 & 1;
+        st[324] = bytes[160] >> 3 & 1;
+        st[325] = bytes[160] >> 4 & 1;
+        st[326] = bytes[160] >> 7 & 1;
+        st[327] = bytes[161] >> 0 & 1;
+        st[328] = bytes[161] >> 3 & 1;
+        st[329] = bytes[162] >> 1 & 1;
+        st[330] = bytes[162] >> 2 & 1;
+        st[331] = bytes[162] >> 3 & 1;
+        st[332] = bytes[162] >> 4 & 1;
+        st[333] = bytes[162] >> 6 & 1;
+        st[334] = bytes[163] >> 3 & 1;
+        st[335] = bytes[165] >> 1 & 1;
+        st[336] = bytes[165] >> 6 & 1;
+        st[337] = bytes[166] >> 3 & 1;
+        st[338] = bytes[166] >> 4 & 1;
+        st[339] = bytes[166] >> 5 & 1;
+        st[340] = bytes[167] >> 0 & 1;
+        st[341] = bytes[167] >> 2 & 1;
+        st[342] = bytes[167] >> 5 & 1;
+        st[343] = bytes[168] >> 5 & 1;
+        st[344] = bytes[169] >> 1 & 1;
+        st[345] = bytes[169] >> 7 & 1;
+        st[346] = bytes[170] >> 0 & 1;
+        st[347] = bytes[171] >> 5 & 1;
+        st[348] = bytes[173] >> 3 & 1;
+        st[349] = bytes[173] >> 4 & 1;
+        st[350] = bytes[173] >> 6 & 1;
+        st[351] = bytes[174] >> 1 & 1;
+        st[352] = bytes[174] >> 3 & 1;
+        st[353] = bytes[175] >> 3 & 1;
+        st[354] = bytes[175] >> 4 & 1;
+        st[355] = bytes[175] >> 5 & 1;
+        st[356] = bytes[176] >> 1 & 1;
+        st[357] = bytes[176] >> 3 & 1;
+        st[358] = bytes[177] >> 2 & 1;
+        st[359] = bytes[178] >> 0 & 1;
+        st[360] = bytes[178] >> 7 & 1;
+        st[361] = bytes[179] >> 0 & 1;
+        st[362] = bytes[179] >> 3 & 1;
+        st[363] = bytes[179] >> 4 & 1;
+        st[364] = bytes[179] >> 5 & 1;
+        st[365] = bytes[179] >> 6 & 1;
+        st[366] = bytes[180] >> 2 & 1;
+        st[367] = bytes[180] >> 7 & 1;
+        st[368] = bytes[181] >> 2 & 1;
+        st[369] = bytes[181] >> 3 & 1;
+        st[370] = bytes[181] >> 4 & 1;
+        st[371] = bytes[184] >> 0 & 1;
+        st[372] = bytes[184] >> 1 & 1;
+        st[373] = bytes[184] >> 5 & 1;
+        st[374] = bytes[185] >> 3 & 1;
+        st[375] = bytes[185] >> 5 & 1;
+        st[376] = bytes[186] >> 2 & 1;
+        st[377] = bytes[187] >> 7 & 1;
+        st[378] = bytes[188] >> 1 & 1;
+        st[379] = bytes[188] >> 5 & 1;
+        st[380] = bytes[189] >> 1 & 1;
+        st[381] = bytes[189] >> 2 & 1;
+        st[382] = bytes[189] >> 4 & 1;
+        st[383] = bytes[190] >> 2 & 1;
+        st[384] = bytes[190] >> 7 & 1;
+        st[385] = bytes[191] >> 0 & 1;
+        st[386] = bytes[191] >> 1 & 1;
+        st[387] = bytes[191] >> 2 & 1;
+        st[388] = bytes[191] >> 4 & 1;
+        st[389] = bytes[191] >> 5 & 1;
+        st[390] = bytes[191] >> 7 & 1;
+        st[391] = bytes[192] >> 1 & 1;
+        st[392] = bytes[192] >> 3 & 1;
+        st[393] = bytes[193] >> 7 & 1;
+        st[394] = bytes[194] >> 1 & 1;
+        st[395] = bytes[195] >> 5 & 1;
+        st[396] = bytes[196] >> 2 & 1;
+        st[397] = bytes[196] >> 4 & 1;
+        st[398] = bytes[196] >> 6 & 1;
+        st[399] = bytes[197] >> 1 & 1;
+        st[400] = bytes[197] >> 3 & 1;
+        st[401] = bytes[197] >> 5 & 1;
+        st[402] = bytes[198] >> 7 & 1;
+        st[403] = bytes[200] >> 2 & 1;
+        st[404] = bytes[200] >> 3 & 1;
+        st[405] = bytes[200] >> 6 & 1;
+        st[406] = bytes[200] >> 7 & 1;
+        st[407] = bytes[201] >> 1 & 1;
+        st[408] = bytes[201] >> 3 & 1;
+        st[409] = bytes[202] >> 4 & 1;
+        st[410] = bytes[203] >> 0 & 1;
+        st[411] = bytes[203] >> 1 & 1;
+        st[412] = bytes[203] >> 3 & 1;
+        st[413] = bytes[203] >> 6 & 1;
+        st[414] = bytes[204] >> 4 & 1;
+        st[415] = bytes[205] >> 5 & 1;
+        st[416] = bytes[206] >> 0 & 1;
+        st[417] = bytes[206] >> 3 & 1;
+        st[418] = bytes[206] >> 4 & 1;
+        st[419] = bytes[206] >> 5 & 1;
+        st[420] = bytes[207] >> 5 & 1;
+        st[421] = bytes[208] >> 3 & 1;
+        st[422] = bytes[208] >> 5 & 1;
+        st[423] = bytes[208] >> 6 & 1;
+        st[424] = bytes[209] >> 0 & 1;
+        st[425] = bytes[209] >> 1 & 1;
+        st[426] = bytes[209] >> 2 & 1;
+        st[427] = bytes[209] >> 3 & 1;
+        st[428] = bytes[209] >> 6 & 1;
+        st[429] = bytes[209] >> 7 & 1;
+        st[430] = bytes[210] >> 0 & 1;
+        st[431] = bytes[210] >> 3 & 1;
+        st[432] = bytes[211] >> 2 & 1;
+        st[433] = bytes[211] >> 5 & 1;
+        st[434] = bytes[211] >> 7 & 1;
+        st[435] = bytes[212] >> 2 & 1;
+        st[436] = bytes[212] >> 3 & 1;
+        st[437] = bytes[212] >> 6 & 1;
+        st[438] = bytes[214] >> 1 & 1;
         #1;
         if (keep && co[0] !== (bytes[0] >> 0 & 1)) begin errs[0] = errs[0] + 1; bad = bad + 1; if (errs[0] <= 4) $display("  mismatch co[0] node 0 at sample %0d", samples); end
         if (keep && co[1] !== (bytes[0] >> 4 & 1)) begin errs[1] = errs[1] + 1; bad = bad + 1; if (errs[1] <= 4) $display("  mismatch co[1] node 4 at sample %0d", samples); end
@@ -1346,228 +1347,227 @@ module tb_cloud;
         if (keep && co[878] !== (bytes[215] >> 0 & 1)) begin errs[878] = errs[878] + 1; bad = bad + 1; if (errs[878] <= 4) $display("  mismatch co[878] node 1720 at sample %0d", samples); end
         if (keep && co[879] !== (bytes[215] >> 1 & 1)) begin errs[879] = errs[879] + 1; bad = bad + 1; if (errs[879] <= 4) $display("  mismatch co[879] node 1721 at sample %0d", samples); end
         if (keep && co[880] !== (bytes[3] >> 6 & 1)) begin errs[880] = errs[880] + 1; bad = bad + 1; if (errs[880] <= 4) $display("  mismatch co[880] node 30 at sample %0d", samples); end
-        if (keep && co[881] !== (bytes[11] >> 1 & 1)) begin errs[881] = errs[881] + 1; bad = bad + 1; if (errs[881] <= 4) $display("  mismatch co[881] node 89 at sample %0d", samples); end
-        if (keep && co[882] !== (bytes[18] >> 0 & 1)) begin errs[882] = errs[882] + 1; bad = bad + 1; if (errs[882] <= 4) $display("  mismatch co[882] node 144 at sample %0d", samples); end
-        if (keep && co[883] !== (bytes[21] >> 5 & 1)) begin errs[883] = errs[883] + 1; bad = bad + 1; if (errs[883] <= 4) $display("  mismatch co[883] node 173 at sample %0d", samples); end
-        if (keep && co[884] !== (bytes[36] >> 2 & 1)) begin errs[884] = errs[884] + 1; bad = bad + 1; if (errs[884] <= 4) $display("  mismatch co[884] node 290 at sample %0d", samples); end
-        if (keep && co[885] !== (bytes[51] >> 3 & 1)) begin errs[885] = errs[885] + 1; bad = bad + 1; if (errs[885] <= 4) $display("  mismatch co[885] node 411 at sample %0d", samples); end
-        if (keep && co[886] !== (bytes[62] >> 1 & 1)) begin errs[886] = errs[886] + 1; bad = bad + 1; if (errs[886] <= 4) $display("  mismatch co[886] node 497 at sample %0d", samples); end
-        if (keep && co[887] !== (bytes[67] >> 6 & 1)) begin errs[887] = errs[887] + 1; bad = bad + 1; if (errs[887] <= 4) $display("  mismatch co[887] node 542 at sample %0d", samples); end
-        if (keep && co[888] !== (bytes[70] >> 3 & 1)) begin errs[888] = errs[888] + 1; bad = bad + 1; if (errs[888] <= 4) $display("  mismatch co[888] node 563 at sample %0d", samples); end
-        if (keep && co[889] !== (bytes[93] >> 5 & 1)) begin errs[889] = errs[889] + 1; bad = bad + 1; if (errs[889] <= 4) $display("  mismatch co[889] node 749 at sample %0d", samples); end
-        if (keep && co[890] !== (bytes[113] >> 4 & 1)) begin errs[890] = errs[890] + 1; bad = bad + 1; if (errs[890] <= 4) $display("  mismatch co[890] node 908 at sample %0d", samples); end
-        if (keep && co[891] !== (bytes[114] >> 3 & 1)) begin errs[891] = errs[891] + 1; bad = bad + 1; if (errs[891] <= 4) $display("  mismatch co[891] node 915 at sample %0d", samples); end
-        if (keep && co[892] !== (bytes[140] >> 7 & 1)) begin errs[892] = errs[892] + 1; bad = bad + 1; if (errs[892] <= 4) $display("  mismatch co[892] node 1127 at sample %0d", samples); end
-        if (keep && co[893] !== (bytes[150] >> 7 & 1)) begin errs[893] = errs[893] + 1; bad = bad + 1; if (errs[893] <= 4) $display("  mismatch co[893] node 1207 at sample %0d", samples); end
-        if (keep && co[894] !== (bytes[151] >> 0 & 1)) begin errs[894] = errs[894] + 1; bad = bad + 1; if (errs[894] <= 4) $display("  mismatch co[894] node 1208 at sample %0d", samples); end
-        if (keep && co[895] !== (bytes[157] >> 5 & 1)) begin errs[895] = errs[895] + 1; bad = bad + 1; if (errs[895] <= 4) $display("  mismatch co[895] node 1261 at sample %0d", samples); end
-        if (keep && co[896] !== (bytes[164] >> 5 & 1)) begin errs[896] = errs[896] + 1; bad = bad + 1; if (errs[896] <= 4) $display("  mismatch co[896] node 1317 at sample %0d", samples); end
-        if (keep && co[897] !== (bytes[170] >> 1 & 1)) begin errs[897] = errs[897] + 1; bad = bad + 1; if (errs[897] <= 4) $display("  mismatch co[897] node 1361 at sample %0d", samples); end
-        if (keep && co[898] !== (bytes[170] >> 3 & 1)) begin errs[898] = errs[898] + 1; bad = bad + 1; if (errs[898] <= 4) $display("  mismatch co[898] node 1363 at sample %0d", samples); end
-        if (keep && co[899] !== (bytes[182] >> 5 & 1)) begin errs[899] = errs[899] + 1; bad = bad + 1; if (errs[899] <= 4) $display("  mismatch co[899] node 1461 at sample %0d", samples); end
-        if (keep && co[900] !== (bytes[207] >> 7 & 1)) begin errs[900] = errs[900] + 1; bad = bad + 1; if (errs[900] <= 4) $display("  mismatch co[900] node 1663 at sample %0d", samples); end
-        if (keep && co[901] !== (bytes[212] >> 5 & 1)) begin errs[901] = errs[901] + 1; bad = bad + 1; if (errs[901] <= 4) $display("  mismatch co[901] node 1701 at sample %0d", samples); end
-        if (keep && co[902] !== (bytes[39] >> 2 & 1)) begin errs[902] = errs[902] + 1; bad = bad + 1; if (errs[902] <= 4) $display("  mismatch co[902] node 314 at sample %0d", samples); end
-        if (keep && co[903] !== (bytes[41] >> 3 & 1)) begin errs[903] = errs[903] + 1; bad = bad + 1; if (errs[903] <= 4) $display("  mismatch co[903] node 331 at sample %0d", samples); end
-        if (keep && co[904] !== (bytes[50] >> 1 & 1)) begin errs[904] = errs[904] + 1; bad = bad + 1; if (errs[904] <= 4) $display("  mismatch co[904] node 401 at sample %0d", samples); end
-        if (keep && co[905] !== (bytes[75] >> 6 & 1)) begin errs[905] = errs[905] + 1; bad = bad + 1; if (errs[905] <= 4) $display("  mismatch co[905] node 606 at sample %0d", samples); end
-        if (keep && co[906] !== (bytes[95] >> 5 & 1)) begin errs[906] = errs[906] + 1; bad = bad + 1; if (errs[906] <= 4) $display("  mismatch co[906] node 765 at sample %0d", samples); end
-        if (keep && co[907] !== (bytes[109] >> 0 & 1)) begin errs[907] = errs[907] + 1; bad = bad + 1; if (errs[907] <= 4) $display("  mismatch co[907] node 872 at sample %0d", samples); end
-        if (keep && co[908] !== (bytes[176] >> 6 & 1)) begin errs[908] = errs[908] + 1; bad = bad + 1; if (errs[908] <= 4) $display("  mismatch co[908] node 1414 at sample %0d", samples); end
-        if (keep && co[909] !== (bytes[204] >> 5 & 1)) begin errs[909] = errs[909] + 1; bad = bad + 1; if (errs[909] <= 4) $display("  mismatch co[909] node 1637 at sample %0d", samples); end
-        if (keep && co[910] !== (bytes[15] >> 3 & 1)) begin errs[910] = errs[910] + 1; bad = bad + 1; if (errs[910] <= 4) $display("  mismatch co[910] node 123 at sample %0d", samples); end
-        if (keep && co[911] !== (bytes[21] >> 0 & 1)) begin errs[911] = errs[911] + 1; bad = bad + 1; if (errs[911] <= 4) $display("  mismatch co[911] node 168 at sample %0d", samples); end
-        if (keep && co[912] !== (bytes[26] >> 4 & 1)) begin errs[912] = errs[912] + 1; bad = bad + 1; if (errs[912] <= 4) $display("  mismatch co[912] node 212 at sample %0d", samples); end
-        if (keep && co[913] !== (bytes[30] >> 0 & 1)) begin errs[913] = errs[913] + 1; bad = bad + 1; if (errs[913] <= 4) $display("  mismatch co[913] node 240 at sample %0d", samples); end
-        if (keep && co[914] !== (bytes[31] >> 6 & 1)) begin errs[914] = errs[914] + 1; bad = bad + 1; if (errs[914] <= 4) $display("  mismatch co[914] node 254 at sample %0d", samples); end
-        if (keep && co[915] !== (bytes[48] >> 7 & 1)) begin errs[915] = errs[915] + 1; bad = bad + 1; if (errs[915] <= 4) $display("  mismatch co[915] node 391 at sample %0d", samples); end
-        if (keep && co[916] !== (bytes[58] >> 0 & 1)) begin errs[916] = errs[916] + 1; bad = bad + 1; if (errs[916] <= 4) $display("  mismatch co[916] node 464 at sample %0d", samples); end
-        if (keep && co[917] !== (bytes[61] >> 6 & 1)) begin errs[917] = errs[917] + 1; bad = bad + 1; if (errs[917] <= 4) $display("  mismatch co[917] node 494 at sample %0d", samples); end
-        if (keep && co[918] !== (bytes[108] >> 6 & 1)) begin errs[918] = errs[918] + 1; bad = bad + 1; if (errs[918] <= 4) $display("  mismatch co[918] node 870 at sample %0d", samples); end
-        if (keep && co[919] !== (bytes[110] >> 0 & 1)) begin errs[919] = errs[919] + 1; bad = bad + 1; if (errs[919] <= 4) $display("  mismatch co[919] node 880 at sample %0d", samples); end
-        if (keep && co[920] !== (bytes[110] >> 3 & 1)) begin errs[920] = errs[920] + 1; bad = bad + 1; if (errs[920] <= 4) $display("  mismatch co[920] node 883 at sample %0d", samples); end
-        if (keep && co[921] !== (bytes[116] >> 7 & 1)) begin errs[921] = errs[921] + 1; bad = bad + 1; if (errs[921] <= 4) $display("  mismatch co[921] node 935 at sample %0d", samples); end
-        if (keep && co[922] !== (bytes[127] >> 0 & 1)) begin errs[922] = errs[922] + 1; bad = bad + 1; if (errs[922] <= 4) $display("  mismatch co[922] node 1016 at sample %0d", samples); end
-        if (keep && co[923] !== (bytes[130] >> 6 & 1)) begin errs[923] = errs[923] + 1; bad = bad + 1; if (errs[923] <= 4) $display("  mismatch co[923] node 1046 at sample %0d", samples); end
-        if (keep && co[924] !== (bytes[133] >> 2 & 1)) begin errs[924] = errs[924] + 1; bad = bad + 1; if (errs[924] <= 4) $display("  mismatch co[924] node 1066 at sample %0d", samples); end
-        if (keep && co[925] !== (bytes[136] >> 6 & 1)) begin errs[925] = errs[925] + 1; bad = bad + 1; if (errs[925] <= 4) $display("  mismatch co[925] node 1094 at sample %0d", samples); end
-        if (keep && co[926] !== (bytes[139] >> 4 & 1)) begin errs[926] = errs[926] + 1; bad = bad + 1; if (errs[926] <= 4) $display("  mismatch co[926] node 1116 at sample %0d", samples); end
-        if (keep && co[927] !== (bytes[158] >> 3 & 1)) begin errs[927] = errs[927] + 1; bad = bad + 1; if (errs[927] <= 4) $display("  mismatch co[927] node 1267 at sample %0d", samples); end
-        if (keep && co[928] !== (bytes[163] >> 2 & 1)) begin errs[928] = errs[928] + 1; bad = bad + 1; if (errs[928] <= 4) $display("  mismatch co[928] node 1306 at sample %0d", samples); end
-        if (keep && co[929] !== (bytes[188] >> 3 & 1)) begin errs[929] = errs[929] + 1; bad = bad + 1; if (errs[929] <= 4) $display("  mismatch co[929] node 1507 at sample %0d", samples); end
-        if (keep && co[930] !== (bytes[189] >> 7 & 1)) begin errs[930] = errs[930] + 1; bad = bad + 1; if (errs[930] <= 4) $display("  mismatch co[930] node 1519 at sample %0d", samples); end
-        if (keep && co[931] !== (bytes[193] >> 4 & 1)) begin errs[931] = errs[931] + 1; bad = bad + 1; if (errs[931] <= 4) $display("  mismatch co[931] node 1548 at sample %0d", samples); end
-        if (keep && co[932] !== (bytes[199] >> 5 & 1)) begin errs[932] = errs[932] + 1; bad = bad + 1; if (errs[932] <= 4) $display("  mismatch co[932] node 1597 at sample %0d", samples); end
-        if (keep && co[933] !== (bytes[208] >> 4 & 1)) begin errs[933] = errs[933] + 1; bad = bad + 1; if (errs[933] <= 4) $display("  mismatch co[933] node 1668 at sample %0d", samples); end
-        if (keep && co[934] !== (bytes[17] >> 7 & 1)) begin errs[934] = errs[934] + 1; bad = bad + 1; if (errs[934] <= 4) $display("  mismatch co[934] node 143 at sample %0d", samples); end
-        if (keep && co[935] !== (bytes[19] >> 3 & 1)) begin errs[935] = errs[935] + 1; bad = bad + 1; if (errs[935] <= 4) $display("  mismatch co[935] node 155 at sample %0d", samples); end
-        if (keep && co[936] !== (bytes[42] >> 0 & 1)) begin errs[936] = errs[936] + 1; bad = bad + 1; if (errs[936] <= 4) $display("  mismatch co[936] node 336 at sample %0d", samples); end
-        if (keep && co[937] !== (bytes[43] >> 6 & 1)) begin errs[937] = errs[937] + 1; bad = bad + 1; if (errs[937] <= 4) $display("  mismatch co[937] node 350 at sample %0d", samples); end
-        if (keep && co[938] !== (bytes[50] >> 4 & 1)) begin errs[938] = errs[938] + 1; bad = bad + 1; if (errs[938] <= 4) $display("  mismatch co[938] node 404 at sample %0d", samples); end
-        if (keep && co[939] !== (bytes[81] >> 1 & 1)) begin errs[939] = errs[939] + 1; bad = bad + 1; if (errs[939] <= 4) $display("  mismatch co[939] node 649 at sample %0d", samples); end
-        if (keep && co[940] !== (bytes[85] >> 1 & 1)) begin errs[940] = errs[940] + 1; bad = bad + 1; if (errs[940] <= 4) $display("  mismatch co[940] node 681 at sample %0d", samples); end
-        if (keep && co[941] !== (bytes[105] >> 1 & 1)) begin errs[941] = errs[941] + 1; bad = bad + 1; if (errs[941] <= 4) $display("  mismatch co[941] node 841 at sample %0d", samples); end
-        if (keep && co[942] !== (bytes[132] >> 7 & 1)) begin errs[942] = errs[942] + 1; bad = bad + 1; if (errs[942] <= 4) $display("  mismatch co[942] node 1063 at sample %0d", samples); end
-        if (keep && co[943] !== (bytes[135] >> 4 & 1)) begin errs[943] = errs[943] + 1; bad = bad + 1; if (errs[943] <= 4) $display("  mismatch co[943] node 1084 at sample %0d", samples); end
-        if (keep && co[944] !== (bytes[164] >> 6 & 1)) begin errs[944] = errs[944] + 1; bad = bad + 1; if (errs[944] <= 4) $display("  mismatch co[944] node 1318 at sample %0d", samples); end
-        if (keep && co[945] !== (bytes[174] >> 6 & 1)) begin errs[945] = errs[945] + 1; bad = bad + 1; if (errs[945] <= 4) $display("  mismatch co[945] node 1398 at sample %0d", samples); end
-        if (keep && co[946] !== (bytes[203] >> 4 & 1)) begin errs[946] = errs[946] + 1; bad = bad + 1; if (errs[946] <= 4) $display("  mismatch co[946] node 1628 at sample %0d", samples); end
-        if (keep && co[947] !== (bytes[204] >> 0 & 1)) begin errs[947] = errs[947] + 1; bad = bad + 1; if (errs[947] <= 4) $display("  mismatch co[947] node 1632 at sample %0d", samples); end
-        if (keep && co[948] !== (bytes[211] >> 3 & 1)) begin errs[948] = errs[948] + 1; bad = bad + 1; if (errs[948] <= 4) $display("  mismatch co[948] node 1691 at sample %0d", samples); end
-        if (keep && co[949] !== (bytes[85] >> 7 & 1)) begin errs[949] = errs[949] + 1; bad = bad + 1; if (errs[949] <= 4) $display("  mismatch co[949] node 687 at sample %0d", samples); end
-        if (keep && co[950] !== (bytes[9] >> 5 & 1)) begin errs[950] = errs[950] + 1; bad = bad + 1; if (errs[950] <= 4) $display("  mismatch co[950] node 77 at sample %0d", samples); end
-        if (keep && co[951] !== (bytes[180] >> 4 & 1)) begin errs[951] = errs[951] + 1; bad = bad + 1; if (errs[951] <= 4) $display("  mismatch co[951] node 1444 at sample %0d", samples); end
-        if (keep && co[952] !== (bytes[177] >> 5 & 1)) begin errs[952] = errs[952] + 1; bad = bad + 1; if (errs[952] <= 4) $display("  mismatch co[952] node 1421 at sample %0d", samples); end
-        if (keep && co[953] !== (bytes[32] >> 7 & 1)) begin errs[953] = errs[953] + 1; bad = bad + 1; if (errs[953] <= 4) $display("  mismatch co[953] node 263 at sample %0d", samples); end
-        if (keep && co[954] !== (bytes[56] >> 2 & 1)) begin errs[954] = errs[954] + 1; bad = bad + 1; if (errs[954] <= 4) $display("  mismatch co[954] node 450 at sample %0d", samples); end
-        if (keep && co[955] !== (bytes[84] >> 7 & 1)) begin errs[955] = errs[955] + 1; bad = bad + 1; if (errs[955] <= 4) $display("  mismatch co[955] node 679 at sample %0d", samples); end
-        if (keep && co[956] !== (bytes[126] >> 1 & 1)) begin errs[956] = errs[956] + 1; bad = bad + 1; if (errs[956] <= 4) $display("  mismatch co[956] node 1009 at sample %0d", samples); end
-        if (keep && co[957] !== (bytes[184] >> 3 & 1)) begin errs[957] = errs[957] + 1; bad = bad + 1; if (errs[957] <= 4) $display("  mismatch co[957] node 1475 at sample %0d", samples); end
-        if (keep && co[958] !== (bytes[186] >> 6 & 1)) begin errs[958] = errs[958] + 1; bad = bad + 1; if (errs[958] <= 4) $display("  mismatch co[958] node 1494 at sample %0d", samples); end
-        if (keep && co[959] !== (bytes[3] >> 3 & 1)) begin errs[959] = errs[959] + 1; bad = bad + 1; if (errs[959] <= 4) $display("  mismatch co[959] node 27 at sample %0d", samples); end
-        if (keep && co[960] !== (bytes[17] >> 5 & 1)) begin errs[960] = errs[960] + 1; bad = bad + 1; if (errs[960] <= 4) $display("  mismatch co[960] node 141 at sample %0d", samples); end
-        if (keep && co[961] !== (bytes[26] >> 1 & 1)) begin errs[961] = errs[961] + 1; bad = bad + 1; if (errs[961] <= 4) $display("  mismatch co[961] node 209 at sample %0d", samples); end
-        if (keep && co[962] !== (bytes[81] >> 4 & 1)) begin errs[962] = errs[962] + 1; bad = bad + 1; if (errs[962] <= 4) $display("  mismatch co[962] node 652 at sample %0d", samples); end
-        if (keep && co[963] !== (bytes[150] >> 6 & 1)) begin errs[963] = errs[963] + 1; bad = bad + 1; if (errs[963] <= 4) $display("  mismatch co[963] node 1206 at sample %0d", samples); end
-        if (keep && co[964] !== (bytes[162] >> 5 & 1)) begin errs[964] = errs[964] + 1; bad = bad + 1; if (errs[964] <= 4) $display("  mismatch co[964] node 1301 at sample %0d", samples); end
-        if (keep && co[965] !== (bytes[187] >> 0 & 1)) begin errs[965] = errs[965] + 1; bad = bad + 1; if (errs[965] <= 4) $display("  mismatch co[965] node 1496 at sample %0d", samples); end
-        if (keep && co[966] !== (bytes[215] >> 2 & 1)) begin errs[966] = errs[966] + 1; bad = bad + 1; if (errs[966] <= 4) $display("  mismatch co[966] node 1722 at sample %0d", samples); end
-        if (keep && co[967] !== (bytes[0] >> 3 & 1)) begin errs[967] = errs[967] + 1; bad = bad + 1; if (errs[967] <= 4) $display("  mismatch co[967] node 3 at sample %0d", samples); end
-        if (keep && co[968] !== (bytes[35] >> 0 & 1)) begin errs[968] = errs[968] + 1; bad = bad + 1; if (errs[968] <= 4) $display("  mismatch co[968] node 280 at sample %0d", samples); end
-        if (keep && co[969] !== (bytes[41] >> 4 & 1)) begin errs[969] = errs[969] + 1; bad = bad + 1; if (errs[969] <= 4) $display("  mismatch co[969] node 332 at sample %0d", samples); end
-        if (keep && co[970] !== (bytes[77] >> 2 & 1)) begin errs[970] = errs[970] + 1; bad = bad + 1; if (errs[970] <= 4) $display("  mismatch co[970] node 618 at sample %0d", samples); end
-        if (keep && co[971] !== (bytes[86] >> 6 & 1)) begin errs[971] = errs[971] + 1; bad = bad + 1; if (errs[971] <= 4) $display("  mismatch co[971] node 694 at sample %0d", samples); end
-        if (keep && co[972] !== (bytes[90] >> 1 & 1)) begin errs[972] = errs[972] + 1; bad = bad + 1; if (errs[972] <= 4) $display("  mismatch co[972] node 721 at sample %0d", samples); end
-        if (keep && co[973] !== (bytes[124] >> 6 & 1)) begin errs[973] = errs[973] + 1; bad = bad + 1; if (errs[973] <= 4) $display("  mismatch co[973] node 998 at sample %0d", samples); end
-        if (keep && co[974] !== (bytes[173] >> 5 & 1)) begin errs[974] = errs[974] + 1; bad = bad + 1; if (errs[974] <= 4) $display("  mismatch co[974] node 1389 at sample %0d", samples); end
-        if (keep && co[975] !== (bytes[9] >> 0 & 1)) begin errs[975] = errs[975] + 1; bad = bad + 1; if (errs[975] <= 4) $display("  mismatch co[975] node 72 at sample %0d", samples); end
-        if (keep && co[976] !== (bytes[26] >> 0 & 1)) begin errs[976] = errs[976] + 1; bad = bad + 1; if (errs[976] <= 4) $display("  mismatch co[976] node 208 at sample %0d", samples); end
-        if (keep && co[977] !== (bytes[60] >> 1 & 1)) begin errs[977] = errs[977] + 1; bad = bad + 1; if (errs[977] <= 4) $display("  mismatch co[977] node 481 at sample %0d", samples); end
-        if (keep && co[978] !== (bytes[61] >> 0 & 1)) begin errs[978] = errs[978] + 1; bad = bad + 1; if (errs[978] <= 4) $display("  mismatch co[978] node 488 at sample %0d", samples); end
-        if (keep && co[979] !== (bytes[90] >> 3 & 1)) begin errs[979] = errs[979] + 1; bad = bad + 1; if (errs[979] <= 4) $display("  mismatch co[979] node 723 at sample %0d", samples); end
-        if (keep && co[980] !== (bytes[122] >> 0 & 1)) begin errs[980] = errs[980] + 1; bad = bad + 1; if (errs[980] <= 4) $display("  mismatch co[980] node 976 at sample %0d", samples); end
-        if (keep && co[981] !== (bytes[182] >> 2 & 1)) begin errs[981] = errs[981] + 1; bad = bad + 1; if (errs[981] <= 4) $display("  mismatch co[981] node 1458 at sample %0d", samples); end
-        if (keep && co[982] !== (bytes[205] >> 7 & 1)) begin errs[982] = errs[982] + 1; bad = bad + 1; if (errs[982] <= 4) $display("  mismatch co[982] node 1647 at sample %0d", samples); end
-        if (keep && co[983] !== (bytes[171] >> 2 & 1)) begin errs[983] = errs[983] + 1; bad = bad + 1; if (errs[983] <= 4) $display("  mismatch co[983] node 1370 at sample %0d", samples); end
-        if (keep && co[984] !== (bytes[43] >> 7 & 1)) begin errs[984] = errs[984] + 1; bad = bad + 1; if (errs[984] <= 4) $display("  mismatch co[984] node 351 at sample %0d", samples); end
-        if (keep && co[985] !== (bytes[52] >> 7 & 1)) begin errs[985] = errs[985] + 1; bad = bad + 1; if (errs[985] <= 4) $display("  mismatch co[985] node 423 at sample %0d", samples); end
-        if (keep && co[986] !== (bytes[57] >> 2 & 1)) begin errs[986] = errs[986] + 1; bad = bad + 1; if (errs[986] <= 4) $display("  mismatch co[986] node 458 at sample %0d", samples); end
-        if (keep && co[987] !== (bytes[59] >> 6 & 1)) begin errs[987] = errs[987] + 1; bad = bad + 1; if (errs[987] <= 4) $display("  mismatch co[987] node 478 at sample %0d", samples); end
-        if (keep && co[988] !== (bytes[72] >> 7 & 1)) begin errs[988] = errs[988] + 1; bad = bad + 1; if (errs[988] <= 4) $display("  mismatch co[988] node 583 at sample %0d", samples); end
-        if (keep && co[989] !== (bytes[78] >> 0 & 1)) begin errs[989] = errs[989] + 1; bad = bad + 1; if (errs[989] <= 4) $display("  mismatch co[989] node 624 at sample %0d", samples); end
-        if (keep && co[990] !== (bytes[172] >> 7 & 1)) begin errs[990] = errs[990] + 1; bad = bad + 1; if (errs[990] <= 4) $display("  mismatch co[990] node 1383 at sample %0d", samples); end
-        if (keep && co[991] !== (bytes[202] >> 5 & 1)) begin errs[991] = errs[991] + 1; bad = bad + 1; if (errs[991] <= 4) $display("  mismatch co[991] node 1621 at sample %0d", samples); end
-        if (keep && co[992] !== (bytes[54] >> 7 & 1)) begin errs[992] = errs[992] + 1; bad = bad + 1; if (errs[992] <= 4) $display("  mismatch co[992] node 439 at sample %0d", samples); end
-        if (keep && co[993] !== (bytes[190] >> 5 & 1)) begin errs[993] = errs[993] + 1; bad = bad + 1; if (errs[993] <= 4) $display("  mismatch co[993] node 1525 at sample %0d", samples); end
-        if (keep && co[994] !== (bytes[38] >> 4 & 1)) begin errs[994] = errs[994] + 1; bad = bad + 1; if (errs[994] <= 4) $display("  mismatch co[994] node 308 at sample %0d", samples); end
-        if (keep && co[995] !== (bytes[182] >> 3 & 1)) begin errs[995] = errs[995] + 1; bad = bad + 1; if (errs[995] <= 4) $display("  mismatch co[995] node 1459 at sample %0d", samples); end
-        if (keep && co[996] !== (bytes[87] >> 5 & 1)) begin errs[996] = errs[996] + 1; bad = bad + 1; if (errs[996] <= 4) $display("  mismatch co[996] node 701 at sample %0d", samples); end
-        if (keep && co[997] !== (bytes[139] >> 7 & 1)) begin errs[997] = errs[997] + 1; bad = bad + 1; if (errs[997] <= 4) $display("  mismatch co[997] node 1119 at sample %0d", samples); end
-        if (keep && co[998] !== (bytes[30] >> 2 & 1)) begin errs[998] = errs[998] + 1; bad = bad + 1; if (errs[998] <= 4) $display("  mismatch co[998] node 242 at sample %0d", samples); end
-        if (keep && co[999] !== (bytes[54] >> 4 & 1)) begin errs[999] = errs[999] + 1; bad = bad + 1; if (errs[999] <= 4) $display("  mismatch co[999] node 436 at sample %0d", samples); end
-        if (keep && co[1000] !== (bytes[72] >> 2 & 1)) begin errs[1000] = errs[1000] + 1; bad = bad + 1; if (errs[1000] <= 4) $display("  mismatch co[1000] node 578 at sample %0d", samples); end
-        if (keep && co[1001] !== (bytes[108] >> 7 & 1)) begin errs[1001] = errs[1001] + 1; bad = bad + 1; if (errs[1001] <= 4) $display("  mismatch co[1001] node 871 at sample %0d", samples); end
-        if (keep && co[1002] !== (bytes[146] >> 1 & 1)) begin errs[1002] = errs[1002] + 1; bad = bad + 1; if (errs[1002] <= 4) $display("  mismatch co[1002] node 1169 at sample %0d", samples); end
-        if (keep && co[1003] !== (bytes[211] >> 6 & 1)) begin errs[1003] = errs[1003] + 1; bad = bad + 1; if (errs[1003] <= 4) $display("  mismatch co[1003] node 1694 at sample %0d", samples); end
-        if (keep && co[1004] !== (bytes[213] >> 5 & 1)) begin errs[1004] = errs[1004] + 1; bad = bad + 1; if (errs[1004] <= 4) $display("  mismatch co[1004] node 1709 at sample %0d", samples); end
-        if (keep && co[1005] !== (bytes[215] >> 4 & 1)) begin errs[1005] = errs[1005] + 1; bad = bad + 1; if (errs[1005] <= 4) $display("  mismatch co[1005] node 1724 at sample %0d", samples); end
-        if (keep && co[1006] !== (bytes[64] >> 6 & 1)) begin errs[1006] = errs[1006] + 1; bad = bad + 1; if (errs[1006] <= 4) $display("  mismatch co[1006] node 518 at sample %0d", samples); end
-        if (keep && co[1007] !== (bytes[70] >> 4 & 1)) begin errs[1007] = errs[1007] + 1; bad = bad + 1; if (errs[1007] <= 4) $display("  mismatch co[1007] node 564 at sample %0d", samples); end
-        if (keep && co[1008] !== (bytes[82] >> 2 & 1)) begin errs[1008] = errs[1008] + 1; bad = bad + 1; if (errs[1008] <= 4) $display("  mismatch co[1008] node 658 at sample %0d", samples); end
-        if (keep && co[1009] !== (bytes[91] >> 5 & 1)) begin errs[1009] = errs[1009] + 1; bad = bad + 1; if (errs[1009] <= 4) $display("  mismatch co[1009] node 733 at sample %0d", samples); end
-        if (keep && co[1010] !== (bytes[95] >> 7 & 1)) begin errs[1010] = errs[1010] + 1; bad = bad + 1; if (errs[1010] <= 4) $display("  mismatch co[1010] node 767 at sample %0d", samples); end
-        if (keep && co[1011] !== (bytes[156] >> 3 & 1)) begin errs[1011] = errs[1011] + 1; bad = bad + 1; if (errs[1011] <= 4) $display("  mismatch co[1011] node 1251 at sample %0d", samples); end
-        if (keep && co[1012] !== (bytes[186] >> 3 & 1)) begin errs[1012] = errs[1012] + 1; bad = bad + 1; if (errs[1012] <= 4) $display("  mismatch co[1012] node 1491 at sample %0d", samples); end
-        if (keep && co[1013] !== (bytes[191] >> 3 & 1)) begin errs[1013] = errs[1013] + 1; bad = bad + 1; if (errs[1013] <= 4) $display("  mismatch co[1013] node 1531 at sample %0d", samples); end
-        if (keep && co[1014] !== (bytes[110] >> 4 & 1)) begin errs[1014] = errs[1014] + 1; bad = bad + 1; if (errs[1014] <= 4) $display("  mismatch co[1014] node 884 at sample %0d", samples); end
-        if (keep && co[1015] !== (bytes[183] >> 5 & 1)) begin errs[1015] = errs[1015] + 1; bad = bad + 1; if (errs[1015] <= 4) $display("  mismatch co[1015] node 1469 at sample %0d", samples); end
-        if (keep && co[1016] !== (bytes[18] >> 2 & 1)) begin errs[1016] = errs[1016] + 1; bad = bad + 1; if (errs[1016] <= 4) $display("  mismatch co[1016] node 146 at sample %0d", samples); end
-        if (keep && co[1017] !== (bytes[40] >> 6 & 1)) begin errs[1017] = errs[1017] + 1; bad = bad + 1; if (errs[1017] <= 4) $display("  mismatch co[1017] node 326 at sample %0d", samples); end
-        if (keep && co[1018] !== (bytes[103] >> 7 & 1)) begin errs[1018] = errs[1018] + 1; bad = bad + 1; if (errs[1018] <= 4) $display("  mismatch co[1018] node 831 at sample %0d", samples); end
-        if (keep && co[1019] !== (bytes[116] >> 1 & 1)) begin errs[1019] = errs[1019] + 1; bad = bad + 1; if (errs[1019] <= 4) $display("  mismatch co[1019] node 929 at sample %0d", samples); end
-        if (keep && co[1020] !== (bytes[168] >> 0 & 1)) begin errs[1020] = errs[1020] + 1; bad = bad + 1; if (errs[1020] <= 4) $display("  mismatch co[1020] node 1344 at sample %0d", samples); end
-        if (keep && co[1021] !== (bytes[199] >> 0 & 1)) begin errs[1021] = errs[1021] + 1; bad = bad + 1; if (errs[1021] <= 4) $display("  mismatch co[1021] node 1592 at sample %0d", samples); end
-        if (keep && co[1022] !== (bytes[202] >> 2 & 1)) begin errs[1022] = errs[1022] + 1; bad = bad + 1; if (errs[1022] <= 4) $display("  mismatch co[1022] node 1618 at sample %0d", samples); end
-        if (keep && co[1023] !== (bytes[206] >> 6 & 1)) begin errs[1023] = errs[1023] + 1; bad = bad + 1; if (errs[1023] <= 4) $display("  mismatch co[1023] node 1654 at sample %0d", samples); end
-        if (keep && co[1024] !== (bytes[119] >> 1 & 1)) begin errs[1024] = errs[1024] + 1; bad = bad + 1; if (errs[1024] <= 4) $display("  mismatch co[1024] node 953 at sample %0d", samples); end
-        if (keep && co[1025] !== (bytes[22] >> 1 & 1)) begin errs[1025] = errs[1025] + 1; bad = bad + 1; if (errs[1025] <= 4) $display("  mismatch co[1025] node 177 at sample %0d", samples); end
-        if (keep && co[1026] !== (bytes[46] >> 3 & 1)) begin errs[1026] = errs[1026] + 1; bad = bad + 1; if (errs[1026] <= 4) $display("  mismatch co[1026] node 371 at sample %0d", samples); end
-        if (keep && co[1027] !== (bytes[120] >> 5 & 1)) begin errs[1027] = errs[1027] + 1; bad = bad + 1; if (errs[1027] <= 4) $display("  mismatch co[1027] node 965 at sample %0d", samples); end
-        if (keep && co[1028] !== (bytes[2] >> 6 & 1)) begin errs[1028] = errs[1028] + 1; bad = bad + 1; if (errs[1028] <= 4) $display("  mismatch co[1028] node 22 at sample %0d", samples); end
-        if (keep && co[1029] !== (bytes[34] >> 2 & 1)) begin errs[1029] = errs[1029] + 1; bad = bad + 1; if (errs[1029] <= 4) $display("  mismatch co[1029] node 274 at sample %0d", samples); end
-        if (keep && co[1030] !== (bytes[81] >> 3 & 1)) begin errs[1030] = errs[1030] + 1; bad = bad + 1; if (errs[1030] <= 4) $display("  mismatch co[1030] node 651 at sample %0d", samples); end
-        if (keep && co[1031] !== (bytes[60] >> 6 & 1)) begin errs[1031] = errs[1031] + 1; bad = bad + 1; if (errs[1031] <= 4) $display("  mismatch co[1031] node 486 at sample %0d", samples); end
-        if (keep && co[1032] !== (bytes[149] >> 5 & 1)) begin errs[1032] = errs[1032] + 1; bad = bad + 1; if (errs[1032] <= 4) $display("  mismatch co[1032] node 1197 at sample %0d", samples); end
-        if (keep && co[1033] !== (bytes[66] >> 4 & 1)) begin errs[1033] = errs[1033] + 1; bad = bad + 1; if (errs[1033] <= 4) $display("  mismatch co[1033] node 532 at sample %0d", samples); end
-        if (keep && co[1034] !== (bytes[5] >> 1 & 1)) begin errs[1034] = errs[1034] + 1; bad = bad + 1; if (errs[1034] <= 4) $display("  mismatch co[1034] node 41 at sample %0d", samples); end
-        if (keep && co[1035] !== (bytes[7] >> 1 & 1)) begin errs[1035] = errs[1035] + 1; bad = bad + 1; if (errs[1035] <= 4) $display("  mismatch co[1035] node 57 at sample %0d", samples); end
-        if (keep && co[1036] !== (bytes[7] >> 3 & 1)) begin errs[1036] = errs[1036] + 1; bad = bad + 1; if (errs[1036] <= 4) $display("  mismatch co[1036] node 59 at sample %0d", samples); end
-        if (keep && co[1037] !== (bytes[12] >> 6 & 1)) begin errs[1037] = errs[1037] + 1; bad = bad + 1; if (errs[1037] <= 4) $display("  mismatch co[1037] node 102 at sample %0d", samples); end
-        if (keep && co[1038] !== (bytes[16] >> 1 & 1)) begin errs[1038] = errs[1038] + 1; bad = bad + 1; if (errs[1038] <= 4) $display("  mismatch co[1038] node 129 at sample %0d", samples); end
-        if (keep && co[1039] !== (bytes[18] >> 4 & 1)) begin errs[1039] = errs[1039] + 1; bad = bad + 1; if (errs[1039] <= 4) $display("  mismatch co[1039] node 148 at sample %0d", samples); end
-        if (keep && co[1040] !== (bytes[24] >> 3 & 1)) begin errs[1040] = errs[1040] + 1; bad = bad + 1; if (errs[1040] <= 4) $display("  mismatch co[1040] node 195 at sample %0d", samples); end
-        if (keep && co[1041] !== (bytes[26] >> 3 & 1)) begin errs[1041] = errs[1041] + 1; bad = bad + 1; if (errs[1041] <= 4) $display("  mismatch co[1041] node 211 at sample %0d", samples); end
-        if (keep && co[1042] !== (bytes[29] >> 7 & 1)) begin errs[1042] = errs[1042] + 1; bad = bad + 1; if (errs[1042] <= 4) $display("  mismatch co[1042] node 239 at sample %0d", samples); end
-        if (keep && co[1043] !== (bytes[30] >> 7 & 1)) begin errs[1043] = errs[1043] + 1; bad = bad + 1; if (errs[1043] <= 4) $display("  mismatch co[1043] node 247 at sample %0d", samples); end
-        if (keep && co[1044] !== (bytes[33] >> 4 & 1)) begin errs[1044] = errs[1044] + 1; bad = bad + 1; if (errs[1044] <= 4) $display("  mismatch co[1044] node 268 at sample %0d", samples); end
-        if (keep && co[1045] !== (bytes[35] >> 3 & 1)) begin errs[1045] = errs[1045] + 1; bad = bad + 1; if (errs[1045] <= 4) $display("  mismatch co[1045] node 283 at sample %0d", samples); end
-        if (keep && co[1046] !== (bytes[45] >> 3 & 1)) begin errs[1046] = errs[1046] + 1; bad = bad + 1; if (errs[1046] <= 4) $display("  mismatch co[1046] node 363 at sample %0d", samples); end
-        if (keep && co[1047] !== (bytes[52] >> 1 & 1)) begin errs[1047] = errs[1047] + 1; bad = bad + 1; if (errs[1047] <= 4) $display("  mismatch co[1047] node 417 at sample %0d", samples); end
-        if (keep && co[1048] !== (bytes[54] >> 3 & 1)) begin errs[1048] = errs[1048] + 1; bad = bad + 1; if (errs[1048] <= 4) $display("  mismatch co[1048] node 435 at sample %0d", samples); end
-        if (keep && co[1049] !== (bytes[54] >> 6 & 1)) begin errs[1049] = errs[1049] + 1; bad = bad + 1; if (errs[1049] <= 4) $display("  mismatch co[1049] node 438 at sample %0d", samples); end
-        if (keep && co[1050] !== (bytes[56] >> 3 & 1)) begin errs[1050] = errs[1050] + 1; bad = bad + 1; if (errs[1050] <= 4) $display("  mismatch co[1050] node 451 at sample %0d", samples); end
-        if (keep && co[1051] !== (bytes[58] >> 7 & 1)) begin errs[1051] = errs[1051] + 1; bad = bad + 1; if (errs[1051] <= 4) $display("  mismatch co[1051] node 471 at sample %0d", samples); end
-        if (keep && co[1052] !== (bytes[60] >> 2 & 1)) begin errs[1052] = errs[1052] + 1; bad = bad + 1; if (errs[1052] <= 4) $display("  mismatch co[1052] node 482 at sample %0d", samples); end
-        if (keep && co[1053] !== (bytes[71] >> 6 & 1)) begin errs[1053] = errs[1053] + 1; bad = bad + 1; if (errs[1053] <= 4) $display("  mismatch co[1053] node 574 at sample %0d", samples); end
-        if (keep && co[1054] !== (bytes[75] >> 5 & 1)) begin errs[1054] = errs[1054] + 1; bad = bad + 1; if (errs[1054] <= 4) $display("  mismatch co[1054] node 605 at sample %0d", samples); end
-        if (keep && co[1055] !== (bytes[79] >> 7 & 1)) begin errs[1055] = errs[1055] + 1; bad = bad + 1; if (errs[1055] <= 4) $display("  mismatch co[1055] node 639 at sample %0d", samples); end
-        if (keep && co[1056] !== (bytes[84] >> 4 & 1)) begin errs[1056] = errs[1056] + 1; bad = bad + 1; if (errs[1056] <= 4) $display("  mismatch co[1056] node 676 at sample %0d", samples); end
-        if (keep && co[1057] !== (bytes[92] >> 0 & 1)) begin errs[1057] = errs[1057] + 1; bad = bad + 1; if (errs[1057] <= 4) $display("  mismatch co[1057] node 736 at sample %0d", samples); end
-        if (keep && co[1058] !== (bytes[99] >> 2 & 1)) begin errs[1058] = errs[1058] + 1; bad = bad + 1; if (errs[1058] <= 4) $display("  mismatch co[1058] node 794 at sample %0d", samples); end
-        if (keep && co[1059] !== (bytes[102] >> 5 & 1)) begin errs[1059] = errs[1059] + 1; bad = bad + 1; if (errs[1059] <= 4) $display("  mismatch co[1059] node 821 at sample %0d", samples); end
-        if (keep && co[1060] !== (bytes[115] >> 1 & 1)) begin errs[1060] = errs[1060] + 1; bad = bad + 1; if (errs[1060] <= 4) $display("  mismatch co[1060] node 921 at sample %0d", samples); end
-        if (keep && co[1061] !== (bytes[117] >> 5 & 1)) begin errs[1061] = errs[1061] + 1; bad = bad + 1; if (errs[1061] <= 4) $display("  mismatch co[1061] node 941 at sample %0d", samples); end
-        if (keep && co[1062] !== (bytes[125] >> 4 & 1)) begin errs[1062] = errs[1062] + 1; bad = bad + 1; if (errs[1062] <= 4) $display("  mismatch co[1062] node 1004 at sample %0d", samples); end
-        if (keep && co[1063] !== (bytes[126] >> 7 & 1)) begin errs[1063] = errs[1063] + 1; bad = bad + 1; if (errs[1063] <= 4) $display("  mismatch co[1063] node 1015 at sample %0d", samples); end
-        if (keep && co[1064] !== (bytes[130] >> 0 & 1)) begin errs[1064] = errs[1064] + 1; bad = bad + 1; if (errs[1064] <= 4) $display("  mismatch co[1064] node 1040 at sample %0d", samples); end
-        if (keep && co[1065] !== (bytes[132] >> 2 & 1)) begin errs[1065] = errs[1065] + 1; bad = bad + 1; if (errs[1065] <= 4) $display("  mismatch co[1065] node 1058 at sample %0d", samples); end
-        if (keep && co[1066] !== (bytes[132] >> 4 & 1)) begin errs[1066] = errs[1066] + 1; bad = bad + 1; if (errs[1066] <= 4) $display("  mismatch co[1066] node 1060 at sample %0d", samples); end
-        if (keep && co[1067] !== (bytes[134] >> 0 & 1)) begin errs[1067] = errs[1067] + 1; bad = bad + 1; if (errs[1067] <= 4) $display("  mismatch co[1067] node 1072 at sample %0d", samples); end
-        if (keep && co[1068] !== (bytes[142] >> 4 & 1)) begin errs[1068] = errs[1068] + 1; bad = bad + 1; if (errs[1068] <= 4) $display("  mismatch co[1068] node 1140 at sample %0d", samples); end
-        if (keep && co[1069] !== (bytes[144] >> 0 & 1)) begin errs[1069] = errs[1069] + 1; bad = bad + 1; if (errs[1069] <= 4) $display("  mismatch co[1069] node 1152 at sample %0d", samples); end
-        if (keep && co[1070] !== (bytes[144] >> 4 & 1)) begin errs[1070] = errs[1070] + 1; bad = bad + 1; if (errs[1070] <= 4) $display("  mismatch co[1070] node 1156 at sample %0d", samples); end
-        if (keep && co[1071] !== (bytes[146] >> 4 & 1)) begin errs[1071] = errs[1071] + 1; bad = bad + 1; if (errs[1071] <= 4) $display("  mismatch co[1071] node 1172 at sample %0d", samples); end
-        if (keep && co[1072] !== (bytes[150] >> 3 & 1)) begin errs[1072] = errs[1072] + 1; bad = bad + 1; if (errs[1072] <= 4) $display("  mismatch co[1072] node 1203 at sample %0d", samples); end
-        if (keep && co[1073] !== (bytes[165] >> 2 & 1)) begin errs[1073] = errs[1073] + 1; bad = bad + 1; if (errs[1073] <= 4) $display("  mismatch co[1073] node 1322 at sample %0d", samples); end
-        if (keep && co[1074] !== (bytes[167] >> 4 & 1)) begin errs[1074] = errs[1074] + 1; bad = bad + 1; if (errs[1074] <= 4) $display("  mismatch co[1074] node 1340 at sample %0d", samples); end
-        if (keep && co[1075] !== (bytes[168] >> 4 & 1)) begin errs[1075] = errs[1075] + 1; bad = bad + 1; if (errs[1075] <= 4) $display("  mismatch co[1075] node 1348 at sample %0d", samples); end
-        if (keep && co[1076] !== (bytes[170] >> 6 & 1)) begin errs[1076] = errs[1076] + 1; bad = bad + 1; if (errs[1076] <= 4) $display("  mismatch co[1076] node 1366 at sample %0d", samples); end
-        if (keep && co[1077] !== (bytes[170] >> 7 & 1)) begin errs[1077] = errs[1077] + 1; bad = bad + 1; if (errs[1077] <= 4) $display("  mismatch co[1077] node 1367 at sample %0d", samples); end
-        if (keep && co[1078] !== (bytes[175] >> 7 & 1)) begin errs[1078] = errs[1078] + 1; bad = bad + 1; if (errs[1078] <= 4) $display("  mismatch co[1078] node 1407 at sample %0d", samples); end
-        if (keep && co[1079] !== (bytes[177] >> 6 & 1)) begin errs[1079] = errs[1079] + 1; bad = bad + 1; if (errs[1079] <= 4) $display("  mismatch co[1079] node 1422 at sample %0d", samples); end
-        if (keep && co[1080] !== (bytes[180] >> 3 & 1)) begin errs[1080] = errs[1080] + 1; bad = bad + 1; if (errs[1080] <= 4) $display("  mismatch co[1080] node 1443 at sample %0d", samples); end
-        if (keep && co[1081] !== (bytes[181] >> 6 & 1)) begin errs[1081] = errs[1081] + 1; bad = bad + 1; if (errs[1081] <= 4) $display("  mismatch co[1081] node 1454 at sample %0d", samples); end
-        if (keep && co[1082] !== (bytes[183] >> 4 & 1)) begin errs[1082] = errs[1082] + 1; bad = bad + 1; if (errs[1082] <= 4) $display("  mismatch co[1082] node 1468 at sample %0d", samples); end
-        if (keep && co[1083] !== (bytes[184] >> 7 & 1)) begin errs[1083] = errs[1083] + 1; bad = bad + 1; if (errs[1083] <= 4) $display("  mismatch co[1083] node 1479 at sample %0d", samples); end
-        if (keep && co[1084] !== (bytes[192] >> 0 & 1)) begin errs[1084] = errs[1084] + 1; bad = bad + 1; if (errs[1084] <= 4) $display("  mismatch co[1084] node 1536 at sample %0d", samples); end
-        if (keep && co[1085] !== (bytes[193] >> 3 & 1)) begin errs[1085] = errs[1085] + 1; bad = bad + 1; if (errs[1085] <= 4) $display("  mismatch co[1085] node 1547 at sample %0d", samples); end
-        if (keep && co[1086] !== (bytes[194] >> 2 & 1)) begin errs[1086] = errs[1086] + 1; bad = bad + 1; if (errs[1086] <= 4) $display("  mismatch co[1086] node 1554 at sample %0d", samples); end
-        if (keep && co[1087] !== (bytes[194] >> 6 & 1)) begin errs[1087] = errs[1087] + 1; bad = bad + 1; if (errs[1087] <= 4) $display("  mismatch co[1087] node 1558 at sample %0d", samples); end
-        if (keep && co[1088] !== (bytes[195] >> 4 & 1)) begin errs[1088] = errs[1088] + 1; bad = bad + 1; if (errs[1088] <= 4) $display("  mismatch co[1088] node 1564 at sample %0d", samples); end
-        if (keep && co[1089] !== (bytes[197] >> 7 & 1)) begin errs[1089] = errs[1089] + 1; bad = bad + 1; if (errs[1089] <= 4) $display("  mismatch co[1089] node 1583 at sample %0d", samples); end
-        if (keep && co[1090] !== (bytes[207] >> 0 & 1)) begin errs[1090] = errs[1090] + 1; bad = bad + 1; if (errs[1090] <= 4) $display("  mismatch co[1090] node 1656 at sample %0d", samples); end
-        if (keep && co[1091] !== (bytes[208] >> 2 & 1)) begin errs[1091] = errs[1091] + 1; bad = bad + 1; if (errs[1091] <= 4) $display("  mismatch co[1091] node 1666 at sample %0d", samples); end
-        if (keep && co[1092] !== (bytes[210] >> 6 & 1)) begin errs[1092] = errs[1092] + 1; bad = bad + 1; if (errs[1092] <= 4) $display("  mismatch co[1092] node 1686 at sample %0d", samples); end
-        if (keep && co[1093] !== (bytes[212] >> 0 & 1)) begin errs[1093] = errs[1093] + 1; bad = bad + 1; if (errs[1093] <= 4) $display("  mismatch co[1093] node 1696 at sample %0d", samples); end
-        if (keep && co[1094] !== (bytes[212] >> 4 & 1)) begin errs[1094] = errs[1094] + 1; bad = bad + 1; if (errs[1094] <= 4) $display("  mismatch co[1094] node 1700 at sample %0d", samples); end
-        if (keep && co[1095] !== (bytes[212] >> 7 & 1)) begin errs[1095] = errs[1095] + 1; bad = bad + 1; if (errs[1095] <= 4) $display("  mismatch co[1095] node 1703 at sample %0d", samples); end
+        if (keep && co[881] !== (bytes[18] >> 0 & 1)) begin errs[881] = errs[881] + 1; bad = bad + 1; if (errs[881] <= 4) $display("  mismatch co[881] node 144 at sample %0d", samples); end
+        if (keep && co[882] !== (bytes[21] >> 5 & 1)) begin errs[882] = errs[882] + 1; bad = bad + 1; if (errs[882] <= 4) $display("  mismatch co[882] node 173 at sample %0d", samples); end
+        if (keep && co[883] !== (bytes[36] >> 2 & 1)) begin errs[883] = errs[883] + 1; bad = bad + 1; if (errs[883] <= 4) $display("  mismatch co[883] node 290 at sample %0d", samples); end
+        if (keep && co[884] !== (bytes[51] >> 3 & 1)) begin errs[884] = errs[884] + 1; bad = bad + 1; if (errs[884] <= 4) $display("  mismatch co[884] node 411 at sample %0d", samples); end
+        if (keep && co[885] !== (bytes[62] >> 1 & 1)) begin errs[885] = errs[885] + 1; bad = bad + 1; if (errs[885] <= 4) $display("  mismatch co[885] node 497 at sample %0d", samples); end
+        if (keep && co[886] !== (bytes[67] >> 6 & 1)) begin errs[886] = errs[886] + 1; bad = bad + 1; if (errs[886] <= 4) $display("  mismatch co[886] node 542 at sample %0d", samples); end
+        if (keep && co[887] !== (bytes[70] >> 3 & 1)) begin errs[887] = errs[887] + 1; bad = bad + 1; if (errs[887] <= 4) $display("  mismatch co[887] node 563 at sample %0d", samples); end
+        if (keep && co[888] !== (bytes[93] >> 5 & 1)) begin errs[888] = errs[888] + 1; bad = bad + 1; if (errs[888] <= 4) $display("  mismatch co[888] node 749 at sample %0d", samples); end
+        if (keep && co[889] !== (bytes[113] >> 4 & 1)) begin errs[889] = errs[889] + 1; bad = bad + 1; if (errs[889] <= 4) $display("  mismatch co[889] node 908 at sample %0d", samples); end
+        if (keep && co[890] !== (bytes[114] >> 3 & 1)) begin errs[890] = errs[890] + 1; bad = bad + 1; if (errs[890] <= 4) $display("  mismatch co[890] node 915 at sample %0d", samples); end
+        if (keep && co[891] !== (bytes[140] >> 7 & 1)) begin errs[891] = errs[891] + 1; bad = bad + 1; if (errs[891] <= 4) $display("  mismatch co[891] node 1127 at sample %0d", samples); end
+        if (keep && co[892] !== (bytes[150] >> 7 & 1)) begin errs[892] = errs[892] + 1; bad = bad + 1; if (errs[892] <= 4) $display("  mismatch co[892] node 1207 at sample %0d", samples); end
+        if (keep && co[893] !== (bytes[151] >> 0 & 1)) begin errs[893] = errs[893] + 1; bad = bad + 1; if (errs[893] <= 4) $display("  mismatch co[893] node 1208 at sample %0d", samples); end
+        if (keep && co[894] !== (bytes[157] >> 5 & 1)) begin errs[894] = errs[894] + 1; bad = bad + 1; if (errs[894] <= 4) $display("  mismatch co[894] node 1261 at sample %0d", samples); end
+        if (keep && co[895] !== (bytes[164] >> 5 & 1)) begin errs[895] = errs[895] + 1; bad = bad + 1; if (errs[895] <= 4) $display("  mismatch co[895] node 1317 at sample %0d", samples); end
+        if (keep && co[896] !== (bytes[170] >> 1 & 1)) begin errs[896] = errs[896] + 1; bad = bad + 1; if (errs[896] <= 4) $display("  mismatch co[896] node 1361 at sample %0d", samples); end
+        if (keep && co[897] !== (bytes[170] >> 3 & 1)) begin errs[897] = errs[897] + 1; bad = bad + 1; if (errs[897] <= 4) $display("  mismatch co[897] node 1363 at sample %0d", samples); end
+        if (keep && co[898] !== (bytes[182] >> 5 & 1)) begin errs[898] = errs[898] + 1; bad = bad + 1; if (errs[898] <= 4) $display("  mismatch co[898] node 1461 at sample %0d", samples); end
+        if (keep && co[899] !== (bytes[207] >> 7 & 1)) begin errs[899] = errs[899] + 1; bad = bad + 1; if (errs[899] <= 4) $display("  mismatch co[899] node 1663 at sample %0d", samples); end
+        if (keep && co[900] !== (bytes[212] >> 5 & 1)) begin errs[900] = errs[900] + 1; bad = bad + 1; if (errs[900] <= 4) $display("  mismatch co[900] node 1701 at sample %0d", samples); end
+        if (keep && co[901] !== (bytes[39] >> 2 & 1)) begin errs[901] = errs[901] + 1; bad = bad + 1; if (errs[901] <= 4) $display("  mismatch co[901] node 314 at sample %0d", samples); end
+        if (keep && co[902] !== (bytes[41] >> 3 & 1)) begin errs[902] = errs[902] + 1; bad = bad + 1; if (errs[902] <= 4) $display("  mismatch co[902] node 331 at sample %0d", samples); end
+        if (keep && co[903] !== (bytes[50] >> 1 & 1)) begin errs[903] = errs[903] + 1; bad = bad + 1; if (errs[903] <= 4) $display("  mismatch co[903] node 401 at sample %0d", samples); end
+        if (keep && co[904] !== (bytes[75] >> 6 & 1)) begin errs[904] = errs[904] + 1; bad = bad + 1; if (errs[904] <= 4) $display("  mismatch co[904] node 606 at sample %0d", samples); end
+        if (keep && co[905] !== (bytes[95] >> 5 & 1)) begin errs[905] = errs[905] + 1; bad = bad + 1; if (errs[905] <= 4) $display("  mismatch co[905] node 765 at sample %0d", samples); end
+        if (keep && co[906] !== (bytes[109] >> 0 & 1)) begin errs[906] = errs[906] + 1; bad = bad + 1; if (errs[906] <= 4) $display("  mismatch co[906] node 872 at sample %0d", samples); end
+        if (keep && co[907] !== (bytes[176] >> 6 & 1)) begin errs[907] = errs[907] + 1; bad = bad + 1; if (errs[907] <= 4) $display("  mismatch co[907] node 1414 at sample %0d", samples); end
+        if (keep && co[908] !== (bytes[204] >> 5 & 1)) begin errs[908] = errs[908] + 1; bad = bad + 1; if (errs[908] <= 4) $display("  mismatch co[908] node 1637 at sample %0d", samples); end
+        if (keep && co[909] !== (bytes[15] >> 3 & 1)) begin errs[909] = errs[909] + 1; bad = bad + 1; if (errs[909] <= 4) $display("  mismatch co[909] node 123 at sample %0d", samples); end
+        if (keep && co[910] !== (bytes[21] >> 0 & 1)) begin errs[910] = errs[910] + 1; bad = bad + 1; if (errs[910] <= 4) $display("  mismatch co[910] node 168 at sample %0d", samples); end
+        if (keep && co[911] !== (bytes[26] >> 4 & 1)) begin errs[911] = errs[911] + 1; bad = bad + 1; if (errs[911] <= 4) $display("  mismatch co[911] node 212 at sample %0d", samples); end
+        if (keep && co[912] !== (bytes[30] >> 0 & 1)) begin errs[912] = errs[912] + 1; bad = bad + 1; if (errs[912] <= 4) $display("  mismatch co[912] node 240 at sample %0d", samples); end
+        if (keep && co[913] !== (bytes[31] >> 6 & 1)) begin errs[913] = errs[913] + 1; bad = bad + 1; if (errs[913] <= 4) $display("  mismatch co[913] node 254 at sample %0d", samples); end
+        if (keep && co[914] !== (bytes[48] >> 7 & 1)) begin errs[914] = errs[914] + 1; bad = bad + 1; if (errs[914] <= 4) $display("  mismatch co[914] node 391 at sample %0d", samples); end
+        if (keep && co[915] !== (bytes[58] >> 0 & 1)) begin errs[915] = errs[915] + 1; bad = bad + 1; if (errs[915] <= 4) $display("  mismatch co[915] node 464 at sample %0d", samples); end
+        if (keep && co[916] !== (bytes[61] >> 6 & 1)) begin errs[916] = errs[916] + 1; bad = bad + 1; if (errs[916] <= 4) $display("  mismatch co[916] node 494 at sample %0d", samples); end
+        if (keep && co[917] !== (bytes[108] >> 6 & 1)) begin errs[917] = errs[917] + 1; bad = bad + 1; if (errs[917] <= 4) $display("  mismatch co[917] node 870 at sample %0d", samples); end
+        if (keep && co[918] !== (bytes[110] >> 0 & 1)) begin errs[918] = errs[918] + 1; bad = bad + 1; if (errs[918] <= 4) $display("  mismatch co[918] node 880 at sample %0d", samples); end
+        if (keep && co[919] !== (bytes[110] >> 3 & 1)) begin errs[919] = errs[919] + 1; bad = bad + 1; if (errs[919] <= 4) $display("  mismatch co[919] node 883 at sample %0d", samples); end
+        if (keep && co[920] !== (bytes[116] >> 7 & 1)) begin errs[920] = errs[920] + 1; bad = bad + 1; if (errs[920] <= 4) $display("  mismatch co[920] node 935 at sample %0d", samples); end
+        if (keep && co[921] !== (bytes[127] >> 0 & 1)) begin errs[921] = errs[921] + 1; bad = bad + 1; if (errs[921] <= 4) $display("  mismatch co[921] node 1016 at sample %0d", samples); end
+        if (keep && co[922] !== (bytes[130] >> 6 & 1)) begin errs[922] = errs[922] + 1; bad = bad + 1; if (errs[922] <= 4) $display("  mismatch co[922] node 1046 at sample %0d", samples); end
+        if (keep && co[923] !== (bytes[133] >> 2 & 1)) begin errs[923] = errs[923] + 1; bad = bad + 1; if (errs[923] <= 4) $display("  mismatch co[923] node 1066 at sample %0d", samples); end
+        if (keep && co[924] !== (bytes[136] >> 6 & 1)) begin errs[924] = errs[924] + 1; bad = bad + 1; if (errs[924] <= 4) $display("  mismatch co[924] node 1094 at sample %0d", samples); end
+        if (keep && co[925] !== (bytes[139] >> 4 & 1)) begin errs[925] = errs[925] + 1; bad = bad + 1; if (errs[925] <= 4) $display("  mismatch co[925] node 1116 at sample %0d", samples); end
+        if (keep && co[926] !== (bytes[158] >> 3 & 1)) begin errs[926] = errs[926] + 1; bad = bad + 1; if (errs[926] <= 4) $display("  mismatch co[926] node 1267 at sample %0d", samples); end
+        if (keep && co[927] !== (bytes[163] >> 2 & 1)) begin errs[927] = errs[927] + 1; bad = bad + 1; if (errs[927] <= 4) $display("  mismatch co[927] node 1306 at sample %0d", samples); end
+        if (keep && co[928] !== (bytes[188] >> 3 & 1)) begin errs[928] = errs[928] + 1; bad = bad + 1; if (errs[928] <= 4) $display("  mismatch co[928] node 1507 at sample %0d", samples); end
+        if (keep && co[929] !== (bytes[189] >> 7 & 1)) begin errs[929] = errs[929] + 1; bad = bad + 1; if (errs[929] <= 4) $display("  mismatch co[929] node 1519 at sample %0d", samples); end
+        if (keep && co[930] !== (bytes[193] >> 4 & 1)) begin errs[930] = errs[930] + 1; bad = bad + 1; if (errs[930] <= 4) $display("  mismatch co[930] node 1548 at sample %0d", samples); end
+        if (keep && co[931] !== (bytes[199] >> 5 & 1)) begin errs[931] = errs[931] + 1; bad = bad + 1; if (errs[931] <= 4) $display("  mismatch co[931] node 1597 at sample %0d", samples); end
+        if (keep && co[932] !== (bytes[208] >> 4 & 1)) begin errs[932] = errs[932] + 1; bad = bad + 1; if (errs[932] <= 4) $display("  mismatch co[932] node 1668 at sample %0d", samples); end
+        if (keep && co[933] !== (bytes[17] >> 7 & 1)) begin errs[933] = errs[933] + 1; bad = bad + 1; if (errs[933] <= 4) $display("  mismatch co[933] node 143 at sample %0d", samples); end
+        if (keep && co[934] !== (bytes[19] >> 3 & 1)) begin errs[934] = errs[934] + 1; bad = bad + 1; if (errs[934] <= 4) $display("  mismatch co[934] node 155 at sample %0d", samples); end
+        if (keep && co[935] !== (bytes[42] >> 0 & 1)) begin errs[935] = errs[935] + 1; bad = bad + 1; if (errs[935] <= 4) $display("  mismatch co[935] node 336 at sample %0d", samples); end
+        if (keep && co[936] !== (bytes[43] >> 6 & 1)) begin errs[936] = errs[936] + 1; bad = bad + 1; if (errs[936] <= 4) $display("  mismatch co[936] node 350 at sample %0d", samples); end
+        if (keep && co[937] !== (bytes[50] >> 4 & 1)) begin errs[937] = errs[937] + 1; bad = bad + 1; if (errs[937] <= 4) $display("  mismatch co[937] node 404 at sample %0d", samples); end
+        if (keep && co[938] !== (bytes[81] >> 1 & 1)) begin errs[938] = errs[938] + 1; bad = bad + 1; if (errs[938] <= 4) $display("  mismatch co[938] node 649 at sample %0d", samples); end
+        if (keep && co[939] !== (bytes[85] >> 1 & 1)) begin errs[939] = errs[939] + 1; bad = bad + 1; if (errs[939] <= 4) $display("  mismatch co[939] node 681 at sample %0d", samples); end
+        if (keep && co[940] !== (bytes[105] >> 1 & 1)) begin errs[940] = errs[940] + 1; bad = bad + 1; if (errs[940] <= 4) $display("  mismatch co[940] node 841 at sample %0d", samples); end
+        if (keep && co[941] !== (bytes[132] >> 7 & 1)) begin errs[941] = errs[941] + 1; bad = bad + 1; if (errs[941] <= 4) $display("  mismatch co[941] node 1063 at sample %0d", samples); end
+        if (keep && co[942] !== (bytes[135] >> 4 & 1)) begin errs[942] = errs[942] + 1; bad = bad + 1; if (errs[942] <= 4) $display("  mismatch co[942] node 1084 at sample %0d", samples); end
+        if (keep && co[943] !== (bytes[164] >> 6 & 1)) begin errs[943] = errs[943] + 1; bad = bad + 1; if (errs[943] <= 4) $display("  mismatch co[943] node 1318 at sample %0d", samples); end
+        if (keep && co[944] !== (bytes[174] >> 6 & 1)) begin errs[944] = errs[944] + 1; bad = bad + 1; if (errs[944] <= 4) $display("  mismatch co[944] node 1398 at sample %0d", samples); end
+        if (keep && co[945] !== (bytes[203] >> 4 & 1)) begin errs[945] = errs[945] + 1; bad = bad + 1; if (errs[945] <= 4) $display("  mismatch co[945] node 1628 at sample %0d", samples); end
+        if (keep && co[946] !== (bytes[204] >> 0 & 1)) begin errs[946] = errs[946] + 1; bad = bad + 1; if (errs[946] <= 4) $display("  mismatch co[946] node 1632 at sample %0d", samples); end
+        if (keep && co[947] !== (bytes[211] >> 3 & 1)) begin errs[947] = errs[947] + 1; bad = bad + 1; if (errs[947] <= 4) $display("  mismatch co[947] node 1691 at sample %0d", samples); end
+        if (keep && co[948] !== (bytes[85] >> 7 & 1)) begin errs[948] = errs[948] + 1; bad = bad + 1; if (errs[948] <= 4) $display("  mismatch co[948] node 687 at sample %0d", samples); end
+        if (keep && co[949] !== (bytes[9] >> 5 & 1)) begin errs[949] = errs[949] + 1; bad = bad + 1; if (errs[949] <= 4) $display("  mismatch co[949] node 77 at sample %0d", samples); end
+        if (keep && co[950] !== (bytes[180] >> 4 & 1)) begin errs[950] = errs[950] + 1; bad = bad + 1; if (errs[950] <= 4) $display("  mismatch co[950] node 1444 at sample %0d", samples); end
+        if (keep && co[951] !== (bytes[177] >> 5 & 1)) begin errs[951] = errs[951] + 1; bad = bad + 1; if (errs[951] <= 4) $display("  mismatch co[951] node 1421 at sample %0d", samples); end
+        if (keep && co[952] !== (bytes[32] >> 7 & 1)) begin errs[952] = errs[952] + 1; bad = bad + 1; if (errs[952] <= 4) $display("  mismatch co[952] node 263 at sample %0d", samples); end
+        if (keep && co[953] !== (bytes[56] >> 2 & 1)) begin errs[953] = errs[953] + 1; bad = bad + 1; if (errs[953] <= 4) $display("  mismatch co[953] node 450 at sample %0d", samples); end
+        if (keep && co[954] !== (bytes[84] >> 7 & 1)) begin errs[954] = errs[954] + 1; bad = bad + 1; if (errs[954] <= 4) $display("  mismatch co[954] node 679 at sample %0d", samples); end
+        if (keep && co[955] !== (bytes[126] >> 1 & 1)) begin errs[955] = errs[955] + 1; bad = bad + 1; if (errs[955] <= 4) $display("  mismatch co[955] node 1009 at sample %0d", samples); end
+        if (keep && co[956] !== (bytes[184] >> 3 & 1)) begin errs[956] = errs[956] + 1; bad = bad + 1; if (errs[956] <= 4) $display("  mismatch co[956] node 1475 at sample %0d", samples); end
+        if (keep && co[957] !== (bytes[186] >> 6 & 1)) begin errs[957] = errs[957] + 1; bad = bad + 1; if (errs[957] <= 4) $display("  mismatch co[957] node 1494 at sample %0d", samples); end
+        if (keep && co[958] !== (bytes[3] >> 3 & 1)) begin errs[958] = errs[958] + 1; bad = bad + 1; if (errs[958] <= 4) $display("  mismatch co[958] node 27 at sample %0d", samples); end
+        if (keep && co[959] !== (bytes[17] >> 5 & 1)) begin errs[959] = errs[959] + 1; bad = bad + 1; if (errs[959] <= 4) $display("  mismatch co[959] node 141 at sample %0d", samples); end
+        if (keep && co[960] !== (bytes[26] >> 1 & 1)) begin errs[960] = errs[960] + 1; bad = bad + 1; if (errs[960] <= 4) $display("  mismatch co[960] node 209 at sample %0d", samples); end
+        if (keep && co[961] !== (bytes[81] >> 4 & 1)) begin errs[961] = errs[961] + 1; bad = bad + 1; if (errs[961] <= 4) $display("  mismatch co[961] node 652 at sample %0d", samples); end
+        if (keep && co[962] !== (bytes[150] >> 6 & 1)) begin errs[962] = errs[962] + 1; bad = bad + 1; if (errs[962] <= 4) $display("  mismatch co[962] node 1206 at sample %0d", samples); end
+        if (keep && co[963] !== (bytes[162] >> 5 & 1)) begin errs[963] = errs[963] + 1; bad = bad + 1; if (errs[963] <= 4) $display("  mismatch co[963] node 1301 at sample %0d", samples); end
+        if (keep && co[964] !== (bytes[187] >> 0 & 1)) begin errs[964] = errs[964] + 1; bad = bad + 1; if (errs[964] <= 4) $display("  mismatch co[964] node 1496 at sample %0d", samples); end
+        if (keep && co[965] !== (bytes[215] >> 2 & 1)) begin errs[965] = errs[965] + 1; bad = bad + 1; if (errs[965] <= 4) $display("  mismatch co[965] node 1722 at sample %0d", samples); end
+        if (keep && co[966] !== (bytes[0] >> 3 & 1)) begin errs[966] = errs[966] + 1; bad = bad + 1; if (errs[966] <= 4) $display("  mismatch co[966] node 3 at sample %0d", samples); end
+        if (keep && co[967] !== (bytes[35] >> 0 & 1)) begin errs[967] = errs[967] + 1; bad = bad + 1; if (errs[967] <= 4) $display("  mismatch co[967] node 280 at sample %0d", samples); end
+        if (keep && co[968] !== (bytes[41] >> 4 & 1)) begin errs[968] = errs[968] + 1; bad = bad + 1; if (errs[968] <= 4) $display("  mismatch co[968] node 332 at sample %0d", samples); end
+        if (keep && co[969] !== (bytes[77] >> 2 & 1)) begin errs[969] = errs[969] + 1; bad = bad + 1; if (errs[969] <= 4) $display("  mismatch co[969] node 618 at sample %0d", samples); end
+        if (keep && co[970] !== (bytes[86] >> 6 & 1)) begin errs[970] = errs[970] + 1; bad = bad + 1; if (errs[970] <= 4) $display("  mismatch co[970] node 694 at sample %0d", samples); end
+        if (keep && co[971] !== (bytes[90] >> 1 & 1)) begin errs[971] = errs[971] + 1; bad = bad + 1; if (errs[971] <= 4) $display("  mismatch co[971] node 721 at sample %0d", samples); end
+        if (keep && co[972] !== (bytes[124] >> 6 & 1)) begin errs[972] = errs[972] + 1; bad = bad + 1; if (errs[972] <= 4) $display("  mismatch co[972] node 998 at sample %0d", samples); end
+        if (keep && co[973] !== (bytes[173] >> 5 & 1)) begin errs[973] = errs[973] + 1; bad = bad + 1; if (errs[973] <= 4) $display("  mismatch co[973] node 1389 at sample %0d", samples); end
+        if (keep && co[974] !== (bytes[9] >> 0 & 1)) begin errs[974] = errs[974] + 1; bad = bad + 1; if (errs[974] <= 4) $display("  mismatch co[974] node 72 at sample %0d", samples); end
+        if (keep && co[975] !== (bytes[26] >> 0 & 1)) begin errs[975] = errs[975] + 1; bad = bad + 1; if (errs[975] <= 4) $display("  mismatch co[975] node 208 at sample %0d", samples); end
+        if (keep && co[976] !== (bytes[60] >> 1 & 1)) begin errs[976] = errs[976] + 1; bad = bad + 1; if (errs[976] <= 4) $display("  mismatch co[976] node 481 at sample %0d", samples); end
+        if (keep && co[977] !== (bytes[61] >> 0 & 1)) begin errs[977] = errs[977] + 1; bad = bad + 1; if (errs[977] <= 4) $display("  mismatch co[977] node 488 at sample %0d", samples); end
+        if (keep && co[978] !== (bytes[90] >> 3 & 1)) begin errs[978] = errs[978] + 1; bad = bad + 1; if (errs[978] <= 4) $display("  mismatch co[978] node 723 at sample %0d", samples); end
+        if (keep && co[979] !== (bytes[122] >> 0 & 1)) begin errs[979] = errs[979] + 1; bad = bad + 1; if (errs[979] <= 4) $display("  mismatch co[979] node 976 at sample %0d", samples); end
+        if (keep && co[980] !== (bytes[182] >> 2 & 1)) begin errs[980] = errs[980] + 1; bad = bad + 1; if (errs[980] <= 4) $display("  mismatch co[980] node 1458 at sample %0d", samples); end
+        if (keep && co[981] !== (bytes[205] >> 7 & 1)) begin errs[981] = errs[981] + 1; bad = bad + 1; if (errs[981] <= 4) $display("  mismatch co[981] node 1647 at sample %0d", samples); end
+        if (keep && co[982] !== (bytes[171] >> 2 & 1)) begin errs[982] = errs[982] + 1; bad = bad + 1; if (errs[982] <= 4) $display("  mismatch co[982] node 1370 at sample %0d", samples); end
+        if (keep && co[983] !== (bytes[43] >> 7 & 1)) begin errs[983] = errs[983] + 1; bad = bad + 1; if (errs[983] <= 4) $display("  mismatch co[983] node 351 at sample %0d", samples); end
+        if (keep && co[984] !== (bytes[52] >> 7 & 1)) begin errs[984] = errs[984] + 1; bad = bad + 1; if (errs[984] <= 4) $display("  mismatch co[984] node 423 at sample %0d", samples); end
+        if (keep && co[985] !== (bytes[57] >> 2 & 1)) begin errs[985] = errs[985] + 1; bad = bad + 1; if (errs[985] <= 4) $display("  mismatch co[985] node 458 at sample %0d", samples); end
+        if (keep && co[986] !== (bytes[59] >> 6 & 1)) begin errs[986] = errs[986] + 1; bad = bad + 1; if (errs[986] <= 4) $display("  mismatch co[986] node 478 at sample %0d", samples); end
+        if (keep && co[987] !== (bytes[72] >> 7 & 1)) begin errs[987] = errs[987] + 1; bad = bad + 1; if (errs[987] <= 4) $display("  mismatch co[987] node 583 at sample %0d", samples); end
+        if (keep && co[988] !== (bytes[78] >> 0 & 1)) begin errs[988] = errs[988] + 1; bad = bad + 1; if (errs[988] <= 4) $display("  mismatch co[988] node 624 at sample %0d", samples); end
+        if (keep && co[989] !== (bytes[172] >> 7 & 1)) begin errs[989] = errs[989] + 1; bad = bad + 1; if (errs[989] <= 4) $display("  mismatch co[989] node 1383 at sample %0d", samples); end
+        if (keep && co[990] !== (bytes[202] >> 5 & 1)) begin errs[990] = errs[990] + 1; bad = bad + 1; if (errs[990] <= 4) $display("  mismatch co[990] node 1621 at sample %0d", samples); end
+        if (keep && co[991] !== (bytes[54] >> 7 & 1)) begin errs[991] = errs[991] + 1; bad = bad + 1; if (errs[991] <= 4) $display("  mismatch co[991] node 439 at sample %0d", samples); end
+        if (keep && co[992] !== (bytes[190] >> 5 & 1)) begin errs[992] = errs[992] + 1; bad = bad + 1; if (errs[992] <= 4) $display("  mismatch co[992] node 1525 at sample %0d", samples); end
+        if (keep && co[993] !== (bytes[38] >> 4 & 1)) begin errs[993] = errs[993] + 1; bad = bad + 1; if (errs[993] <= 4) $display("  mismatch co[993] node 308 at sample %0d", samples); end
+        if (keep && co[994] !== (bytes[182] >> 3 & 1)) begin errs[994] = errs[994] + 1; bad = bad + 1; if (errs[994] <= 4) $display("  mismatch co[994] node 1459 at sample %0d", samples); end
+        if (keep && co[995] !== (bytes[87] >> 5 & 1)) begin errs[995] = errs[995] + 1; bad = bad + 1; if (errs[995] <= 4) $display("  mismatch co[995] node 701 at sample %0d", samples); end
+        if (keep && co[996] !== (bytes[139] >> 7 & 1)) begin errs[996] = errs[996] + 1; bad = bad + 1; if (errs[996] <= 4) $display("  mismatch co[996] node 1119 at sample %0d", samples); end
+        if (keep && co[997] !== (bytes[30] >> 2 & 1)) begin errs[997] = errs[997] + 1; bad = bad + 1; if (errs[997] <= 4) $display("  mismatch co[997] node 242 at sample %0d", samples); end
+        if (keep && co[998] !== (bytes[54] >> 4 & 1)) begin errs[998] = errs[998] + 1; bad = bad + 1; if (errs[998] <= 4) $display("  mismatch co[998] node 436 at sample %0d", samples); end
+        if (keep && co[999] !== (bytes[72] >> 2 & 1)) begin errs[999] = errs[999] + 1; bad = bad + 1; if (errs[999] <= 4) $display("  mismatch co[999] node 578 at sample %0d", samples); end
+        if (keep && co[1000] !== (bytes[108] >> 7 & 1)) begin errs[1000] = errs[1000] + 1; bad = bad + 1; if (errs[1000] <= 4) $display("  mismatch co[1000] node 871 at sample %0d", samples); end
+        if (keep && co[1001] !== (bytes[146] >> 1 & 1)) begin errs[1001] = errs[1001] + 1; bad = bad + 1; if (errs[1001] <= 4) $display("  mismatch co[1001] node 1169 at sample %0d", samples); end
+        if (keep && co[1002] !== (bytes[211] >> 6 & 1)) begin errs[1002] = errs[1002] + 1; bad = bad + 1; if (errs[1002] <= 4) $display("  mismatch co[1002] node 1694 at sample %0d", samples); end
+        if (keep && co[1003] !== (bytes[213] >> 5 & 1)) begin errs[1003] = errs[1003] + 1; bad = bad + 1; if (errs[1003] <= 4) $display("  mismatch co[1003] node 1709 at sample %0d", samples); end
+        if (keep && co[1004] !== (bytes[215] >> 4 & 1)) begin errs[1004] = errs[1004] + 1; bad = bad + 1; if (errs[1004] <= 4) $display("  mismatch co[1004] node 1724 at sample %0d", samples); end
+        if (keep && co[1005] !== (bytes[64] >> 6 & 1)) begin errs[1005] = errs[1005] + 1; bad = bad + 1; if (errs[1005] <= 4) $display("  mismatch co[1005] node 518 at sample %0d", samples); end
+        if (keep && co[1006] !== (bytes[70] >> 4 & 1)) begin errs[1006] = errs[1006] + 1; bad = bad + 1; if (errs[1006] <= 4) $display("  mismatch co[1006] node 564 at sample %0d", samples); end
+        if (keep && co[1007] !== (bytes[82] >> 2 & 1)) begin errs[1007] = errs[1007] + 1; bad = bad + 1; if (errs[1007] <= 4) $display("  mismatch co[1007] node 658 at sample %0d", samples); end
+        if (keep && co[1008] !== (bytes[91] >> 5 & 1)) begin errs[1008] = errs[1008] + 1; bad = bad + 1; if (errs[1008] <= 4) $display("  mismatch co[1008] node 733 at sample %0d", samples); end
+        if (keep && co[1009] !== (bytes[95] >> 7 & 1)) begin errs[1009] = errs[1009] + 1; bad = bad + 1; if (errs[1009] <= 4) $display("  mismatch co[1009] node 767 at sample %0d", samples); end
+        if (keep && co[1010] !== (bytes[156] >> 3 & 1)) begin errs[1010] = errs[1010] + 1; bad = bad + 1; if (errs[1010] <= 4) $display("  mismatch co[1010] node 1251 at sample %0d", samples); end
+        if (keep && co[1011] !== (bytes[186] >> 3 & 1)) begin errs[1011] = errs[1011] + 1; bad = bad + 1; if (errs[1011] <= 4) $display("  mismatch co[1011] node 1491 at sample %0d", samples); end
+        if (keep && co[1012] !== (bytes[191] >> 3 & 1)) begin errs[1012] = errs[1012] + 1; bad = bad + 1; if (errs[1012] <= 4) $display("  mismatch co[1012] node 1531 at sample %0d", samples); end
+        if (keep && co[1013] !== (bytes[110] >> 4 & 1)) begin errs[1013] = errs[1013] + 1; bad = bad + 1; if (errs[1013] <= 4) $display("  mismatch co[1013] node 884 at sample %0d", samples); end
+        if (keep && co[1014] !== (bytes[183] >> 5 & 1)) begin errs[1014] = errs[1014] + 1; bad = bad + 1; if (errs[1014] <= 4) $display("  mismatch co[1014] node 1469 at sample %0d", samples); end
+        if (keep && co[1015] !== (bytes[18] >> 2 & 1)) begin errs[1015] = errs[1015] + 1; bad = bad + 1; if (errs[1015] <= 4) $display("  mismatch co[1015] node 146 at sample %0d", samples); end
+        if (keep && co[1016] !== (bytes[40] >> 6 & 1)) begin errs[1016] = errs[1016] + 1; bad = bad + 1; if (errs[1016] <= 4) $display("  mismatch co[1016] node 326 at sample %0d", samples); end
+        if (keep && co[1017] !== (bytes[103] >> 7 & 1)) begin errs[1017] = errs[1017] + 1; bad = bad + 1; if (errs[1017] <= 4) $display("  mismatch co[1017] node 831 at sample %0d", samples); end
+        if (keep && co[1018] !== (bytes[116] >> 1 & 1)) begin errs[1018] = errs[1018] + 1; bad = bad + 1; if (errs[1018] <= 4) $display("  mismatch co[1018] node 929 at sample %0d", samples); end
+        if (keep && co[1019] !== (bytes[168] >> 0 & 1)) begin errs[1019] = errs[1019] + 1; bad = bad + 1; if (errs[1019] <= 4) $display("  mismatch co[1019] node 1344 at sample %0d", samples); end
+        if (keep && co[1020] !== (bytes[199] >> 0 & 1)) begin errs[1020] = errs[1020] + 1; bad = bad + 1; if (errs[1020] <= 4) $display("  mismatch co[1020] node 1592 at sample %0d", samples); end
+        if (keep && co[1021] !== (bytes[202] >> 2 & 1)) begin errs[1021] = errs[1021] + 1; bad = bad + 1; if (errs[1021] <= 4) $display("  mismatch co[1021] node 1618 at sample %0d", samples); end
+        if (keep && co[1022] !== (bytes[206] >> 6 & 1)) begin errs[1022] = errs[1022] + 1; bad = bad + 1; if (errs[1022] <= 4) $display("  mismatch co[1022] node 1654 at sample %0d", samples); end
+        if (keep && co[1023] !== (bytes[119] >> 1 & 1)) begin errs[1023] = errs[1023] + 1; bad = bad + 1; if (errs[1023] <= 4) $display("  mismatch co[1023] node 953 at sample %0d", samples); end
+        if (keep && co[1024] !== (bytes[22] >> 1 & 1)) begin errs[1024] = errs[1024] + 1; bad = bad + 1; if (errs[1024] <= 4) $display("  mismatch co[1024] node 177 at sample %0d", samples); end
+        if (keep && co[1025] !== (bytes[46] >> 3 & 1)) begin errs[1025] = errs[1025] + 1; bad = bad + 1; if (errs[1025] <= 4) $display("  mismatch co[1025] node 371 at sample %0d", samples); end
+        if (keep && co[1026] !== (bytes[120] >> 5 & 1)) begin errs[1026] = errs[1026] + 1; bad = bad + 1; if (errs[1026] <= 4) $display("  mismatch co[1026] node 965 at sample %0d", samples); end
+        if (keep && co[1027] !== (bytes[2] >> 6 & 1)) begin errs[1027] = errs[1027] + 1; bad = bad + 1; if (errs[1027] <= 4) $display("  mismatch co[1027] node 22 at sample %0d", samples); end
+        if (keep && co[1028] !== (bytes[34] >> 2 & 1)) begin errs[1028] = errs[1028] + 1; bad = bad + 1; if (errs[1028] <= 4) $display("  mismatch co[1028] node 274 at sample %0d", samples); end
+        if (keep && co[1029] !== (bytes[81] >> 3 & 1)) begin errs[1029] = errs[1029] + 1; bad = bad + 1; if (errs[1029] <= 4) $display("  mismatch co[1029] node 651 at sample %0d", samples); end
+        if (keep && co[1030] !== (bytes[60] >> 6 & 1)) begin errs[1030] = errs[1030] + 1; bad = bad + 1; if (errs[1030] <= 4) $display("  mismatch co[1030] node 486 at sample %0d", samples); end
+        if (keep && co[1031] !== (bytes[149] >> 5 & 1)) begin errs[1031] = errs[1031] + 1; bad = bad + 1; if (errs[1031] <= 4) $display("  mismatch co[1031] node 1197 at sample %0d", samples); end
+        if (keep && co[1032] !== (bytes[66] >> 4 & 1)) begin errs[1032] = errs[1032] + 1; bad = bad + 1; if (errs[1032] <= 4) $display("  mismatch co[1032] node 532 at sample %0d", samples); end
+        if (keep && co[1033] !== (bytes[5] >> 1 & 1)) begin errs[1033] = errs[1033] + 1; bad = bad + 1; if (errs[1033] <= 4) $display("  mismatch co[1033] node 41 at sample %0d", samples); end
+        if (keep && co[1034] !== (bytes[7] >> 1 & 1)) begin errs[1034] = errs[1034] + 1; bad = bad + 1; if (errs[1034] <= 4) $display("  mismatch co[1034] node 57 at sample %0d", samples); end
+        if (keep && co[1035] !== (bytes[7] >> 3 & 1)) begin errs[1035] = errs[1035] + 1; bad = bad + 1; if (errs[1035] <= 4) $display("  mismatch co[1035] node 59 at sample %0d", samples); end
+        if (keep && co[1036] !== (bytes[12] >> 6 & 1)) begin errs[1036] = errs[1036] + 1; bad = bad + 1; if (errs[1036] <= 4) $display("  mismatch co[1036] node 102 at sample %0d", samples); end
+        if (keep && co[1037] !== (bytes[16] >> 1 & 1)) begin errs[1037] = errs[1037] + 1; bad = bad + 1; if (errs[1037] <= 4) $display("  mismatch co[1037] node 129 at sample %0d", samples); end
+        if (keep && co[1038] !== (bytes[18] >> 4 & 1)) begin errs[1038] = errs[1038] + 1; bad = bad + 1; if (errs[1038] <= 4) $display("  mismatch co[1038] node 148 at sample %0d", samples); end
+        if (keep && co[1039] !== (bytes[24] >> 3 & 1)) begin errs[1039] = errs[1039] + 1; bad = bad + 1; if (errs[1039] <= 4) $display("  mismatch co[1039] node 195 at sample %0d", samples); end
+        if (keep && co[1040] !== (bytes[26] >> 3 & 1)) begin errs[1040] = errs[1040] + 1; bad = bad + 1; if (errs[1040] <= 4) $display("  mismatch co[1040] node 211 at sample %0d", samples); end
+        if (keep && co[1041] !== (bytes[29] >> 7 & 1)) begin errs[1041] = errs[1041] + 1; bad = bad + 1; if (errs[1041] <= 4) $display("  mismatch co[1041] node 239 at sample %0d", samples); end
+        if (keep && co[1042] !== (bytes[30] >> 7 & 1)) begin errs[1042] = errs[1042] + 1; bad = bad + 1; if (errs[1042] <= 4) $display("  mismatch co[1042] node 247 at sample %0d", samples); end
+        if (keep && co[1043] !== (bytes[33] >> 4 & 1)) begin errs[1043] = errs[1043] + 1; bad = bad + 1; if (errs[1043] <= 4) $display("  mismatch co[1043] node 268 at sample %0d", samples); end
+        if (keep && co[1044] !== (bytes[35] >> 3 & 1)) begin errs[1044] = errs[1044] + 1; bad = bad + 1; if (errs[1044] <= 4) $display("  mismatch co[1044] node 283 at sample %0d", samples); end
+        if (keep && co[1045] !== (bytes[45] >> 3 & 1)) begin errs[1045] = errs[1045] + 1; bad = bad + 1; if (errs[1045] <= 4) $display("  mismatch co[1045] node 363 at sample %0d", samples); end
+        if (keep && co[1046] !== (bytes[52] >> 1 & 1)) begin errs[1046] = errs[1046] + 1; bad = bad + 1; if (errs[1046] <= 4) $display("  mismatch co[1046] node 417 at sample %0d", samples); end
+        if (keep && co[1047] !== (bytes[54] >> 3 & 1)) begin errs[1047] = errs[1047] + 1; bad = bad + 1; if (errs[1047] <= 4) $display("  mismatch co[1047] node 435 at sample %0d", samples); end
+        if (keep && co[1048] !== (bytes[54] >> 6 & 1)) begin errs[1048] = errs[1048] + 1; bad = bad + 1; if (errs[1048] <= 4) $display("  mismatch co[1048] node 438 at sample %0d", samples); end
+        if (keep && co[1049] !== (bytes[56] >> 3 & 1)) begin errs[1049] = errs[1049] + 1; bad = bad + 1; if (errs[1049] <= 4) $display("  mismatch co[1049] node 451 at sample %0d", samples); end
+        if (keep && co[1050] !== (bytes[58] >> 7 & 1)) begin errs[1050] = errs[1050] + 1; bad = bad + 1; if (errs[1050] <= 4) $display("  mismatch co[1050] node 471 at sample %0d", samples); end
+        if (keep && co[1051] !== (bytes[60] >> 2 & 1)) begin errs[1051] = errs[1051] + 1; bad = bad + 1; if (errs[1051] <= 4) $display("  mismatch co[1051] node 482 at sample %0d", samples); end
+        if (keep && co[1052] !== (bytes[71] >> 6 & 1)) begin errs[1052] = errs[1052] + 1; bad = bad + 1; if (errs[1052] <= 4) $display("  mismatch co[1052] node 574 at sample %0d", samples); end
+        if (keep && co[1053] !== (bytes[75] >> 5 & 1)) begin errs[1053] = errs[1053] + 1; bad = bad + 1; if (errs[1053] <= 4) $display("  mismatch co[1053] node 605 at sample %0d", samples); end
+        if (keep && co[1054] !== (bytes[79] >> 7 & 1)) begin errs[1054] = errs[1054] + 1; bad = bad + 1; if (errs[1054] <= 4) $display("  mismatch co[1054] node 639 at sample %0d", samples); end
+        if (keep && co[1055] !== (bytes[84] >> 4 & 1)) begin errs[1055] = errs[1055] + 1; bad = bad + 1; if (errs[1055] <= 4) $display("  mismatch co[1055] node 676 at sample %0d", samples); end
+        if (keep && co[1056] !== (bytes[92] >> 0 & 1)) begin errs[1056] = errs[1056] + 1; bad = bad + 1; if (errs[1056] <= 4) $display("  mismatch co[1056] node 736 at sample %0d", samples); end
+        if (keep && co[1057] !== (bytes[99] >> 2 & 1)) begin errs[1057] = errs[1057] + 1; bad = bad + 1; if (errs[1057] <= 4) $display("  mismatch co[1057] node 794 at sample %0d", samples); end
+        if (keep && co[1058] !== (bytes[102] >> 5 & 1)) begin errs[1058] = errs[1058] + 1; bad = bad + 1; if (errs[1058] <= 4) $display("  mismatch co[1058] node 821 at sample %0d", samples); end
+        if (keep && co[1059] !== (bytes[115] >> 1 & 1)) begin errs[1059] = errs[1059] + 1; bad = bad + 1; if (errs[1059] <= 4) $display("  mismatch co[1059] node 921 at sample %0d", samples); end
+        if (keep && co[1060] !== (bytes[117] >> 5 & 1)) begin errs[1060] = errs[1060] + 1; bad = bad + 1; if (errs[1060] <= 4) $display("  mismatch co[1060] node 941 at sample %0d", samples); end
+        if (keep && co[1061] !== (bytes[125] >> 4 & 1)) begin errs[1061] = errs[1061] + 1; bad = bad + 1; if (errs[1061] <= 4) $display("  mismatch co[1061] node 1004 at sample %0d", samples); end
+        if (keep && co[1062] !== (bytes[126] >> 7 & 1)) begin errs[1062] = errs[1062] + 1; bad = bad + 1; if (errs[1062] <= 4) $display("  mismatch co[1062] node 1015 at sample %0d", samples); end
+        if (keep && co[1063] !== (bytes[130] >> 0 & 1)) begin errs[1063] = errs[1063] + 1; bad = bad + 1; if (errs[1063] <= 4) $display("  mismatch co[1063] node 1040 at sample %0d", samples); end
+        if (keep && co[1064] !== (bytes[132] >> 2 & 1)) begin errs[1064] = errs[1064] + 1; bad = bad + 1; if (errs[1064] <= 4) $display("  mismatch co[1064] node 1058 at sample %0d", samples); end
+        if (keep && co[1065] !== (bytes[132] >> 4 & 1)) begin errs[1065] = errs[1065] + 1; bad = bad + 1; if (errs[1065] <= 4) $display("  mismatch co[1065] node 1060 at sample %0d", samples); end
+        if (keep && co[1066] !== (bytes[134] >> 0 & 1)) begin errs[1066] = errs[1066] + 1; bad = bad + 1; if (errs[1066] <= 4) $display("  mismatch co[1066] node 1072 at sample %0d", samples); end
+        if (keep && co[1067] !== (bytes[142] >> 4 & 1)) begin errs[1067] = errs[1067] + 1; bad = bad + 1; if (errs[1067] <= 4) $display("  mismatch co[1067] node 1140 at sample %0d", samples); end
+        if (keep && co[1068] !== (bytes[144] >> 0 & 1)) begin errs[1068] = errs[1068] + 1; bad = bad + 1; if (errs[1068] <= 4) $display("  mismatch co[1068] node 1152 at sample %0d", samples); end
+        if (keep && co[1069] !== (bytes[144] >> 4 & 1)) begin errs[1069] = errs[1069] + 1; bad = bad + 1; if (errs[1069] <= 4) $display("  mismatch co[1069] node 1156 at sample %0d", samples); end
+        if (keep && co[1070] !== (bytes[146] >> 4 & 1)) begin errs[1070] = errs[1070] + 1; bad = bad + 1; if (errs[1070] <= 4) $display("  mismatch co[1070] node 1172 at sample %0d", samples); end
+        if (keep && co[1071] !== (bytes[150] >> 3 & 1)) begin errs[1071] = errs[1071] + 1; bad = bad + 1; if (errs[1071] <= 4) $display("  mismatch co[1071] node 1203 at sample %0d", samples); end
+        if (keep && co[1072] !== (bytes[165] >> 2 & 1)) begin errs[1072] = errs[1072] + 1; bad = bad + 1; if (errs[1072] <= 4) $display("  mismatch co[1072] node 1322 at sample %0d", samples); end
+        if (keep && co[1073] !== (bytes[167] >> 4 & 1)) begin errs[1073] = errs[1073] + 1; bad = bad + 1; if (errs[1073] <= 4) $display("  mismatch co[1073] node 1340 at sample %0d", samples); end
+        if (keep && co[1074] !== (bytes[168] >> 4 & 1)) begin errs[1074] = errs[1074] + 1; bad = bad + 1; if (errs[1074] <= 4) $display("  mismatch co[1074] node 1348 at sample %0d", samples); end
+        if (keep && co[1075] !== (bytes[170] >> 6 & 1)) begin errs[1075] = errs[1075] + 1; bad = bad + 1; if (errs[1075] <= 4) $display("  mismatch co[1075] node 1366 at sample %0d", samples); end
+        if (keep && co[1076] !== (bytes[170] >> 7 & 1)) begin errs[1076] = errs[1076] + 1; bad = bad + 1; if (errs[1076] <= 4) $display("  mismatch co[1076] node 1367 at sample %0d", samples); end
+        if (keep && co[1077] !== (bytes[175] >> 7 & 1)) begin errs[1077] = errs[1077] + 1; bad = bad + 1; if (errs[1077] <= 4) $display("  mismatch co[1077] node 1407 at sample %0d", samples); end
+        if (keep && co[1078] !== (bytes[177] >> 6 & 1)) begin errs[1078] = errs[1078] + 1; bad = bad + 1; if (errs[1078] <= 4) $display("  mismatch co[1078] node 1422 at sample %0d", samples); end
+        if (keep && co[1079] !== (bytes[180] >> 3 & 1)) begin errs[1079] = errs[1079] + 1; bad = bad + 1; if (errs[1079] <= 4) $display("  mismatch co[1079] node 1443 at sample %0d", samples); end
+        if (keep && co[1080] !== (bytes[181] >> 6 & 1)) begin errs[1080] = errs[1080] + 1; bad = bad + 1; if (errs[1080] <= 4) $display("  mismatch co[1080] node 1454 at sample %0d", samples); end
+        if (keep && co[1081] !== (bytes[183] >> 4 & 1)) begin errs[1081] = errs[1081] + 1; bad = bad + 1; if (errs[1081] <= 4) $display("  mismatch co[1081] node 1468 at sample %0d", samples); end
+        if (keep && co[1082] !== (bytes[184] >> 7 & 1)) begin errs[1082] = errs[1082] + 1; bad = bad + 1; if (errs[1082] <= 4) $display("  mismatch co[1082] node 1479 at sample %0d", samples); end
+        if (keep && co[1083] !== (bytes[192] >> 0 & 1)) begin errs[1083] = errs[1083] + 1; bad = bad + 1; if (errs[1083] <= 4) $display("  mismatch co[1083] node 1536 at sample %0d", samples); end
+        if (keep && co[1084] !== (bytes[193] >> 3 & 1)) begin errs[1084] = errs[1084] + 1; bad = bad + 1; if (errs[1084] <= 4) $display("  mismatch co[1084] node 1547 at sample %0d", samples); end
+        if (keep && co[1085] !== (bytes[194] >> 2 & 1)) begin errs[1085] = errs[1085] + 1; bad = bad + 1; if (errs[1085] <= 4) $display("  mismatch co[1085] node 1554 at sample %0d", samples); end
+        if (keep && co[1086] !== (bytes[194] >> 6 & 1)) begin errs[1086] = errs[1086] + 1; bad = bad + 1; if (errs[1086] <= 4) $display("  mismatch co[1086] node 1558 at sample %0d", samples); end
+        if (keep && co[1087] !== (bytes[195] >> 4 & 1)) begin errs[1087] = errs[1087] + 1; bad = bad + 1; if (errs[1087] <= 4) $display("  mismatch co[1087] node 1564 at sample %0d", samples); end
+        if (keep && co[1088] !== (bytes[197] >> 7 & 1)) begin errs[1088] = errs[1088] + 1; bad = bad + 1; if (errs[1088] <= 4) $display("  mismatch co[1088] node 1583 at sample %0d", samples); end
+        if (keep && co[1089] !== (bytes[207] >> 0 & 1)) begin errs[1089] = errs[1089] + 1; bad = bad + 1; if (errs[1089] <= 4) $display("  mismatch co[1089] node 1656 at sample %0d", samples); end
+        if (keep && co[1090] !== (bytes[208] >> 2 & 1)) begin errs[1090] = errs[1090] + 1; bad = bad + 1; if (errs[1090] <= 4) $display("  mismatch co[1090] node 1666 at sample %0d", samples); end
+        if (keep && co[1091] !== (bytes[210] >> 6 & 1)) begin errs[1091] = errs[1091] + 1; bad = bad + 1; if (errs[1091] <= 4) $display("  mismatch co[1091] node 1686 at sample %0d", samples); end
+        if (keep && co[1092] !== (bytes[212] >> 0 & 1)) begin errs[1092] = errs[1092] + 1; bad = bad + 1; if (errs[1092] <= 4) $display("  mismatch co[1092] node 1696 at sample %0d", samples); end
+        if (keep && co[1093] !== (bytes[212] >> 4 & 1)) begin errs[1093] = errs[1093] + 1; bad = bad + 1; if (errs[1093] <= 4) $display("  mismatch co[1093] node 1700 at sample %0d", samples); end
+        if (keep && co[1094] !== (bytes[212] >> 7 & 1)) begin errs[1094] = errs[1094] + 1; bad = bad + 1; if (errs[1094] <= 4) $display("  mismatch co[1094] node 1703 at sample %0d", samples); end
         if (samples - skip >= limit) done = 1;
       end
     end
-    for (i = 0; i < 1096; i = i + 1) if (errs[i] != 0) nodes_bad = nodes_bad + 1;
-    $display("cloud: samples=%0d (checked %0d) nodes=1096 nodes_bad=%0d errors=%0d", samples, samples - skip, nodes_bad, bad);
+    for (i = 0; i < 1095; i = i + 1) if (errs[i] != 0) nodes_bad = nodes_bad + 1;
+    $display("cloud: samples=%0d (checked %0d) nodes=1095 nodes_bad=%0d errors=%0d", samples, samples - skip, nodes_bad, bad);
     nbad = 0;
-    for (i = 0; i < 1096; i = i + 1)
+    for (i = 0; i < 1095; i = i + 1)
       if (errs[i] != 0 && nbad < 15) begin nbad = nbad + 1; $display("  co[%%0d] errs=%%0d", i, errs[i]); end
     $finish;
   end

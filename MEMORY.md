@@ -93,9 +93,14 @@ Any change in either number means the model was broken (or deliberately improved
   `n[89] = ~1'b0` in `gen/nl_cloud.v`, `cn_89 = ~1'b0` in the seq core, and the `rdy` port only drives
   the observed pad bit (SPEC §9.9.7: driving it from the trace changes exactly node 89 and nothing
   else; 248/958 are wrong exactly as many halves as `rdy` is low). Fix = classify node 89 as a
-  boundary input like `res/irq/nmi/so/clk0` **and** restore node 248's pull-down in `nl_buf`. Until
-  then the CPU+coprocessor RTL pair cannot be co-simulated; the design itself is verified against the
-  C model, which is the authoritative netlist simulator.
+  boundary input like `res/irq/nmi/so/clk0` **and** restore node 248's pull-down in `nl_buf`.
+  **Both are done** (guard: with `rdy` high the RTL is md5-identical, so 17244/1966 did not move), and
+  the freeze now reproduces all nine golden stalls in the teacher-forced protocol.
+- **Next, and it is the real one**: the 13 dynamic/charge nodes are only assigned under `if (load)`, so
+  `gen_seq.py`'s `l_items` is empty and 248 and friends are frozen at their load value -- which is why
+  the free-running co-sim still cannot freeze. Moving those ten equations into the settle loop measures
+  17244 -> 15557 and 1966 -> 1878 (5.73%) in a throwaway probe. Do that next, then re-run the ten-trace
+  sweep; it is the last blocker for CPU+coprocessor co-simulation.
 - **The verification chain is now sharp** (SPEC §9.9.5 item 0): the L2 model replays the PC and the
   instruction length (`pipeT2out`/`pipeT-SYNC` are residual inputs), so the golden trace must be
   produced by the C simulator **with the coprocessor already inside `handleMemory`**. Plug the same

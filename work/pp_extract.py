@@ -68,7 +68,7 @@ def main():
 
     Xs = [load_dump(d) for d in dumps]
     rows = []
-    f1_ok = f2_ok = 0
+    f1_ok = f2_ok = f1d1_ok = 0
     for t in cand:
         cv = paths_to(t, VCC)
         cs = paths_to(t, VSS)
@@ -99,14 +99,48 @@ def main():
                 bad += int(np.sum(val != X[:, t]))
             best = min(best, bad)
             if bad == 0:
+                # -- depth-1 pull-down ------------------------------------------
+                # A single transistor from the node to VSS is exact by
+                # construction ("one transistor conducts or it does not"), so it
+                # belongs in the emitted equation even when the pull-up-only form
+                # already reproduces every sample: a form that fits the samples is
+                # not the same as the netlist, and the term only shows itself when
+                # the two paths fight.  Node 248 (notRdy0) is the case that
+                # matters for RDY: its depth-1 path is gated by node 198, and with
+                # it y[24] collapses to ~198 exactly as the dumps have it
+                # (248 == ~198 in 55721 of 55721 records, 22 dumps).
+                # Only the depth-1 part is added; the deeper paths stay out -- they
+                # are the bounded, capped enumeration that made blanket f2 worse.
+                d1 = [(g,) for g, o in TOUCH[t] if o == VSS and g not in (VSS, VCC)]
+                if form == 'f1' and d1:
+                    bad1 = 0
+                    for X in Xs:
+                        n = X.shape[0]
+                        up = np.zeros(n, dtype=bool)
+                        for pr in cv:
+                            c = np.ones(n, dtype=bool)
+                            for g in pr:
+                                c &= X[:, g]
+                            up |= c
+                        down = np.zeros(n, dtype=bool)
+                        for (g,) in d1:
+                            down |= X[:, g]
+                        bad1 += int(np.sum((up & ~down) != X[:, t]))
+                    if bad1 == 0:
+                        f1d1_ok += 1
+                        rows.append((t, cv, d1, 'f1d1', 0))
+                        break
+                    print('  depth-1 term rejected for %-14s (%d mismatches)'
+                          % (nm(t), bad1))
                 f1_ok += (form == 'f1')
                 f2_ok += (form == 'f2')
                 rows.append((t, cv, cs, form, 0))
                 break
         else:
             rows.append((t, cv, cs, 'BAD', best))
-    print('exact with f1: %d, with f2: %d, total exact: %d / %d'
-          % (f1_ok, f2_ok, sum(1 for r in rows if r[4] == 0), len(rows)))
+    print('exact with f1: %d, with f2: %d, with f1 + depth-1 pull-down: %d,'
+          ' total exact: %d / %d'
+          % (f1_ok, f2_ok, f1d1_ok, sum(1 for r in rows if r[4] == 0), len(rows)))
     bad = [r for r in rows if r[4] != 0]
     print('failing: %d (worst below)' % len(bad))
     for t, cv, cs, form, b in sorted(bad, key=lambda r: r[4])[-8:]:
@@ -117,7 +151,8 @@ def main():
         w.writerow(['index', 'node', 'name', 'dir'])
         good = [r for r in rows if r[4] == 0]
         gates = sorted({g for _, cv, cs, form, _ in good
-                        for pr in (cv + (cs if form == 'f2' else [])) for g in pr})
+                        for pr in (cv + (cs if form in ('f2', 'f1d1') else []))
+                        for g in pr})
         for i, g in enumerate(gates):
             w.writerow([i, g, nm(g), 'in'])
         for i, r in enumerate(good):
@@ -129,7 +164,7 @@ def main():
         gi = {g: i for i, g in enumerate(gates)}
         for i, (t, cv, cs, form, _) in enumerate(good):
             up = ' | '.join('(' + ' & '.join('in[%d]' % gi[g] for g in pr) + ')' for pr in cv)
-            if form == 'f2':
+            if form in ('f2', 'f1d1'):
                 dn = ' | '.join('(' + ' & '.join('in[%d]' % gi[g] for g in pr) + ')' for pr in cs)
                 f.write('  assign y[%d] = (%s) & ~(%s);  // %s\n' % (i, up, dn, nm(t)))
             else:

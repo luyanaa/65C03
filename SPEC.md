@@ -717,6 +717,34 @@ depth-1 pull-down in `nl_buf` (the seq core still has it; the flat core lost it,
 **extractor task, not a testbench task**, and it is now the single blocker for CPU-side co-sim of
 §9.9.
 
+**RESOLVED for node 89 (extractor fix, `work/gen_cloud.py` + `work/nl.py`).** External control pads
+(`clk0, irq, nmi, res, rdy, so`) are now boundary inputs by rule instead of computed nodes:
+`nl_cloud.v:34 assign n[89] = st[29]` (was `~1'b0`), the seq core gets `v[89] = rdy` and the equation
+that reads it, and the flat core's `c_in[29] = nd[89]`. Gates: with `rdy` high the behaviour is
+**byte-identical** to the baseline -- 17244 / 1966 unchanged *and* the per-half RTL dump
+(16 AB + 410 latch bits x 80 halves) md5-identical (`e3d49f75…`), `force_pair.csv` identical to HEAD.
+With `rdy` driven from the trace, the model now **reproduces all nine golden stalls**: one address for
+the whole window and the correct `(AB,R/W)` per phase (s1 4001/R, s2 0010/R, s3 4003/R, s4
+0011/W then 4004/R, s5 0010/R, s6 0010/W then 4006/R, s7 FFFD/R, s8 4000/R, s9 0010/R). It still does
+not freeze in the *free-running 80-half* co-sim, and that is not an RDY property: the PC/AB path is
+already lost by half 14 with or without RDY (the documented 5.99%).
+
+**Node 248's pull-down** (`work/pp_extract.py`): the missing depth-1 term is restored
+(`y[24] = up & ~198`, and 248 == ~198 in 55721/55721 records across 22 dumps, so this is netlist truth,
+not fitting). Effect: 248 wrong 80/80 -> **0/80** in the flat core; unchanged in the seq core because
+248 sits in the frozen dynamic-node group (below); synthesis **-292 cells / -0.350 mm2 (-6.6%)** on
+TR10 because the factor lets ABC drop dominated SOP terms (change 1 alone had cost +19 cells -- a real
+pin is not free).
+
+**Third defect, found and NOT yet fixed (the next task):** the 13 dynamic/charge nodes are assigned
+only inside the `if (load)` branch, so `gen_seq.py`'s `l_items` list is always empty and the
+`loop_q`/`emit_loopq` path is dead code; nodes 248, 534, 741, 801, 898, 1068, 1201, 1263, 1331, 1698
+stay frozen at their load value for the whole run, and 248 appears in 7 enable/precharge terms of the
+latch array, which is exactly why the sequencer never sees RDY. A throwaway probe that moves those ten
+equations into the settle loop gives **free-running 17244 -> 15557** and **teacher-forced 1966 -> 1878
+(5.73%)**, with 248 errors 10 -> 0 (s1) and 40 -> 2 (s9). That is a scheduler change and it is the
+next commit, not part of this one.
+
 Until then the honest status of the coprocessor is: **silicon semantics verified against the netlist'
 s own C model (the authoritative reference), RTL verified transaction-by-transaction against that
 model's log, but the RTL *pair* (CPU + coprocessor) cannot be co-simulated.**

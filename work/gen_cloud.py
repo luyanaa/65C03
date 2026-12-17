@@ -8,6 +8,15 @@ gen/tb_cloud.v : reads a 216-byte-per-sample dump, drives st, compares co
 
 The transform is purely textual:  `in[k]` -> `n[<node of input k>]`,
 `y[k]` -> `n[<node of output k>]`, so the equations stay exactly as extracted.
+
+One rule is applied *before* the boundary list is built: the external input pads
+(res/irq/nmi/so/clk0/rdy, `nl.external_pads()`) are boundary inputs, never
+computed nodes.  A pad's driver is off-chip, so the path enumeration sees no
+pull-down at all and a solver faithfully reports "always 1" -- that is how
+`rdy` came out as `assign n[89] = ~1'b0;` while the other five pads survived
+only because no block happened to claim them.  A pad dropped from the computed
+set becomes `st[k]` if any block reads it, and its block equation is skipped by
+the `seen` set, exactly like the cross-coupled latch pairs promoted below.
 """
 import csv
 import os
@@ -107,7 +116,23 @@ def main(gendir='gen', prefix='out/a20k'):
                 dup.append((n, nm, b['v']))
             else:
                 out_nodes.append(n)
+    # ---- external input pads are boundary inputs, not computed nodes -------
+    # (see the docstring; SPEC.md 9.9.7: `rdy` was the one pad a block claimed,
+    #  and it came out as the constant `~1'b0`, which made node 958 -- the pad's
+    #  own drain -- constant too and left the RDY chain dead.)
+    pads = nl.external_pads()
+    pad_nodes = set(pads.values())
+    pad_drop = sorted(n for n in out_nodes if n in pad_nodes)
+    if pad_drop:
+        nm_of = {n: k for k, n in pads.items()}
+        print('external pads dropped from the computed set: %s'
+              % ', '.join('%s=%d' % (nm_of[n], n) for n in pad_drop))
+        print('  their block equations are skipped, they become st[k]')
+        out_nodes = [n for n in out_nodes if n not in pad_nodes]
     st = [n for n in in_nodes if n not in set(out_nodes)]
+    unref = sorted(n for n in pad_drop if n not in st)
+    if unref:
+        print('  note: pad(s) %s are read by no block (no port emitted)' % unref)
     # a node that is state must not also be computed: the cross-coupled pairs
     # (#NMIP/NMIP, n_330/n_807, n_854/n_975, ...) are latches by construction
     # combinational loops are static latch pairs: they are state, so keep one
