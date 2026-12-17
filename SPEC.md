@@ -1,231 +1,218 @@
-# SPEC — 寄存器与端口封装
+# SPEC — register and port contract
 
-本文件定义 6502 L2 模型的**寄存器/端口边界**：哪些 latch 属于哪个架构寄存器、它们怎么被
-读写、以及封装成模块时的端口契约。数据来源 `work/gen/latch_attr.csv`（由
-`work/latch_attr.py` 生成）。
+Defines the **register/port boundaries** of the 6502 L2 model: which latch belongs to which
+architectural register, how it is read and written, and the port contract when the model is
+wrapped into modules. Data source: `work/gen/latch_attr.csv` (produced by `work/latch_attr.py`).
 
-判据说明：本网表的节点名只覆盖少数架构节点（`adh*/adl*/pcl*/pch*/ABH*/ABL*/sb*/idb*/ab*/p*`），
-其余 410 个 latch 中的大部分是 `q_cclk*/q_cp1*/pipeUNK*/n_*` —— 那是 6502 的真实结构：
-**A/X/Y/S 不是四个独立寄存器，而是 8 个"垂直切片"× 4 个寄存器单元**，切片节点没有名字。
-所以本文件分两部分：**已确认的（P1）** 与 **待数据驱动确认的（P2）**。
+Note on method: node names in this netlist cover only a minority of architectural nodes
+(`adh*/adl*/pcl*/pch*/ABH*/ABL*/sb*/idb*/ab*/p*`); most of the 410 latches are
+`q_cclk*/q_cp1*/pipeUNK*/n_*`. That reflects the real chip: **A/X/Y/S are not four separate
+registers but 8 vertical slices × 4 register cells**, and the slice nodes carry no names.
+Two parts below: **confirmed (P1)** and **settled by experiment (§6)**.
 
 ---
 
-## 1 P1 已确认的寄存器体
+## 1 P1 — confirmed register bodies
 
-| 角色 | 位数 | slot | 物理含义 / 读写条件 |
+| Role | Bits | slot | Physical meaning / write condition |
 |---|---|---|---|
-| PCH/ADH | 24 | 0 | 高字节地址：`adh0..7` + `ABH0..7` + `pch0..7` 三组同构节点（预驱动/保持/输出三级），只有一组是真正的状态位 |
-| PCL/ADL | 24 | 0（17）/ 2（7） | 低字节地址，同上三组：`adl0..7` + `ABL0..7` + `pcl0..7` |
-| IDB（数据入） | 8 | **全 0** | 指令/数据总线锁存（`idb0..7`），每个半周期在 slot 0 捕获 |
-| SB（ALU B 侧） | 7 | 0 | ALU 的 B 输入总线（`sb0..7`，其中一位由 ALU 直连） |
-| AB（地址出） | 7 | 0 | 地址总线驱动级（`ab0..15` 中的 7 个状态位，其余是组合驱动） |
-| P（标志） | 6 | 0（5）/ 2（1） | N V Z C D I（B 是推得的，不单独存） |
-| ALU result | 6 | 0（1）/ 3（5） | ALU 输出保持节点 |
-| S（栈指针） | 5 | 0（2）/ 1（3） | 栈指针的低 5 位；高 3 位固定为 0/1 由组合逻辑给出 |
-| decode/control | 6 | 0 | 译码中间状态 |
-| IR | 8 | — | 指令寄存器（`notir` + `ir*`，归入 control 计算） |
-| **小计** | **87–95** | | |
+| PCH/ADH | 24 | 0 | high address byte: `adh0..7` + `ABH0..7` + `pch0..7` (three copies: pre-drive / hold / output); only one set is real state |
+| PCL/ADL | 24 | 0 (17) / 2 (7) | low address byte: `adl0..7` + `ABL0..7` + `pcl0..7`, same three copies |
+| IDB (data in) | 8 | **all 0** | instruction/data bus latch (`idb0..7`), captured in slot 0 every half cycle |
+| SB (ALU B side) | 7 | 0 | ALU B input bus (`sb0..7`; one bit is wired directly) |
+| AB (address out) | 7 | 0 | address driver stage (7 of the `ab0..15` nodes; the rest are combinational drivers) |
+| P (flags) | 6 | 0 (5) / 2 (1) | N V Z C D I (B is derived, not stored) |
+| ALU result | 6 | 0 (1) / 3 (5) | ALU output hold nodes |
+| S (stack pointer) | 5 | 0 (2) / 1 (3) | low 5 bits; the upper 3 are driven by combinational logic |
+| decode/control | 6 | 0 | decode intermediate state |
+| IR | 8 | — | instruction register (`notir` + `ir*`, counted with control) |
+| **subtotal** | **87–95** | | |
 
-其余 **317 位**是 `internal (single gate)` 165 + `control` 116 + `pipeline/control` 36：
-它们是 6502 的时序/流水控制（T 状态、TA/TM/TW、预充控制），按设计**不给架构端口**。
-
----
-
-## 2 P2 待确认：A / X / Y / S 的切片
-
-按 6502 的物理结构，`A/X/Y/S` 是 8 个垂直切片，每片 4 个单元 = **32 个 latch**。
-它们没有名字，需要用**行为**认：
-
-| 判据 | 做法 |
-|---|---|
-| 写入条件唯一 | 每个切片的 `en` 方程在"ALU 输出使能"上做与；比较 8 个切片的 `en` 支撑集，同构者为同一寄存器 |
-| 读出目标 | 看该 latch 的扇出：接到 SB 总线的是 A，接到索引加法器的是 X/Y，接到栈地址的是 S |
-| 黄金轨迹验证 | 用 `LDX #$AA` / `LDY #$55` / `TXS` / `PHA` 四条单指令程序，看哪些 latch 在哪个半周期翻转（轨迹里唯一） |
-
-预期输出：`A0..7 / X0..7 / Y0..7 / S0..7`（32 位），每个带 8 个"读使能/写使能"信号名。
-这一步完成后 P1+P2 覆盖 410 位中的 ~127 位，其余 283 位仍属控制。
+The remaining **317 bits** are `internal (single gate)` 165 + `control` 116 + `pipeline/control` 36:
+the T-state / TA-TM-TW / precharge control of the chip. By design they get **no** architectural port.
 
 ---
 
-## 3 端口契约（顶层，已实现）
+## 2 P2 — the A/X/Y/S slices (settled in §6, kept for the record)
 
-| 端口 | 方向 | 位宽 | 语义 |
-|---|---|---|---|
-| `clk` | in | 1 | 模型边沿：一个边沿 = 一个半周期（§4） |
-| `clk0` | in | 1 | 外部时钟 pad 的电平（驱动 `nd[1171]`），与 `clk` 反相使用 |
-| `res` | in | 1 | 复位（低有效），直接驱动 `nd[159]` |
-| `irq` `nmi` `rdy` `so` | in | 1 ×4 | 直接驱动 `nd[103]` `nd[1297]` `nd[89]` `nd[1672]` |
-| `din[7:0]` | in | 8 | 数据总线 pad 输入（`nd[1005, 82, 945, 650, 1393, …]`） |
-| `dout[7:0]` | out | 8 | 数据总线输出值（`~do_dn_n`） |
-| `oe[7:0]` | out | 8 | 输出使能（`do_up_n \| do_dn_n`） |
-| `ab[15:0]` | out | 16 | 地址总线（`FEAT=zw` 时是物理地址的低 16 位，见 §9.6） |
-| `zw_sel` | out | 1 | **仅 `FEAT=zw`**：物理地址的 A16；1 = 本次访问落在 zero-page window 区（物理地址 = `$10000 + ab`） |
-| `we` / `sync` | out | 1 ×2 | 读写 / 取指同步 |
-| `resid_in[182:0]` | in | 183 | 预充/电荷节点（§4） |
-| `q_init[409:0]` `load` `rst` | in | | 状态载入（用于教师强制与 cosim） |
-| `q_dbg[409:0]` `nd_dbg[1724:0]` | out | | 观测口（不可综合） |
+Physically the chip has 8 vertical slices × 4 cells = 32 latches for A/X/Y/S. They are unnamed, so
+identification had to be behavioural. The three criteria tried:
 
-寄存器体（P1）建议的封装端口：`pch_i/pch_o/pch_we`、`pcl_i/pcl_o/pcl_we`…
-即每个角色 = `数据入 ×1`、`数据出 ×1`、`写使能 ×1`，写使能就是 `latch_attr.csv` 里
-该角色 8 个 latch 的 `en` 表达式之并。
-
----
-
-## 4 不可动的三条（与 RTL 文件头一致）
-
-1. **一个半周期一次提交**，次序 = 先捕获、后翻转时钟链。
-2. **183 个 `resid_in` + 8 个 `din` 是输入**，不能吸收成常数。
-3. **每个 latch 的捕获 slot 固定**（`LATCH_SLOT`），重定时必须保住。
-
----
-
-## 5 已知偏差（诚实清单）
-
-- `PCH/ADH` 与 `PCL/ADL` 各 24 位而不是 8：网表里 `adh*`/`ABH*`/`pch*` 是同一字节的三级副本，
-  只有一组是真正独立的电荷节点。封装时必须**只导出真正的那 8 位**，否则寄存器堆会三倍。
-- `S` 只有 5 位、`P` 6 位、`ALU result` 6 位：高位由组合逻辑推得，不是独立状态。
-- A/X/Y/S 的 32 位尚未归属（P2），在此之前寄存器堆的封装是不完整的。
-
----
-
-## 6 P2 定稿：A/X/Y/S 是**逻辑**寄存器，物理存储不可在 L2 暴露
-
-实验（`work/regtrace.c` + `work/trace.c`，复位窗口 8 周期，逐周期 dump）：
-
-| 检查 | 结果 |
-|---|---|
-| `LDX #$AA` 后 `readX` | **$AA**（工具可信；`LDY`→$55、`LDA`→$3C 同样正确） |
-| 410 个 latch 中是否有 8 位承载 10101010 | **没有**。LDX vs NOP 在 X 写入后的 latch 差异恰好 8 个，但值是 11010110，且全是译码/流水控制（`n74`/`pd3`/`notidl3`/`q_cp1_158`/`q_dpc36_nIPC`） |
-| 183 个 residual 中是否有 8 位承载 10101010 | **没有**。差异只有 2→7 个（`notidl6`/`pd6`/`n1014`/`n1620`/`n1661`/`n1675`） |
-| 全 1725 节点中同名前缀的 8 元组取 10101010 | **没有** |
-
-**结论**：`$AA` 在周期边界上不以 8 个静态节点存在。这与 6502 的实际结构一致——
-A/X/Y/S 是**每相刷新/预充的电荷存储**，只在相位内有效，属于 L1 信息。
-
-因此本模型的寄存器封装按**逻辑寄存器**定义：
-
-```
-reg A [7:0]; reg X [7:0]; reg Y [7:0]; reg S [7:0];   // 逻辑视图，不绑定物理节点
-```
-
-- 读写条件仍由 `gen/latch_attr.csv` 里的 `en` 表达式给出（P1 的 87–95 位不变）；
-- **不要**试图把寄存器映射到具体的 latch：已用 latch / residual / 全节点三种方式排除；
-- PPA 时寄存器堆可以自由实现（触发器、锁存器、甚至 SRAM 宏），只要保持"每个半周期一次提交"
-  和 `LATCH_SLOT` 给出的相位关系。
-
----
-
-## 7 设计沿革与已排除的假设（改模型前先读这一节）
-
-这一节是从逐轮过程记录里提炼出来的**结论性**内容：为什么是现在的结构，以及哪些方向
-已经被数据否证——避免重复踩坑。
-
-### 7.1 保真度的定位
-
-L2 = 两相非重叠时钟 + 状态位 + 每节点布尔函数精确；L1（连续时间电荷、亚相位事件）不做。
-当前 94.01% 的状态位 next-state 精确（1966/32800 错），自由跑 85.9%（17244/122160 错）。
-
-### 7.2 提交时序是物理的，不是可调参数
-
-`settle → 提交 → 翻转时钟链 → settle → 提交`。反过来的次序（先翻转再 ripple）实测
-teacher-forced 误差 **12.45% vs 9.48%**，更差。提交点从 2 个加到 4 个只值 0.1 个百分点。
-
-### 7.3 三个被否证的假设（都不要再试）
-
-| 假设 | 做法 | 结果 |
+| Criterion | What was done | Outcome |
 |---|---|---|
-| 提交点不够多 | `SEQ_MODE` 3/4，逐个时钟链节点翻转 | 9.36% / 9.39%，与 9.48% 同量级 |
-| 每个 latch 的捕获相位可单独拟合 | `fit_slot.py` 1-of-K 拟合 | oracle 上界 91.92%，真跑 90.85%，**比统一 slot 3 的 91.27% 还差**（latch 互相喂，不能独立优化） |
-| 使能是窄脉冲，`en` 取并集即可 | `ENUNION=1`：`en_now \| en_start` | **7.32% vs 5.99%，变差** |
-| 推挽节点的下拉可以按深度 3 重枚举补全 | `buf_pullupdown.py` 全量 f2 | 自由跑 17265 → **20030，变差**（枚举不完整） |
-
-结论：**5.99% 是"每半周期一次提交"这个抽象的地板**，再往下必须引入 L1。
-
-### 7.4 已修的真实缺陷
-
-- `pp_extract.py` 的上拉形式（f1）丢掉下拉通路 → 4 个节点恒错（59/574/1564/1666）。
-  深度 1 的下拉是精确的，已用 `gen/pd1.json` 补回（61 个节点），4 个节点 80/80 → 0/80。
-- 时钟链初值：`gen/dyn_init.csv`（cclk=1/cp1=0/dpc7_SS=0），此前相位反转导致 cclk 80/80 全错。
-- 教师强制测试台曾把 q_index 当节点号（误差被放大 3 倍），已修；这是所有旧数字作废的原因。
-
-### 7.5 仍未修（写在这里免得被遗忘）
-
-- 节点 695 / 700 是电荷节点却被归类为组合节点（`q_C34_619` 因此 100% 错）；
-  正确修法在提取器，不在 `nl6502_flat.v` 打补丁。
-- 80/80 全错的节点共 12 个，清单见 `out/resid_node.csv`（`errors==80`）。
+| unique write condition | `en` support sets, grouped by (slot, \|en sup\|, \|d sup\|, fan-out) | **no 8- or 32-member class**; all groups have fan-out 1 |
+| read target | fan-out destination (SB bus vs index adder vs stack address) | not discriminating |
+| single-instruction traces | `LDX #$AA` vs `LDY #$55` vs `LDA #$3C` vs `NOP`, per-cycle node dumps | see §6 |
 
 ---
 
-## 9 增强接口（新功能往哪里加）
+## 3 Port contract (top level, implemented)
 
-原则：**增强不得改变 §4 的三条硬约束**。在这颗 6502 上，新功能要么是
-"网表方程的替代项"——即在生成期把某个节点的方程换掉；要么是**网表里根本不存在的状态**
-（计数器、寄存器堆……）加上对地址输出的改写，此时**一个网表节点方程都不许动**：
-`nd_dbg` 必须与基线逐位相同，否则 §7.3 记录的精度结论（1966/32800）立刻失效，
-回归门禁也就没意义了。§9.6 的 `FEAT=zw` 属于后者。
-
-### 9.1 机制：生成期特性开关
-
-```
-work/gen_seq.py        读环境变量 FEAT（逗号分隔，如 FEAT=stz,bra）
-                       每个特性是一个 dict：
-                         patch  {'N<node>': '<expr>'}  替换网表节点方程（可为空）
-                         ports  额外的模块端口（文本）
-                         decl   额外的声明（reg/wire/assign/localparam）
-                         out    输出级（最终 settle 之后、ab_r 之前）执行的行
-                         ab     驱动 ab_r 的表达式（缺省 = 网表自己的 ab 节点）
-                       RTL 里落成 localparam FEAT_<NAME> = 1，便于综合时裁掉未用的逻辑
-```
-
-特性必须是**可关闭**的：`FEAT=` 为空时，`gen_seq.py` 的输出必须逐字节回到当前基线，
-两条尺子仍是 17244 / 1966（`FEAT_*` localparam 只为已启用的特性发射，所以基线不会多出
-`FEAT_ZW = 0` 这一行）。
-
-特性自己的状态位不是网表 latch：它们没有 `LATCH_SLOT`，每个半周期在输出级提交一次；
-`load`（教师强制的拐杖）**不得**碰它们，否则教师强制下计数会被每条记录清零。
-
-`work/gen_flat.py`（可综合基线：nl_cloud + nl_buf + 410 个 latch 的平面核，也就是
-`syn_xc7.ys` / `syn_flat_asic.ys` 综合的顶层）用**同一个** `FEAT` 变量和同一套键
-（`ports` / `decl` / `ab`），区别只有两点：
-
-- 没有 `patch`：平面核自己一条节点方程都没有（方程在 `nl_cloud` / `nl_buf` /
-  `nl6502_synth_ff` 里），要替换网表方程的特性只能走 `gen_seq.py`；
-- 输出文件名带后缀（`FEAT=zw` → `gen/nl6502_flat_zw.v`、`gen/fpga/nl6502_fpga_zw.v`，
-  `OUT_SUFFIX` 可覆盖），带特性的生成**永远不会覆盖基线文件**。
-
-### 9.2 首批候选（按代价从低到高）
-
-| 特性 | 做法 | 代价 | 风险 |
+| Port | Dir | Width | Semantics |
 |---|---|---|---|
-| `STZ zp/abs` (65C02) | PLA 里新增一行译码 + 复用现有 store 通路 | 小：改 `dpc*` 的几项 | 低 |
-| `BRA rel` | 复用分支通路，条件项恒真 | 小 | 低 |
-| `PHX/PHY/PLX/PLY` | 栈通路 + X/Y 读出的 mux | 中 | 中：X/Y 是逻辑寄存器，要接到 SB 总线 |
-| `INC A` / `DEC A` | ALU 输入选择 | 小 | 低 |
-| 位操作 `TSB/TRB/RMB/SMB` | 新增读-改-写序列 | 中 | 中 |
+| `clk` | in | 1 | model edge: one edge = one half cycle |
+| `clk0` | in | 1 | external clock pad level (drives `nd[1171]`), used inverted from `clk` |
+| `res` | in | 1 | reset (active low), drives `nd[159]` |
+| `irq` `nmi` `rdy` `so` | in | 1 ×4 | drive `nd[103]` `nd[1297]` `nd[89]` `nd[1672]` |
+| `din[7:0]` | in | 8 | data-bus pad inputs (`nd[1005, 82, 945, 650, 1393, …]`) |
+| `dout[7:0]` | out | 8 | data-bus output value (`~do_dn_n`) |
+| `oe[7:0]` | out | 8 | output enable (`do_up_n \| do_dn_n`) |
+| `ab[15:0]` | out | 16 | address bus |
+| `we` / `sync` | out | 1 ×2 | read/write, fetch sync |
+| `resid_in[182:0]` | in | 183 | precharge/charge nodes (§4) |
+| `q_init[409:0]`, `load`, `rst` | in | | state load (teacher forcing, cosim) |
+| `q_dbg[409:0]`, `nd_dbg[1724:0]` | out | | observation only (not synthesisable) |
 
-注意：A/X/Y 已定稿为**逻辑寄存器**（§6），所以"读 X 到总线"这类特性要显式**新增**一条
-数据通路，而不是指望找到现成的网表节点。
+Suggested encapsulation for the P1 bodies: `pch_i/pch_o/pch_we`, `pcl_i/pcl_o/pcl_we`, …
+each role = one data input, one data output, one write enable; the write enable is the OR of the
+`en` expressions of that role's 8 latches.
 
-上表是"加新指令"一类。已实现的特性只有一个：`zw`（zero-page windows），见 §9.6。
+---
 
-### 9.3 每个特性必须自带的门禁
+## 4 The three untouchables (same as the RTL header)
 
-1. 单指令用例：写进 `work/gen/opcode_gold.csv` 或独立 tb，检查 CPU 与 RAM 侧的可观测结果；
-2. 教师强制回归：`FEAT=` 关闭时 1966，开启后该数字**只允许因新指令而改变**（要能解释每一处）；
-3. 自由跑回归：`17244` 同理；
-4. 综合回归：`yosys -s syn_xc7.ys` 与 TR10 面积不得无故变差——特性的面积代价要单独记。
+1. **One commit per half cycle**, order = capture first, then flip the clock chain.
+2. **The 183 `resid_in` bits and the 8 `din` bits are inputs**; never fold them to constants.
+3. **Each latch's capture slot is fixed** (`LATCH_SLOT`); retiming must preserve it.
 
-### 9.4 与 PPA 的分工
+---
 
-增强（改功能）和 PPA（改实现）**分开提交**，否则无法判断回归数字的变化归因于哪一边。
-PPA 允许改的：寄存器实现形式、门级重构、时钟树；不允许改的：§4 的三条硬约束、
-`LATCH_SLOT` 的相位关系、`resid_in`/`din` 的输入属性。
+## 5 Known deviations (honest list)
 
-### 9.5 PLA 文字表（加新指令的前提，已就绪 28/29）
+- `PCH/ADH` and `PCL/ADL` are 24 bits each, not 8: `adh*`/`ABH*`/`pch*` are three stages of the same
+  byte and only one is independent charge. Exporting all three would triple the register file.
+- `S` has 5 bits, `P` 6, `ALU result` 6: the high bits are derived combinationally, not state.
 
-`gen/pla.v` 的 `lit[28:0]` 此前无人驱动；现已用 `gen/pla_table.csv` 的 **`literal_ids` 列**
-（存的是节点号）与 `pla.v` 的 `lit[...]` 一一配对恢复，结果在 `gen/pla_literals.csv`：
+---
+
+## 6 P2 verdict: A/X/Y/S are **logical** registers; the physical storage is not exposed at L2
+
+Experiment (`work/regtrace.c` + `work/trace.c`, reset window 8 cycles, per-cycle dumps):
+
+| Check | Result |
+|---|---|
+| `readX` after `LDX #$AA` | **$AA** (tool trustworthy; `LDY`→$55, `LDA`→$3C likewise) |
+| 8 latches carrying 10101010? | **No.** LDX vs NOP leaves exactly 8 latch differences, but the value is 11010110 and they are all decode/pipeline nodes (`n74`, `pd3`, `notidl3`, `q_cp1_158`, `q_dpc36_nIPC`) |
+| 8 residual nodes carrying 10101010? | **No.** Only 2→7 differences (`notidl6`, `pd6`, `n1014`, `n1620`, `n1661`, `n1675`) |
+| 8 same-prefix nodes carrying 10101010 anywhere? | **No** |
+
+**Conclusion**: `$AA` does not exist as 8 static nodes at a cycle boundary. This matches the real
+chip — A/X/Y/S are refreshed every phase and only valid inside a phase, i.e. L1 information.
+The model therefore exposes registers as a **logical view**:
+
+```
+reg A [7:0]; reg X [7:0]; reg Y [7:0]; reg S [7:0];   // logical, not bound to netlist nodes
+```
+
+- read/write conditions still come from the `en` expressions in `gen/latch_attr.csv`;
+- **do not** try to map registers onto specific latches — ruled out three ways (latch, residual,
+  whole chip);
+- for PPA this is good news: the register file can be implemented freely (flip-flops, latches, SRAM
+  macros) as long as "one commit per half cycle" and the `LATCH_SLOT` phase relations are kept.
+
+---
+
+## 7 Design history and refuted hypotheses (read before changing the model)
+
+### 7.1 Fidelity level
+
+L2 = two non-overlapping phases + state bits + exact per-node boolean functions; L1 (continuous-time
+charge, sub-phase events) is not modelled. Current: 94.01% of state-bit transitions exact
+(1966/32800), free-running node agreement 85.9% (17244/122160).
+
+### 7.2 The commit order is physical, not a tuning knob
+
+`settle → commit → flip clock chain → settle → commit`. Reversing it (flip first, then ripple) costs
+**12.45% vs 9.48%** teacher-forced error. Going from 2 to 4 commit points buys 0.1 pt.
+
+### 7.3 Four refuted hypotheses (do not retry)
+
+| Hypothesis | What was done | Result |
+|---|---|---|
+| not enough commit points | `SEQ_MODE` 3/4, flipping clock nodes one at a time | 9.36% / 9.39%, same as 9.48% |
+| per-latch capture phase can be fitted independently | `fit_slot.py`, 1-of-K | oracle 91.92% but a real run 90.85%, **worse than uniform slot 3 (91.27%)** — latches feed each other |
+| the enable is a narrow pulse, so `en_now \| en_start` suffices | `ENUNION=1` | **7.32% vs 5.99%, worse** |
+| push-pull pull-downs can be completed by depth-3 re-enumeration | `buf_pullupdown.py`, all nodes | free-running 17265 → **20030, worse** (incomplete enumeration) |
+
+Conclusion: **5.99% is the floor of the "one commit per half cycle" abstraction**; going below needs L1.
+
+### 7.4 Real defects fixed
+
+- `pp_extract.py`'s pull-up-only form (f1) drops the pull-down path → 4 permanently wrong nodes
+  (59/574/1564/1666). Depth-1 pull-downs are exact, so `gen/pd1.json` restores 61 of them;
+  those 4 nodes went from 80/80 wrong to 0/80.
+- Clock-chain initial values: `gen/dyn_init.csv` (cclk=1, cp1=0, dpc7_SS=0); before that the phase
+  was inverted and cclk was wrong 80/80.
+- The teacher-forcing testbench once used the q index as a node number (error inflated 3×);
+  that is why every number predating the fix is void.
+
+### 7.5 Still open
+
+- Nodes 695 / 700 are charge nodes classified as combinational (`q_C34_619` is 100% wrong);
+  the fix belongs in the extractor.
+- 12 nodes are wrong in all 80 samples; the list is `out/resid_node.csv` (`errors==80`).
+
+---
+
+## 9 Enhancement interface (where new functionality goes)
+
+Rule: **enhancements must not violate §4.** On this chip any new feature can only be a
+*replacement of netlist node equations* — applied at generation time, not wrapped around the model.
+Anything else invalidates §7.3 and makes the regression gates meaningless.
+
+### 9.1 Mechanism: generation-time feature switches
+
+```
+work/gen_seq.py    reads FEAT (comma separated, e.g. FEAT=stz,bra)
+                   each feature = a set of "node -> replacement equation" patches
+                   emitted as localparam FEAT_<NAME> = 1 so synthesis can drop unused logic
+```
+
+Features must be **off by default**: with `FEAT=` empty the output is byte-identical to the baseline
+and both yardsticks still read 17244 / 1966. An undeclared `FEAT` is a hard error, not a silent
+no-op. `PLANNED` reserves names (`FEAT_STZ`, `FEAT_BRA` = 0) before their patch exists.
+
+### 9.2 Candidate features (cheapest first)
+
+| Feature | Approach | Cost | Risk |
+|---|---|---|---|
+| `STZ zp/abs` (65C02) | new PLA decode row + reuse the store path | small | low |
+| `BRA rel` | reuse the branch path, condition always true | small | low |
+| `INC A` / `DEC A` | ALU input select | small | low |
+| `PHX/PHY/PLX/PLY` | stack path + X/Y read mux | medium | medium |
+| `TSB/TRB/RMB/SMB` | new read-modify-write sequence | medium | medium |
+
+Because A/X/Y are **logical** registers (§6), a feature such as "read X onto the bus" must add a
+data path explicitly; there is no ready-made netlist node to hook onto.
+
+`STZ` status: the decode hook is identified — `v[925]` is the live `op-store` (`v[517]` is a
+complementary output with no load) and the condition is
+`~v[1328]·v[337]·v[1329]·~v[1112]·~v[1576]·v[1384]·~v[1626]·~v[328]`. The **data side is not
+done**: the db pull-down gates are nodes `1072, 794, 37, 643, 147, 612, 471, 1501` (bits 0..7), and
+five of them are *latches*, not combinational (`v[37]=q_init[9]`, `v[643]=q_init[155]`,
+`v[147]=q_init[38]`, `v[612]=q_init[145]`, `v[1501]=q_init[351]`). Forcing a zero write therefore
+requires changing the previous stage, and there is currently **no reference trace containing
+`0x64`** to validate it — this netlist does not define that opcode. A second source (a 65C02
+emulator or spec-derived vectors) is a prerequisite.
+
+### 9.3 Gates every feature must ship with
+
+1. a single-instruction case (in `work/gen/opcode_gold.csv` or its own tb) checking CPU and RAM side;
+2. teacher-forced regression: 1966 with `FEAT=` off, and every change with it on must be explainable;
+3. free-running regression: 17244 likewise;
+4. synthesis regression: `yosys -s syn_xc7.ys` and the TR10 area — record the cost separately.
+
+### 9.4 Division of labour with PPA
+
+Commit enhancements and PPA separately, otherwise regressions cannot be attributed.
+PPA may change register implementation, gate-level structure and the clock tree; it may not change
+§4, the `LATCH_SLOT` phase relations, or the input nature of `resid_in` / `din`.
+
+### 9.5 PLA literal table (prerequisite for new opcodes; 28/29 ready)
+
+`gen/pla.v`'s `lit[28:0]` was previously undriven. It is now recovered by pairing
+`gen/pla_table.csv`'s **`literal_ids` column** (node numbers) with the `lit[...]` references;
+result in `gen/pla_literals.csv`:
 
 ```
 lit0=26  lit7=660  lit14=971  lit21=1328   lit1=156  lit8=690  lit15=996  lit22=1329
@@ -234,117 +221,128 @@ lit4=337 lit11=791 lit18=1125 lit25=1536   lit5=517  lit12=895 lit19=1182 lit26=
 lit6=603 lit13=909 lit20=1320 lit27=1576   lit28=UNRESOLVED
 ```
 
-- **配对方法必须是 `literal_ids`（节点号）**，不能按 `literals`（文字名）：`op-store`、
-  `op-T3-branch` 两行的 term 在导出时被压缩，按名字配对会错位。
-- `lit28` 唯一未定：`op-branch-done` 把 1 个节点铺成 6 个 literal 位置，无法从名字反推。
-  **加新指令时不要使用 `lit28`**；它不影响现有 122 行的行为（那 122 行的等价性早已验证）。
-- 文字 = IR 位 / T 状态 / clock 的乘积，操作码正是经 `ir0..ir7` 进入。
+- Pairing must use `literal_ids` (nodes), **not** the `literals` names: `op-store` and
+  `op-T3-branch` had their terms compressed on export, which shifts the order.
+- `lit28` is the single unknown: `op-branch-done` reuses one node in six literal slots, so it cannot
+  be recovered from names. **Do not use `lit28`** for new rows; it does not affect the existing 122
+  lines, whose equivalence was verified.
+- A literal is a product of IR bits / T-state / clock; the opcode enters through `ir0..ir7`.
 
-**加一条新译码行（以 STZ `0x64` 为例）**：`0x64 = 0110_0100`，即
-`notir7 · ir6 · ir5 · notir4 · notir3 · ir2 · notir1 · notir0` × 相应 T 拍，
-对应 literal 集合为 `{lit4/lit12(ir6), …}`（具体索引按上表取），
-再把这行挂到 `op-store` 一族的 store 通路上。之后走 §9.3 的四条门禁。
+IR bit nodes: `ir0=328 ir1=1626 ir2=1384 ir3=1576 ir4=1112 ir5=1329 ir6=337 ir7=1328`,
+`notir0=194`. A new row (STZ `0x64` = `0110_0100`) is
+`notir7 · ir6 · ir5 · notir4 · notir3 · ir2 · notir1 · notir0` × the relevant T-state,
+attached to the `op-store` family (§9.2), then through the §9.3 gates.
 
-### 9.6 `FEAT=zw`：zero-page windows（已实现，参考 hatsugai/Fenestra6502）
+### 9.6 `FEAT=zw`: zero-page windows (implemented; after hatsugai/Fenestra6502)
 
-动机：6502 没有指针寄存器，高级语言的 stack frame 要靠 zero-page 间接寻址 + Y 来做。
-按 Fenestra6502 README 的对比表，6502 的 prologue 18 clocks、epilogue 24 clocks、
-load/store 各 7 clocks；zero-page windows 把它变成 0 / 6（只剩 RTS）/ 3 / 3。
+Motivation: the 6502 has no pointer register, so high-level stack frames need zero-page indirect
+addressing plus Y. Per the Fenestra6502 README comparison, a 6502 prologue costs 18 clocks, an
+epilogue 24, load/store 7 each; zero-page windows turn that into 0 / 6 (RTS only) / 3 / 3.
 
-**几何**（与 Fenestra6502 相同）：zero page 分四段，每层调用整体平移 128 字节。
+**Geometry** (same as Fenestra6502): the zero page is split into four segments, shifted by 128 bytes
+per call level.
 
-| 逻辑地址 | 段 | 平移 |
+| Logical address | Segment | Shifted |
 |---|---|---|
-| `$00-$3F` | 入参（= 调用者的 `$80-$BF`） | 是 |
-| `$40-$7F` | 本帧局部 | 是 |
-| `$80-$BF` | 出参（= 被调者的 `$00-$3F`） | 是 |
-| `$C0-$FF` | 固定（栈指针 / 帧指针放这里） | 否 |
+| `$00-$3F` | parameters in (= caller's `$80-$BF`) | yes |
+| `$40-$7F` | this frame's locals | yes |
+| `$80-$BF` | parameters out (= callee's `$00-$3F`) | yes |
+| `$C0-$FF` | fixed (stack pointer / frame pointer live here) | no |
 
-**映射**（`ADDR22.GAL` 的 SEL + 74283 加法器 + 74257 选择器）：
+**Mapping** (SEL from `ADDR22.GAL` + a 74283 adder + 74257 multiplexers):
 
 ```
 SEL  = (A15..A8 == 0) && !(A7 && A6)          // $0000-$00BF
 RA   = SEL ? {fc + A7, A6..A0} : A15..A0
-phys = {SEL, RA}                               // 17 位：A16 = SEL，window 区在 $10000
+phys = {SEL, RA}                               // 17 bits: A16 = SEL, window region at $10000
 ```
 
-`fc` 是 8 位帧计数器（两片 74191，回绕），所以窗口区最大 32K+128 字节
-（物理 `$10000-$1807F`）。可用层数是 128：每层 JSR 在栈上压 2 字节，栈只有 256 字节，
-实际用到其中的 16K+128。
+`fc` is an 8-bit frame counter (two 74191, wrapping), so the window region is at most 32K+128 bytes
+(physical `$10000-$1807F`). 128 levels are possible; each JSR pushes 2 bytes and the stack is 256
+bytes, so 16K+128 is what can actually be used.
 
-**触发**：网表自己的指令尾译码线 `op-T5-jsr`（节点 776）/ `op-T5-rts`（节点 0）的**上升沿**
-→ `fc ± 1`。开关级轨迹 `out/zw.nodes` 里这两条线各高 2 个半周期（T5 的两个相位），
-所以必须做边沿检测。
+**Trigger**: the netlist's own instruction-end decode lines `op-T5-jsr` (node 776) /
+`op-T5-rts` (node 0) on their **rising edge** → `fc ± 1`. In the switch-level trace `out/zw.nodes`
+each line is high for 2 half cycles (the two phases of T5), so edge detection is required.
 
-与 Fenestra 的差别：它用 `SYNC * (DB == $20 / $60)` 在**取指时**计数（`INST22.GAL`），
-这里在**指令结束时**计数。正常代码下两者等价——JSR/RTS 自己的访存全在栈页 `$01xx`
-（固定区），被调者的第一条指令取指时窗口已经切好；差别只在"代码本身放在窗口里"的边角情形。
-不在 pad 级照搬 `SYNC * DB` 的原因：L2 模型里取指的第一个半周期 `din` 还是上一条指令的
-数据，而 `SYNC` 已经为高，照搬会重复计数。
+Difference from Fenestra: it counts with `SYNC * (DB == $20 / $60)` **at fetch time** (`INST22.GAL`);
+here counting happens **at instruction end**. For normal code the two are equivalent — JSR/RTS access
+only the stack page `$01xx` (fixed region) and the callee's first fetch already sees the new window.
+The only divergence is code that lives inside the window region. Copying `SYNC * DB` at pad level was
+rejected because in the L2 model `din` during the first fetch half cycle still holds the previous
+instruction's data while `SYNC` is already high, which would double count.
 
-**实现**（`work/gen_seq.py` 的 `_zw_feature()`）：10 个状态位（`zw_fc[7:0]`、`zw_jsr_d`、
-`zw_rts_d`），在输出级每个半周期提交一次；`res` 为低时计数器清零；新增输出端口 `zw_sel`。
-**没有替换任何网表节点方程**，`ab_r` 在输出级改写。
+**Implementation** (`_zw_feature()` in `work/gen_seq.py`): 10 state bits (`zw_fc[7:0]`, `zw_jsr_d`,
+`zw_rts_d`), committed once per half cycle at the output stage; the counter clears while `res` is
+low; a new output port `zw_sel`. **No netlist node equation is replaced**; `ab_r` is rewritten at
+the output stage.
 
-**可综合基线**（`work/gen_flat.py` 的 `_zw_feature()`，ASIC `gen/nl6502_flat_zw.v` 与
-FPGA `gen/fpga/nl6502_fpga_zw.v` 两个 flavour）：同一段语义落在平面核的输出级。
-行为模型在一个时钟块里"先让网络稳定、再在输出级读新节点"，可综合核做不到——latch array
-在时钟沿采样，cloud 在沿之后才稳定——所以：
+**Synthesisable baseline** (`_zw_feature()` in `work/gen_flat.py`, two flavours: ASIC
+`gen/nl6502_flat_zw.v` and FPGA `gen/fpga/nl6502_fpga_zw.v`): the same semantics at the plane core's
+output stage. The behavioural model can "let the network settle, then read the new nodes at the
+output stage" inside one clock block; a synthesisable core cannot — the latch array samples on the
+edge and the cloud settles after it. Hence:
 
 ```
 zw_fc_n = !res ? 0 : (op-T5-jsr & ~zw_jsr_d) ? zw_fc + 1 : (op-T5-rts & ~zw_rts_d) ? zw_fc - 1 : zw_fc
 always @(posedge clk) if (!load) begin zw_fc <= zw_fc_n; zw_jsr_d <= nd[776]; zw_rts_d <= nd[0]; end
-assign ab = zw_sel_w ? {zw_fc_n + A7, A[6:0]} : A;      // A = 网表自己的 ab 节点
+assign ab = zw_sel_w ? {zw_fc_n + A7, A[6:0]} : A;      // A = the netlist's own ab nodes
 ```
 
-`zw_fc_n` 用**当前半周期已稳定的节点**组合算出、在下一个时钟沿进寄存器，输出直接用
-`zw_fc_n`：每个真实时钟沿之后，组合路径看到的状态与行为模型输出级那个"已经加过"的
-`zw_fc` 相同（自由跑时逐半周期等价）。寄存器只在 `!load` 时动——教师强制下 `load` 沿
-冻结计数器，否则每条记录都会被清零（§9.1）；FPGA flavour 里 latch array 的 `load` 接的是
-`rst`，核复位期间计数器同样冻结。**仍然没有替换任何网表节点方程**：
-`gen/nl6502_flat_zw.v` 里 `assign nd[...] = ...` 的每一行都与基线逐字相同。
+`zw_fc_n` is computed combinationally from nodes already settled in the current half cycle and
+registered on the next clock edge; the output uses `zw_fc_n` directly, so after every real clock edge
+the combinational path sees the same state the behavioural model's output stage sees (equivalent
+half-cycle by half-cycle in free running). The register only moves when `!load` — under teacher
+forcing a `load` edge freezes the counter, otherwise every record would reset it (§9.1); in the FPGA
+flavour the latch array's `load` is tied to `rst`, so the counter is frozen during core reset too.
+**Still no netlist node equation is replaced**: every `assign nd[...] = ...` line in
+`gen/nl6502_flat_zw.v` is byte-identical to the baseline.
 
-**门禁**（`cd work && python3 zw_gate.py`，约 4 分钟；平面核那一段是 10 s/条记录的开关级仿真）：
+**Gates** (`cd work && python3 zw_gate.py`, ~4 minutes; the plane-core part is a 10 s-per-record
+switch-level simulation):
 
-| 检查 | 结果 |
+| Check | Result |
 |---|---|
-| `FEAT=` 逐字节回到基线 | PASS（与 git HEAD 比） |
-| 两条尺子（`FEAT=zw`） | 自由跑 17244 / 教师强制 1966，与基线相同 |
-| 网表节点透明性 | 320/320 条记录的 `nd_dbg` 与基线逐位相同 |
-| 帧计数器 | 黄金轨迹 4 JSR / 4 RTS，模型 4/4 个脉冲，最多偏 1 个半周期，末值 0 |
-| 地址映射 | 320/320 条记录符合公式；其中 168 条与黄金地址一致，13 条落在窗口内 |
-| 复位 | 第 100 条记录（fc=2）后把 `res` 拉低一个边沿，fc → 0 |
-| 平面核 `FEAT=` 逐字节回到基线 | PASS（`nl6502_flat.v` / `fpga/nl6502_fpga.v` / `flat_residual.csv` 三个文件与 git HEAD 相同） |
-| 平面核接线 | PASS（1723 行 `assign nd[...] = ...` 与基线逐字相同；`zw_a` 取网表自己的 ab 节点；译码线 776/0） |
-| 特性块 ≡ 行为模型 | PASS（从 `nl6502_flat_zw.v` 原样抽出的块，用行为模型自己的节点逐半周期打拍：319/319 条记录的 `fc` / `zw_sel` / `ab` 与 `nl6502_seq_zw.v` 相同；`load` 沿不动计数器） |
-| 平面核内（第 41-48 条记录） | PASS（核里的块与抽出的块都符合公式；fc 0 → 1 = 第一条 JSR；`res` 拉低 → 0） |
+| `FEAT=` byte-identical to baseline | PASS (compared with git HEAD) |
+| Both yardsticks with `FEAT=zw` | free 17244 / teacher 1966, same as baseline |
+| Netlist node transparency | 320/320 records: `nd_dbg` bit-identical to baseline |
+| Frame counter | golden 4 JSR / 4 RTS, model 4/4 pulses, off by at most one half cycle, final value 0 |
+| Address mapping | 320/320 records match the formula; 168 agree with the golden address, 13 inside the window |
+| Reset | pull `res` low for one edge after record 100 (fc=2): fc → 0 |
+| Plane core `FEAT=` byte-identical | PASS (`nl6502_flat.v` / `fpga/nl6502_fpga.v` / `flat_residual.csv` match git HEAD) |
+| Plane-core wiring | PASS (1723 `assign nd[...]` lines identical; `zw_a` takes the netlist's own ab nodes; decode lines 776/0) |
+| Feature block ≡ behavioural model | PASS (block lifted verbatim from `nl6502_flat_zw.v`, clocked with the behavioural model's own nodes: 319/319 records identical `fc`/`zw_sel`/`ab`; a `load` edge does not move the counter) |
+| Inside the plane core (records 41-48) | PASS (both the in-core and lifted blocks follow the formula; fc 0 → 1 = first JSR; `res` low → 0) |
 
-黄金轨迹 `out/zw.nodes` 是 `work/trace.c` 跑 `zw_gate.py` 里那个三层嵌套调用程序
-（入参走 `$80 → $00`、局部 `$40`、固定段 `$C0/$C1`，外加一次深度 0 的调用）得到的。
-门禁是**教师强制**的：L2 模型不能自由跑（183 个 residual 要从轨迹喂，自由跑误差会累积），
-所以没有"程序 + RAM 闭环"的 RTL 演示；闭环验证要等开关级仿真器上挂总线级的窗口电路。
+The golden trace `out/zw.nodes` comes from `work/trace.c` running the three-level nested call program
+in `zw_gate.py` (parameters `$80 → $00`, locals `$40`, fixed region `$C0/$C1`, plus one depth-0 call).
+The gates are **teacher-forced**: the L2 model cannot free-run (183 residual nodes are fed from the
+trace, so free-running error accumulates), so there is no "program + RAM closed loop" RTL demo;
+closed-loop verification needs a bus-level window circuit attached to the switch-level simulator.
 
-**综合代价**（`FEAT=zw OUT_SUFFIX=_zw python3 gen_flat.py` 后跑 `syn_xc7_zw.ys` /
-`syn_flat_asic_zw.ys`；Docker `hpretl/iic-osic-tools:latest`，Yosys 0.68，TR10 面积用
-`stat -liberty` 取）：
+**Synthesis cost** (`FEAT=zw OUT_SUFFIX=_zw python3 gen_flat.py`, then `syn_xc7_zw.ys` /
+`syn_flat_asic_zw.ys`; docker `hpretl/iic-osic-tools:latest`, Yosys 0.68, TR10 area from
+`stat -liberty`):
 
-| 流程 | 基线 | `FEAT=zw` | 差 |
+| Flow | Baseline | `FEAT=zw` | Delta |
 |---|---|---|---|
-| xc7（`synth_xilinx`） | 407 FDRE / 1492 LUT / 205 MUXF | 417 FDRE / 1502 LUT / 221 MUXF / 7 CARRY4 | +10 FDRE / +10 LUT / +16 MUXF / +7 CARRY4 |
-| TR10 1 µm（`synth` + `abc`） | 3592 单元 / 423 DFF / 5.307 mm² | 3690 单元 / 433 DFF / 5.476 mm² | +98 单元 / +10 DFF / +0.169 mm²（+3.2%） |
+| xc7 (`synth_xilinx`) | 407 FDRE / 1492 LUT / 205 MUXF | 417 FDRE / 1502 LUT / 221 MUXF / 7 CARRY4 | +10 FDRE / +10 LUT / +16 MUXF / +7 CARRY4 |
+| TR10 1 µm (`synth` + `abc`) | 3592 cells / 423 DFF / 5.307 mm² | 3690 cells / 433 DFF / 5.476 mm² | +98 cells / +10 DFF / +0.169 mm² (+3.2%) |
 
-10 个状态位 + 一个 8 位加减器 + 16 位选择器，符合预期。**注意**：README §1 记的
-394 FDRE / 1064 LUT / 78 MUXF 与 3108 单元 / 4.87 mm² 是旧版 yosys 的数，当前镜像复现不出来
-（同一份 RTL 在 Yosys 0.68 下是 407 FDRE / 1492 LUT / 205 MUXF、3592 单元 / 5.307 mm²），
-所以上表只报**同一镜像下的前后差**，不要和 README §1 的绝对数混着比。
+10 state bits + an 8-bit adder/subtracter + a 16-bit multiplexer, as expected.
+**Note**: the 394 FDRE / 1064 LUT / 78 MUXF and 3108 cells / 4.87 mm² quoted in earlier reports
+come from an older Yosys and cannot be reproduced with the current image (same RTL: 407 FDRE /
+1492 LUT / 205 MUXF, 3592 cells / 5.307 mm²). The table above therefore reports **deltas within one
+image**; do not mix them with the old absolute numbers.
 
-**已知限制**
+**Known limitations**
 
-- 计数器**回绕**（74191 也是），没有 SPARC 那样的 window overflow 陷阱；超过 128 层是软件 bug。
-- 只有 JSR/RTS 改映射；IRQ/NMI/BRK/RTI **不开新窗口**（与 Fenestra6502 相同），
-  中断处理程序仍要自己保存/恢复它用到的窗口字节。
-- 可综合基线里没有给 `zw_fc` 单独做复位：ASIC 上电状态未定义，靠 `res` 引脚清零
-  （FPGA 的 `init` 值由综合器带进 bitstream）。
-- 可综合基线已加入（`FEAT=zw OUT_SUFFIX=_zw python3 gen_flat.py`，两个 flavour）；
-  `gen_synth.py` 的 latch array **不需要**改——它拿不到 `op-T5-jsr` / `op-T5-rts` / ab 节点
-  （那些在 `nl_cloud` / `nl_buf` 里），特性只能放在平面核的输出级。
+- The counter **wraps** (as does the 74191); there is no window-overflow trap. More than 128 levels
+  is a software bug.
+- Only JSR/RTS change the mapping; IRQ/NMI/BRK/RTI **do not open a new window** (same as
+  Fenestra6502), so interrupt handlers must save/restore the window bytes they use.
+- The synthesisable baseline has no dedicated reset for `zw_fc`: ASIC power-up state is undefined and
+  the counter clears through the `res` pin (on FPGA the `init` value goes into the bitstream).
+- The synthesisable baseline is already covered (both flavours); `gen_synth.py`'s latch array needs
+  **no** change — it has no access to `op-T5-jsr` / `op-T5-rts` / the ab nodes (those live in
+  `nl_cloud` / `nl_buf`), so the feature can only sit at the plane core's output stage.
