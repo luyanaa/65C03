@@ -39,6 +39,31 @@ ENUNION = int(os.environ.get('ENUNION', '0'))
 #       up/dn split is not complete and a spurious hold freezes a wrong level)
 DYN_HOLD = int(os.environ.get('DYN_HOLD', '0'))
 
+# L1_BUS (M26): reopen fidelity level L1 for the *precharged bus latches only*
+# (SPEC.md 7.1: continuous-time charge / sub-phase events).  The buses are
+# dynamic: within one half cycle the clock device precharges them first and the
+# pass gates evaluate afterwards, so the level is decided by the last writer,
+# not by one settled snapshot.  Off by default: L1_BUS=0 must reproduce the
+# committed model byte for byte (it emits nothing).
+#   L1_BUS 0 : off (baseline)
+#           1 : sub-phase settle for the nodes of gen/l1_group.csv (32
+#               precharged nodes, adh/adl/idb/sb; 31 of them are latches)
+#   L1_ITER  : number of (precharge, evaluate) rounds appended to the half cycle
+#   L1_PRE 0 : no precharge step (pure re-evaluate of the group)
+#          1 : precharge step asserts the device unconditionally
+#          2 : precharge step is gated by the precharge gate (v[cclk] ? 1 : hold)
+# The group is *data* (gen/l1_group.py), and nothing outside it gets a second
+# write: the sub-phase only ever writes the 31 latch nodes of the group.
+L1_BUS = int(os.environ.get('L1_BUS', '0'))
+# L1_HOLD: the synthesizable half of the change, usable on its own -- the group
+# latches' hold branch becomes the precharge level instead of the old state
+# (d = en ? (~dn & up) : 1'b1).  A dynamic bus has no hold.  With L1_BUS=1 the
+# evaluate step already gives this, so L1_HOLD only matters alone.
+L1_HOLD = int(os.environ.get('L1_HOLD', '0'))
+L1_ITER = int(os.environ.get('L1_ITER', '1'))
+L1_PRE = int(os.environ.get('L1_PRE', '2'))
+L1_CSV = os.environ.get('L1_CSV', 'gen/l1_group.csv')
+
 # ---------------------------------------------------------------- features
 # Enhancement switches (SPEC.md §9).  A feature is applied at generation time and
 # must be *off by default*, so `FEAT=` reproduces the baseline byte for byte
@@ -565,6 +590,31 @@ print('combinational feedback: %d clusters, %d items' %
 for c in sorted(loops, key=len, reverse=True)[:6]:
     print('   size %4d  %s' % (len(c), c[:8]))
 
+# ---------------------------------------------------------------- L1 sub-phase
+# The precharged-bus group is *data*: gen/l1_group.csv is generated from the
+# transistor netlist by work/gen_l1_group.py (node, q_index, precharge gate,
+# level).  A node of the group that is not a latch (sb0, node 54) is a residual
+# boundary input: the environment already supplies its golden level, so it gets
+# no sub-phase write -- the group's state is the 31 latches.
+l1_pre, l1_eval, l1_hold = [], [], set()
+if L1_BUS and SEQ_MODE != 4:
+    sys.exit('L1_BUS=1 needs SEQ_MODE=4 (the sub-phase is appended to that schedule)')
+if L1_BUS or L1_HOLD:
+    import csv as _csv6
+    _rows = list(_csv6.DictReader(open(L1_CSV)))
+    for _r in _rows:
+        _n, _k = int(_r['node']), int(_r['q_index'])
+        if _k < 0:
+            continue                       # boundary input, not model state
+        l1_pre.append((_n, int(_r['precharge_gate_node']), int(_r['precharge_level'])))
+        l1_eval.append((_n, _k))
+        l1_hold.add(_k)
+    print('L1 sub-phase: %d precharged nodes, %d state bits (L1_ITER=%d, L1_PRE=%d)'
+          % (len(_rows), len(l1_eval), L1_ITER, L1_PRE))
+    if not l1_eval:
+        sys.exit('L1_HOLD/L1_BUS: %s has no latch rows' % L1_CSV)
+
+
 # ---------------------------------------------------------------- emit
 n_items = [k for k in item if k[0] == 'N']
 w_items = sorted(k[1:] for k in item if k[0] == 'W')
@@ -750,7 +800,10 @@ def emit_slot(sl, ind='      '):
     ks = [k for k in sorted(q_map) if slot.get(k, 0) == sl]
     w.append('%s// ---- capture slot %d: %d latches' % (ind, sl, len(ks)))
     for k in ks:
-        if ENUNION and k in has_enup:
+        if L1_HOLD and k in l1_hold:
+            w.append('%sv[%d] = en%d ? (~dn%d & up%d) : 1\'b1;   // L1_HOLD: no hold on a dynamic bus'
+                     % (ind, q_map[k], k, k, k))
+        elif ENUNION and k in has_enup:
             w.append('%sv[%d] = (en%d | ep_%d) ? (~dn%d & up%d) : v[%d];'
                      % (ind, q_map[k], k, k, k, k, q_map[k]))
         else:
@@ -762,6 +815,41 @@ def emit_ripple(n, ind='      '):
     w.append('%s  settle;' % ind)
     emit_commit(None, ind + '  ')
     w.append('%send' % ind)
+
+
+def emit_l1_subphase(ind='      '):
+    """L1 sub-phase model of the precharged buses (L1_BUS=1, SPEC.md 7.1).
+
+    One half cycle gets, for the group nodes only:
+
+        precharge step : the clock device pulls the bus to its precharge level
+                         (v[cclk] ? 1 : hold, or unconditionally for L1_PRE=1)
+        settle         : the rest of the network sees the precharged bus
+        evaluate step  : the pass gates win -- the node's own extracted rule
+                         d_k = en ? (~dn & up) : q, whose hold branch now keeps
+                         the *precharge* level (charge retention, last writer wins)
+        settle         : the evaluated bus propagates
+
+    Nothing outside the group is written and no slot is added anywhere else; the
+    half cycle keeps its single capture schedule and this runs after it, which is
+    what makes it a sub-phase and not a slot.
+    """
+    for it in range(L1_ITER):
+        if L1_PRE:
+            w.append('%s// ---- L1 sub-phase %d/%d: precharge (cclk -> VCC device, '
+                     'level 1)' % (ind, it + 1, L1_ITER))
+            for n, g, lvl in l1_pre:
+                if L1_PRE == 1:
+                    w.append("%sv[%d] = 1'b%d;   // precharged bus bit" % (ind, n, lvl))
+                else:
+                    w.append('%sv[%d] = v[%d] ? 1\'b%d : v[%d];   // clock-gated precharge'
+                             % (ind, n, g, lvl, n))
+            w.append('%ssettle;' % ind)
+        w.append('%s// ---- L1 sub-phase %d/%d: evaluate (drivers, charge retention)'
+                 % (ind, it + 1, L1_ITER))
+        for n, k in l1_eval:
+            w.append('%sv[%d] = d_%d;' % (ind, n, k))
+        w.append('%ssettle;' % ind)
 
 
 w.append('    end else begin')
@@ -821,6 +909,8 @@ elif SEQ_MODE == 4:
             w.append('      settle;')
             emit_slot(i + 1)
     w.append('      settle;')
+    if L1_BUS:
+        emit_l1_subphase()
 else:
     sys.exit('unknown SEQ_MODE %d' % SEQ_MODE)
 w.append('      // ---- outputs')

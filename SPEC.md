@@ -163,6 +163,34 @@ signals. That is sub-phase charge on the precharged bus -- L1, exactly as §7.1 
 `idb`+`sb` externally removes 19.0% of the errors and the 54 bus latches alone account for 29.2%. No
 slot refit helps (`adh6` is 66/80 wrong in *every* slot).
 
+**The L1 charge model now exists for that bus (`L1_BUS`, default off).** `work/gen_l1_group.py` scopes
+the group from the netlist instead of by hand -- 32 precharge nodes (`adh0..7`, `adl0..7`, `idb0..7`,
+`sb0..7`), all precharged by the **same** device (`cclk` -> VCC, level 1), 31 of them latches and every
+one of those in capture slot 0 (independent proof that no slot assignment could ever have helped), plus
+`sb0` which is a residual input. Each already carries the precharge device as a bare pull-up inside
+both `up` and `en`: **the term was never missing, only its time**. `work/l1_oracle.py` shows the golden
+state is a fixed point of the model's own rule (`A@r+1` matches 32798/32800, group 2480/2480), so the
+fix is a *two-step* settle per half cycle: precharge (`v[n] = 1`) -> settle -> evaluate
+(`v[n] = en ? (~dn & up) : q`, the hold branch now keeping the precharge level) -> settle.
+
+| ruler | off | on (`L1_BUS=1`) |
+|---|---|---|
+| free running | 15557 | **12694 (-18.4%)** |
+| teacher forced | 1878 (5.73%) | **1829 (5.58%)** |
+| nodes_with_errors | 618 | 608 |
+| group errors (free) | 793 | **196** |
+| ASIC (TR10) | 3300 cells / 4.957 mm2 | **3149 / 4.773 mm2** |
+| xc7 | 409 FDRE / 1337 LUT / 118 MUXF | 409 / 1277 / 107 |
+
+It *saves* area rather than costing it (the only synthesizable content is the implied hold branch:
+`d = en ? (~dn & up) : 1'b1`), because the "bus in cone" substitution rewired zero terms. Off is
+byte-identical to the committed file (md5-verified) for two no-env regenerations and an explicit
+`L1_BUS=0`; on adds 66 lines and provably writes exactly the group's 31 state bits, nothing outside.
+Not shipped as the default yet: flipping it is a one-liner, but it moves both rulers and therefore the
+`zw_gate.py` constants and every number in this file, and that re-verification has not been done.
+The remaining 196 group errors are a keeper-vs-precharge *ratio* pattern (all 8 `adh` in halves 7 and
+9) -- a level **below** the sub-phase, not a schedule defect.
+
 **One genuine generator defect sits on top of it.** `ab8 == ~n_381 & n_826` in all 81 golden records --
 the equation is exact, the *snapshot* is not: `ab8` is committed in slot 0 together with its two
 drivers, and `emit_slot()` writes a group from one settle snapshot in q order, so it captures the

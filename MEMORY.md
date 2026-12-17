@@ -121,3 +121,17 @@ Any change in either number means the model was broken (or deliberately improved
 - Consequence: address-level RDY, `(zp)+`, EAR and CPU+coprocessor co-sim all wait for the same thing,
   and it is **not** an extraction bug -- it is the L1 charge model that was declared out of scope at the
   start. If that scope is ever reopened, start at `idb`/`sb` with the four rules already refuted.
+
+## L1 reopened, narrowly, and it worked (work/gen_seq.py L1_BUS, out/l1_bus_report.md)
+
+- Scope is **netlist-derived**, not a hand list: 32 nodes precharged by the same `cclk`->VCC device,
+  31 of them latches and all in slot 0, `sb0` a residual input. The precharge term was already in both
+  `up` and `en`; only its *time* was missing, so the fix is two settles per half (precharge, evaluate),
+  not a new term.
+- 15557 -> 12694 free, 1878 -> 1829 forced, and it *saves* 151 cells / 0.184 mm2. `L1_BUS` is OFF by
+  default (baseline byte-identical, md5-verified).
+- Next if wanted: flip the default, then re-verify `zw_gate.py` (its WANT_FREE/WANT_FORCED must become
+  12694/1829) and every number in README/SPEC. Not done, deliberately -- do not half-update them.
+- Still L1-adjacent and still not modelled: `pcl`/`pch` (charged through a pass gate, two hops) and the
+  keeper/precharge ratio (the 196 remaining group errors). The AB-pad defect at half 7 is separate and
+  unaffected.
