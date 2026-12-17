@@ -109,3 +109,15 @@ Any change in either number means the model was broken (or deliberately improved
 - **Signed branches are not a `FEAT=` task.** `v[1544]` (`#BRtaken`) has no consumer in the extracted
   model -- forcing it changes zero address-bus bits. `BLT/BGE/BLE/BGT`, `CMPZ`, `CMPW` and `BRA` all
   wait for the extractor, and even then they would have to steal legal branch opcodes.
+
+## The 5.73% floor is L1, not extraction (work/ab_probe.py, out/ab_divergence_report.md)
+
+- First divergence is **half cycle 2**: all 8 `idb` have `en` high in 80/80 halves and every miss is a
+  lost up/down -- sub-phase charge. The four candidate rules agree on the extracted signals, so no rule
+  or slot change can fix it. Forcing `idb`+`sb` removes 19% of the errors; the 54 bus latches own 29.2%.
+- The address bus adds one **real generator defect**: `ab8` is committed in the same slot as its two
+  drivers, so it captures the previous half. `q60 -> slot 3` fixes the node (free 15556, forced
+  unchanged) but not the bus, which is downstream of the L1 charge. Not applied.
+- Consequence: address-level RDY, `(zp)+`, EAR and CPU+coprocessor co-sim all wait for the same thing,
+  and it is **not** an extraction bug -- it is the L1 charge model that was declared out of scope at the
+  start. If that scope is ever reopened, start at `idb`/`sb` with the four rules already refuted.

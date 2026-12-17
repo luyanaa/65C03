@@ -155,6 +155,24 @@ Conclusion: **5.73% is the floor of the "one commit per half cycle" abstraction*
 
 ### 7.5 Still open
 
+**Where the remaining 5.73% actually lives (measured, `work/ab_probe.py`,
+`work/out/ab_divergence_report.md`).** The bus is already wrong at half cycle 2: all 8 `idb` bits have
+`en` high in 80/80 halves and every miss is a lost `up`/`dn` (160+160, 0 missing terms, 0 floating), and
+the four candidate rules (eval / charge / gated / charge+en) are provably identical on the extracted
+signals. That is sub-phase charge on the precharged bus -- L1, exactly as §7.1 says, not a bug: forcing
+`idb`+`sb` externally removes 19.0% of the errors and the 54 bus latches alone account for 29.2%. No
+slot refit helps (`adh6` is 66/80 wrong in *every* slot).
+
+**One genuine generator defect sits on top of it.** `ab8 == ~n_381 & n_826` in all 81 golden records --
+the equation is exact, the *snapshot* is not: `ab8` is committed in slot 0 together with its two
+drivers, and `emit_slot()` writes a group from one settle snapshot in q order, so it captures the
+previous half's drivers. Moving `q60` to slot 3 fixes that node (free 15557 -> 15556, forced 1878
+unchanged) but cannot move the address bus, because `ab0..ab5` ride on `#ABL0..5` which come from the
+L1 charge divergence. So the rulers are L1-bound at 5.73%; the ordering fix is a correctness fix with
+no measurable payoff until L1 is modelled, and it is **deliberately not applied** rather than smuggled
+in as an unmeasurable "improvement".
+
+
 - The branch-decision fanout (`v[1544]`) and the instruction-length outputs (`resid_in[2]`,
   `resid_in[52]`) are missing from the extraction, so the model cannot decide a branch or a length;
   see §9.9.5 item 0 for the measurements. This blocks every branch/"BRA"/BLT feature.
