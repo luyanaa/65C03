@@ -825,12 +825,33 @@ every trace). Instruments: `work/gen_pad_cosim.py`, `work/analyze_pad_cosim.py`,
 better than 89.6%"). It is worse -- and it is worse for a specific, already-measured reason: the
 first contract failure is the address latch holding the *previous* address (`m2` half 8, `ab0`, with 7
 of 16 ABL/ABH bits stale, one per wrong pad), and the same instrument had already shown that on the
-no-stall control `AB_rtl(h) == AB_trace(h-1)` in **399/399** halves. In other words the model looks
-like it is **registered one half cycle late** relative to how this TB samples it, which would turn most
-of the 72.27% into an alignment artefact rather than a wrong value. That has NOT been measured yet:
-run the same comparison with the model sampled at `h+1` (and the reverse) before drawing any
-conclusion. Until that is done, the honest statement is "27.73% at the sampling convention currently
-used, cause unidentified but with a strong one-half-cycle-skew candidate".
+no-stall control `AB_rtl(h) == AB_trace(h-1)` in **399/399** halves. That suggested the model might be *registered one half cycle late*, which would have made most of the
+72.27% an alignment artefact. **It has now been measured and refuted** (`--align N`, N = -2..+2):
+
+| N | -2 | -1 | **0** | +1 | +2 |
+|---|---|---|---|---|---|
+| contract wrong / 16640 | 12491 | 12018 | **12026** | 12547 | 12549 |
+| phase node 421 in phase | 1277/1277 | 0/1280 | **1280/1280** | 0/1280 | 1278/1278 |
+| 1527-node wrong, `m2` | 23523 | 21470 | **12694** | 22471 | 24322 |
+
+`N = 0` is the right convention, pinned three ways: the model's own `clk2out` is in phase in
+**1280/1280** halves at 0 and **antiphase** at ±1; the node vector is twice as good at 0; and the `ab`
+count is *provably immovable* by a half-cycle shift, because the golden address bus is identical at
+`h` and `h-1` on every phi2 sample (the 6502 changes the address at the phi2→phi1 boundary). The
+earlier "`AB_rtl(h) == AB_trace(h-1)` in 399/399" note does **not** reproduce and is withdrawn
+(`399` is also the node id of `ab11` -- that figure was almost certainly that confusion).
+
+**So the misses decompose by cause, and only one cause is the CPU:**
+
+| class | wrong / samples | cause |
+|---|---|---|
+| `ab` (16 pads) | 7164 / 10240 (69.96%) | **real defect**: the 16 address-latch bits stop following at half 7 (`m2`, `sweep256`) / half 3 (`klaus`), collapse to all-zero, and the pads then read `0xFFFF` on 34/40, 297/300, 294/300 phi2 halves. Not a capture slot -- all 16 bits freeze and zero out; what the chain needs is the `L1_BUS` precharge/evaluate pair, not a new slot. |
+| `db` (8 pads) | 4843 / 5120 (94.59%) | **instrument, not CPU**: the 8 db pad nodes are assigned `din[i]` (they echo the tester, the CPU's output is not in the compared set), and `gen/nl6502_seq.v` writes `dout_r[node]`/`oe_r[node]` into an 8-bit reg, so `dout`/`oe` are `x` forever and the harness poisons `mem[0xFFFF]`. From the first write half every later db sample is `x`. **This class currently measures the testbench.** |
+| `rw`, `sync` | 19 / 1280 (1.48%) | `rw` exact on `m2`/`klaus`; `sync` is one half cycle late *as a waveform* (0/80 vs 24/80 over all halves at N=-1 vs 0) but that cannot move a phi2 sample. |
+
+Actionable order from this: (1) fix the pad export in `gen_seq.py` so `dout`/`oe` come out of the node
+numbers correctly and the db pads are a wired-OR, then the data bus becomes measurable at all; (2) give
+the address-latch chain the L1 precharge model; (3) `sync`'s capture slot if its waveform matters.
 
 Two facts that do survive the skew question: `rw`/`sync` are exact on `m2` (0/40, 0/40) but not on
 `klaus` (`rw` 0/300 - i.e. no phi2 sample matches), which itself smells of the same offset; and the

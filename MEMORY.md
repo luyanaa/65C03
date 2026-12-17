@@ -138,11 +138,15 @@ Any change in either number means the model was broken (or deliberately improved
 
 ## Contract fidelity is 27.7% at the current sampling convention -- NOT the 90% I predicted
 
-Gate 4 (SPEC 9.10) says the model reproduces the 26 architectural signals on 27.73% of 640 phi2
-samples across three netlist traces, while scoring 87.15% on nodes. The first failure is the address
-latch holding the previous address, and the same instrument earlier found AB_rtl(h) == AB_trace(h-1)
-in 399/399 halves -- so a one-half-cycle registration skew is the prime suspect and it is
-**unmeasured**. Do that first; do not conclude anything about the model from 27.7% until it is done.
+Gate 4 gave 27.73%. **The one-half-cycle-skew hypothesis is now measured and dead**: N = -2..+2 puts
+the best row at N = 0 (12026/16640), the model's own clk2out is in phase 1280/1280 at 0 and antiphase
+at +-1, and the ab count cannot move under a half-cycle shift because the golden address is identical
+at h and h-1 on every phi2. The earlier "399/399" note is withdrawn (399 is ab11's node id).
+What the misses really are: 7164 ab pads = a real defect (the 16 address-latch bits freeze at half 7 /
+half 3 and collapse to zero -> pads read FFFF), 4843 db pads = **the instrument** (db nodes are wired
+to din, and dout_r[node]/oe_r[node] writes into an 8-bit reg leave dout/oe x, poisoning the harness
+memory), 19 rw+sync. Fix the pad export first; it is the cheapest and it unblocks the data-bus
+measurement entirely.
 Also note db0..7 are not in the 1725-node compare at all (they are inputs), so this is the first gate
 that ever looked at the data bus.
 

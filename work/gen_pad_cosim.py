@@ -35,7 +35,19 @@ Contract signal ids, read from gen/name_table.csv (not guessed):
 
 usage (from work/):
     python3 gen_pad_cosim.py [--tb gen/tb_pad_cosim.v] [--mem gen/pad_mem.hex]
-                             [--image <bin>] [--base 0x4000] [--full]
+                             [--image <bin>] [--base 0x4000] [--full] [--align N]
+
+    --align N        the *alignment* half cycles: the sample the model produces
+                     after step h is compared against golden record h+N instead of
+                     h.  N may be negative (-2..+2 is what SPEC 9.12 measures).
+                     Only the COMPARE moves: the stimulus is untouched, i.e. the
+                     residues fed at step h are still record h's, and the memory
+                     model still sees the pads as they are.  That is the point of
+                     the experiment -- it is the same run, reinterpreted, so a
+                     residue-phase argument cannot be confused with it.  (+align=N
+                     in the generated testbench overrides the compiled-in value,
+                     e.g. `vvp /tmp/pad.vvp +align=-1`; note the negative form of
+                     the plusarg: Icarus parses `+align=-1` fine.)
 
     --image/--base   the program image and its load address.  The generator
                      writes the $readmemh image the testbench uses, mirroring
@@ -59,12 +71,16 @@ plusargs
     +dump=<path>  golden .nodes file (one 216-byte record per half cycle)
     +mem=<path>   memory image for $readmemh (default: the one written here)
     +max=<n>      compare at most n records, 0 = to EOF (default 0)
+    +align=<n>    compare the model's half h against golden record h+n (default:
+                  the --align value compiled in).  n may be negative.  The whole
+                  dump is pre-read into a memory so lookahead (n>0) is exact; a
+                  file bigger than 1048576 bytes (4854 records) is rejected.
     +rtl=<path>   per-half-cycle dump for analyze_pad_cosim.py, one line:
                     h phi2 cp1 nerr_all nerr_phi2 [nerr_full_all nerr_full_phi2]
                     <26 model bits: ab0..ab15 db0..db7 rw sync>
-                  (a header line states the format and whether the full
-                  columns are present; every field is a single bit or a small
-                  integer -- Icarus 12.0 mis-reports 1725/1728-bit vectors)
+                  (a header line states the format, the align value and whether
+                  the full columns are present; every field is a single bit or a
+                  small integer -- Icarus 12.0 mis-reports 1725/1728-bit vectors)
     +ldump=<path> (--diag only) per-half-cycle dump of the 16 address-latch
                   state bits ABL0..7/ABH0..7:  `h phi2 <16 bits>`
 """
@@ -80,6 +96,13 @@ CONTRACT = (['ab%d' % i for i in range(16)] +
 # model output in the current gen/map_buf.csv; the --full list adds it back so
 # the full-node column is the unmodified 1527-node instrument.
 FULL_EXTRA = [89]
+
+# --align: the generated testbench pre-reads the whole golden dump, because the
+# compare record is h+align and a positive align needs records that the
+# sequential reader has not reached yet.  Cap 4096 records x 216 bytes; the
+# longest trace in use is sweep256 (3401 records, 734616 bytes).  A longer file
+# is refused with a message instead of being compared from a truncated buffer.
+RECORDS_MAX = 4096
 
 
 def names():
@@ -126,6 +149,7 @@ def main():
     base = 0x4000
     full = False
     diag = False
+    align = 0
     i = 0
     while i < len(args):
         a = args[i]
@@ -141,6 +165,8 @@ def main():
             full, i = True, i + 1
         elif a == '--diag':
             diag, i = True, i + 1
+        elif a == '--align':
+            align, i = int(args[i + 1], 0), i + 2
         else:
             sys.exit('unknown argument %r' % a)
 
@@ -186,6 +212,8 @@ def main():
     w('  reg [7:0] mem [0:65535];\n')
     w('  reg [7:0] bytes [0:215];\n')
     w('  reg [7:0] gold [0:215];\n')
+    w('  reg [7:0] rec [0:884735];\n')
+    w('  integer fda, nrec, al, rs, valid;\n')
     w('  reg [255*8:1] fname;\n  reg [255*8:1] mname;\n  reg [255*8:1] rname;\n')
     if diag:
         w('  reg [255*8:1] lname;\n  integer fdl;\n')
@@ -204,11 +232,24 @@ def main():
     w('    if (!$value$plusargs("dump=%s", fname)) fname = "out/m2.nodes";\n')
     w('    if (!$value$plusargs("mem=%%s", mname)) mname = "%s";\n' % mempath)
     w('    if (!$value$plusargs("max=%d", maxrec)) maxrec = 0;\n')
+    w('    if (!$value$plusargs("align=%%d", al)) al = %d;\n' % align)
     w('    if (!$value$plusargs("rtl=%s", rname)) rname = "";\n')
     if diag:
         w('    if (!$value$plusargs("ldump=%s", lname)) lname = "";\n')
         w('    if (lname != "") fdl = $fopen(lname, "w");\n')
     w('    $readmemh(mname, mem);\n')
+    w('    fda = $fopen(fname, "rb");\n')
+    w('    nrec = 0; rs = 0;\n')
+    w('    while (!rs && nrec < 884736) begin\n')
+    w('      c = $fgetc(fda);\n')
+    w('      if (c < 0) rs = 1; else begin rec[nrec] = c[7:0]; nrec = nrec + 1; end\n')
+    w('    end\n')
+    w('    $fclose(fda);\n')
+    w('    if (nrec >= 884736) begin\n')
+    w('      $display("pad: fatal, dump longer than 4096 records, %0s", fname);\n')
+    w('      $finish;\n')
+    w('    end\n')
+    w('    nrec = nrec / 216;\n')
     w('    fd = $fopen(fname, "rb");\n')
     w('    if (rname != "") fdr = $fopen(rname, "w");\n')
     w('    for (b = 0; b < 216; b = b + 1) begin c = $fgetc(fd); gold[b] = c[7:0]; end\n')
@@ -221,17 +262,16 @@ def main():
                   for nd in reversed(sorted(ids['out'].values()))))
     w('    load = 1; clk = 1; #1 clk = 0; #1; load = 0;\n')
     w('    rst = 0; din = 8\'h00;\n')
-    hdr = ('# pad_cosim v1 phi2=%d phi1=%d full=%d cols=h phi2 cp1 nerr_all '
-           'nerr_phi2%s bits=ab0..ab15,db0..db7,rw,sync\\n'
+    hdr = ('# pad_cosim v1 phi2=%d phi1=%d full=%d align=%%0d cols=h phi2 cp1 '
+           'nerr_all nerr_phi2%s bits=ab0..ab15,db0..db7,rw,sync\\n'
            % (PHI2, PHI1, 1 if full else 0,
               ' nerr_full_all nerr_full_phi2' if full else ''))
-    w('    if (rname != "") $fwrite(fdr, "%s");\n' % hdr)
-    w('    $display("pad_cosim: dump=%%0s mem=%%0s contract=%d phi2node=%d", fname, mname);\n'
-      % (len(con), PHI2))
+    w('    if (rname != "") $fwrite(fdr, "%s", al);\n' % hdr)
+    w('    $display("pad_cosim: dump=%%0s mem=%%0s contract=%d phi2node=%d align=%%0d", fname, mname, al);\n' % (len(con), PHI2))
 
     # ---- the loop: identical to gen_cosim_tb.py up to the compare
     w('    done = 0;\n')
-    w('    while (!done && (maxrec == 0 || h < maxrec)) begin\n')
+    w('    while (!done && (maxrec == 0 || h < maxrec) && (h + al < nrec)) begin\n')
     w('      for (b = 0; b < 216; b = b + 1)\n')
     w('        if (!done) begin c = $fgetc(fd); if (c < 0) done = 1; else bytes[b] = c[7:0]; end\n')
     w('      if (!done) begin\n')
@@ -240,7 +280,12 @@ def main():
     w('        resid_in = {%s};\n'
       % ', '.join('bytes[%d][%d]' % (nd >> 3, nd & 7) for nd in reversed(resid)))
     w('        clk0 = ~clk0; #1 clk = 1; #1 clk = 0; #1;\n')
-    w('        for (b = 0; b < 216; b = b + 1) gold[b] = bytes[b];\n')
+    # the compare record is h+al, NOT the record whose residues were just fed:
+    # that is the whole content of the alignment experiment -- the stimulus and
+    # the memory model do not move, only the record the sample is judged against.
+    w('        valid = (h + al >= 0) && (h + al < nrec);\n')
+    w('        if (valid) begin\n')
+    w('          for (b = 0; b < 216; b = b + 1) gold[b] = rec[(h + al)*216 + b];\n')
     # phase sample: the record is the post-step state, so sample after the edge
     w('        phi2 = nd_dbg[%d];\n' % PHI2)
     w('        e0 = errors; ep0 = ep;\n')
@@ -271,10 +316,11 @@ def main():
     w('          $fwrite(fdr, "%%0d %%0d %%0d %%0d %%0d ", h, phi2, nd_dbg[%d], '
       'errors-e0, ep-ep0);\n' % PHI1)
     if full:
-        w('          $fwrite(fdr, "%%0d %%0d ", fullerr-fe0, fullphi-fp0);\n')
+        w('          $fwrite(fdr, "%0d %0d ", fullerr-fe0, fullphi-fp0);\n')
     w('          $fwrite(fdr, "%s ", %s);\n'
       % ('%b' * len(con), ', '.join('nd_dbg[%d]' % nd for _, nd in con)))
     w('          $fwrite(fdr, "\\n");\n')
+    w('        end\n')
     w('        end\n')
     if diag:
         w('        if (lname != "") begin\n')
