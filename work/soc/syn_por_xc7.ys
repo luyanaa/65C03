@@ -1,0 +1,35 @@
+# Area: POR vs bare core, xc7 (same flow as work/syn_xc7.ys: synth_xilinx -family xc7).
+log ===== 1. bare state machine: nl6502_synth_ff =====
+read_verilog /work/work/gen/nl6502_synth_ff.v
+hierarchy -top nl6502_synth_ff
+synth_xilinx -family xc7 -top nl6502_synth_ff -flatten
+tee -o /work/work/out/por_area_xc7_core.txt stat
+
+log ===== 2. POR + state machine: nl6502_por_core =====
+design -reset
+read_verilog /work/work/soc/nl6502_por.v /work/work/soc/por_init.v /work/work/gen/nl6502_synth_ff.v
+hierarchy -top nl6502_por_core
+synth_xilinx -family xc7 -top nl6502_por_core -flatten
+tee -o /work/work/out/por_area_xc7_core_por.txt stat
+
+log ===== 3. bare pad-level core: nl6502_flat =====
+design -reset
+read_verilog /work/work/gen/nl6502_flat.v /work/work/gen/nl_cloud.v /work/work/gen/nl_buf.v /work/work/gen/nl6502_synth_ff.v
+hierarchy -top nl6502_flat
+synth_xilinx -family xc7 -top nl6502_flat -flatten
+tee -o /work/work/out/por_area_xc7_flat.txt stat
+
+log ===== 4. POR + pad-level core: nl6502_por =====
+design -reset
+read_verilog /work/work/soc/nl6502_por.v /work/work/soc/por_init.v /work/work/gen/nl6502_flat.v /work/work/gen/nl_cloud.v /work/work/gen/nl_buf.v /work/work/gen/nl6502_synth_ff.v
+hierarchy -top nl6502_por
+synth_xilinx -family xc7 -top nl6502_por -flatten
+tee -o /work/work/out/por_area_xc7_flat_por.txt stat
+
+log ===== 5. shipped FPGA flavour (load = rst, q_init = 0), for context =====
+design -reset
+read_verilog /work/work/gen/fpga/nl6502_fpga.v /work/work/gen/nl_cloud.v /work/work/gen/nl_buf.v /work/work/gen/nl6502_synth_ff.v
+hierarchy -top nl6502_fpga
+synth_xilinx -family xc7 -top nl6502_fpga -flatten
+tee -o /work/work/out/por_area_xc7_fpga_shipped.txt stat
+log ===== done =====

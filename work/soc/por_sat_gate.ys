@@ -1,0 +1,31 @@
+# Same POR claim as soc/por_sat.ys, but on the TR10-mapped netlist instead of the RTL
+# (this is the file that would go to P&R).  Cell behaviour comes from the liberty
+# `function`/`ff` attributes via work/gen_cellmodels.py, exactly as in work/equiv_cpu.ys.
+log ===== 1. map the POR core to TR10 (same commands as work/syn_flat_asic.ys) =====
+read_verilog /work/work/soc/nl6502_por.v /work/work/soc/por_init.v /work/work/gen/nl6502_synth_ff.v
+hierarchy -top nl6502_por_core
+synth -top nl6502_por_core -flatten
+read_liberty -lib /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+dfflibmap -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+abc -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+opt_clean -purge
+stat
+rename nl6502_por_core nl6502_por_core_gate
+write_verilog -noexpr -noattr /work/work/out/por_core_gate.v
+
+log ===== 2. prove the claim on the gate-level netlist =====
+design -reset
+read_verilog /work/work/out/equiv_work/tr10_cellmodels.v
+read_verilog /work/work/out/por_core_gate.v
+read_verilog /work/work/soc/por_init.v
+read_verilog /work/work/soc/por_gate_check.v
+hierarchy -top por_gate_check
+prep -top por_gate_check -flatten
+async2sync
+opt_clean
+stat
+log --- N=1: res low for 2 steps, then 1 load edge -- assert q == POR_Q_INIT at step 4
+sat -seq 4 -set-init-undef -set-at 1 res 0 -set-at 2 res 0 -set-at 3 res 1 -set-at 4 res 1 -prove ok 1 -prove-skip 3
+log --- CONTROL: probe one step too early (must FAIL)
+sat -seq 3 -set-init-undef -set-at 1 res 0 -set-at 2 res 0 -set-at 3 res 1 -prove ok 1 -prove-skip 2
+log ===== done =====

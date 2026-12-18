@@ -187,3 +187,16 @@ that ever looked at the data bus.
   contract "gain" is ab9 moving from stuck-at-1 to stuck-at-0. Not shipped.
 - So the 70% ab class is a *ratio/continuous-time* problem, not a schedule one. Do not reopen L1 for it
   without a ratio model; slot moves were already measured as losses.
+
+## ASIC power-up solved without touching the verified state function (SPEC 9.14)
+
+- `work/soc/nl6502_por.v` drives the core's EXISTING load mux from a counter cleared by the `res` pin,
+  with a constant 410-bit init vector = golden record 0 (verified 4 ways, including a fixed-point check
+  against the model's own equations and 5 memory images giving the same vector).
+- N=1 is enough; proven formally for every initial state and every free input, whole 410-bit state, on
+  both the RTL and the TR10-mapped netlist. Controls fail as they must.
+- Cost +323 cells / +19 LUT / +4 flops -- and 304 cells SMALLER than the shipped RTL because a constant
+  init folds the 410-bit load mux. That is the reason to prefer this over 423 reset flops: it keeps
+  gate 1 (equivalence) intact.
+- Still required by somebody else: a real POR cell on the res pin, RAM initialisation, and the 13
+  loop_q registers (4 of 13 disagree with the record -- pre-existing, documented here).

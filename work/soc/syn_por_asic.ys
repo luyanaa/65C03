@@ -1,0 +1,46 @@
+# Area: POR vs bare core, TR10 cmp_sc typ 5V/25C, exactly work/syn_flat_asic.ys's flow.
+#   docker run --rm -v /home/debian/6503:/work -v ~/TR10:/TR10 \
+#       hpretl/iic-osic-tools:latest --skip yosys -s /work/work/soc/syn_por_asic.ys
+log ===== 1. bare state machine: nl6502_synth_ff (410 DFF, q_init port) =====
+read_verilog /work/work/gen/nl6502_synth_ff.v
+hierarchy -top nl6502_synth_ff
+synth -top nl6502_synth_ff -flatten
+read_liberty -lib /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+dfflibmap -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+abc -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+opt_clean -purge
+tee -o /work/work/out/por_area_asic_core.txt stat
+
+log ===== 2. POR + state machine: nl6502_por_core (constant q_init) =====
+design -reset
+read_verilog /work/work/soc/nl6502_por.v /work/work/soc/por_init.v /work/work/gen/nl6502_synth_ff.v
+hierarchy -top nl6502_por_core
+synth -top nl6502_por_core -flatten
+read_liberty -lib /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+dfflibmap -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+abc -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+opt_clean -purge
+tee -o /work/work/out/por_area_asic_core_por.txt stat
+
+log ===== 3. bare pad-level core: nl6502_flat =====
+design -reset
+read_verilog /work/work/gen/nl6502_flat.v /work/work/gen/nl_cloud.v /work/work/gen/nl_buf.v /work/work/gen/nl6502_synth_ff.v
+hierarchy -top nl6502_flat
+synth -top nl6502_flat -flatten
+read_liberty -lib /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+dfflibmap -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+abc -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+opt_clean -purge
+tee -o /work/work/out/por_area_asic_flat.txt stat
+
+log ===== 4. POR + pad-level core: nl6502_por =====
+design -reset
+read_verilog /work/work/soc/nl6502_por.v /work/work/soc/por_init.v /work/work/gen/nl6502_flat.v /work/work/gen/nl_cloud.v /work/work/gen/nl_buf.v /work/work/gen/nl6502_synth_ff.v
+hierarchy -top nl6502_por
+synth -top nl6502_por -flatten
+read_liberty -lib /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+dfflibmap -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+abc -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+opt_clean -purge
+tee -o /work/work/out/por_area_asic_flat_por.txt stat
+log ===== done =====

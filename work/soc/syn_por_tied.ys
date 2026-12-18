@@ -1,0 +1,22 @@
+# Area of "today's core with the hook tied off" -- the true baseline for the POR delta.
+log ===== state machine, hook tied off =====
+read_verilog /work/work/soc/nl6502_tied.v /work/work/gen/nl6502_synth_ff.v
+hierarchy -top nl6502_synth_ff_tied
+synth -top nl6502_synth_ff_tied -flatten
+read_liberty -lib /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+dfflibmap -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+abc -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+opt_clean -purge
+tee -o /work/work/out/por_area_asic_core_tied.txt stat
+
+log ===== flat core, hook tied off =====
+design -reset
+read_verilog /work/work/soc/nl6502_tied.v /work/work/gen/nl6502_flat.v /work/work/gen/nl_cloud.v /work/work/gen/nl_buf.v /work/work/gen/nl6502_synth_ff.v
+hierarchy -top nl6502_flat_tied
+synth -top nl6502_flat_tied -flatten
+read_liberty -lib /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+dfflibmap -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+abc -liberty /TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+opt_clean -purge
+tee -o /work/work/out/por_area_asic_flat_tied.txt stat
+log ===== done =====

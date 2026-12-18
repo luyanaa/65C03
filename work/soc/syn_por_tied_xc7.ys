@@ -1,0 +1,12 @@
+log ===== state machine, hook tied off, xc7 =====
+read_verilog /work/work/soc/nl6502_tied.v /work/work/gen/nl6502_synth_ff.v
+hierarchy -top nl6502_synth_ff_tied
+synth_xilinx -family xc7 -top nl6502_synth_ff_tied -flatten
+tee -o /work/work/out/por_area_xc7_core_tied.txt stat
+log ===== flat core, hook tied off, xc7 =====
+design -reset
+read_verilog /work/work/soc/nl6502_tied.v /work/work/gen/nl6502_flat.v /work/work/gen/nl_cloud.v /work/work/gen/nl_buf.v /work/work/gen/nl6502_synth_ff.v
+hierarchy -top nl6502_flat_tied
+synth_xilinx -family xc7 -top nl6502_flat_tied -flatten
+tee -o /work/work/out/por_area_xc7_flat_tied.txt stat
+log ===== done =====
