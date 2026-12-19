@@ -1137,6 +1137,12 @@ implementation of the model's function, not a strawman.
 | xc7 (`work/syn_tri_xc7.ys`) | **160 FDRE / 2327 LUT / 1483 MUXF** vs the shipped CPU's 409 / 1277 / 107 -- **1.8x the LUTs, 14x the MUXF** |
 | TR10 1 um (`work/syn_tri_asic.ys`) | **7543 cells / 10.11 mm2** (0.62 mm2 sequential) vs the shipped CPU's 3149 cells / **4.773 mm2** -- **2.1x the area** |
 
+The comparison is toolchain-independent even though the absolute numbers are not.  Re-running both
+flows under the nix-shell the user pointed at (`nix-shell /opt/librelane`, yosys 0.62) moves the CPU
+baseline 3149 -> 3879 cells and the three-level chain to 9216 cells / 12.03 mm2: the **ratio stays
+2.4x**.  With yosys 0.70 (oss-cad-suite) the chain is 7543 cells / 10.11 mm2.  Always quote the ratio
+with the tool; the repo's 3149 / 4.773 mm2 baseline is yosys 0.68 in the IIC-OSIC-TOOLS container.
+
 So closing the `ab` class (7164 of the 9641 contract mismatches, 9.12) with a faithful three-level
 model costs more than twice the whole CPU, for 16 of the 1725 nodes. The 160 flops alone are 39% of
 the CPU's 409. A level ladder plus a charge state per node is an *analog* state, and that is what an

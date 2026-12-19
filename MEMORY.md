@@ -272,6 +272,8 @@ that ever looked at the data bus.
 - Therefore: do not feed the ladder back into the synthesizable path. If the `ab` class must close in
   hardware it is a *circuit* change (static, ratio-latched address register with a keeper), not a
   modelling change.
-- Two traps: the tables are trace-independent (only the vectors change); and the system yosys 0.52
-  **segfaults** on the TR10 liberty -- `YOSYS_TR10=/opt/oss-cad-suite/bin/yosys` (0.70+) works.
+- Traps: the tables are trace-independent (only the vectors change); the system yosys 0.52 **segfaults**
+  on the TR10 liberty; the user's `nix-shell /opt/librelane` gives yosys 0.62 and runs the TR10 flow; and
+  the absolute area is tool-dependent (0.62: CPU 3879 cells, chain 9216 / 12.03 mm2; 0.70: chain
+  7543 / 10.11 mm2), so quote the **ratio** (2.4x) with the tool, never the absolute alone.
 - The block's clock is the half cycle, not clk0: the table already contains both settles.
