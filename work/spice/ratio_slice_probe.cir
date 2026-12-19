@@ -427,7 +427,7 @@ cn_1715_c n_1715 0 4.896000e-13
   linearize v(nABH0) v(abh0) v(n_705) v(n_1668) v(ADH_ABH) v(cclk) v(cp1) v(n_381) v(n_1315)
   set wr_singlescale
   set wr_vecnames
-  wrdata /home/debian/6503/work/out/spice/ratio_probe.dat v(nABH0) v(abh0) v(n_705) v(n_1668) v(ADH_ABH) v(cclk) v(cp1) v(n_381) v(n_1315)
+  wrdata ../out/spice/ratio_probe.dat v(nABH0) v(abh0) v(n_705) v(n_1668) v(ADH_ABH) v(cclk) v(cp1) v(n_381) v(n_1315)
   quit
 .endc
 .end

@@ -427,7 +427,7 @@ cn_1715_c n_1715 0 4.896000e-13
   linearize v(nABL0) v(nABL1) v(nABL2) v(nABL3) v(nABL4) v(nABL5) v(nABL6) v(nABL7) v(nABH0) v(nABH1) v(nABH2) v(nABH3) v(nABH4) v(nABH5) v(nABH6) v(nABH7) v(cclk) v(cp1)
   set wr_singlescale
   set wr_vecnames
-  wrdata /home/debian/6503/work/out/spice/ratio_tran_same.dat v(nABL0) v(nABL1) v(nABL2) v(nABL3) v(nABL4) v(nABL5) v(nABL6) v(nABL7) v(nABH0) v(nABH1) v(nABH2) v(nABH3) v(nABH4) v(nABH5) v(nABH6) v(nABH7) v(cclk) v(cp1)
+  wrdata ../out/spice/ratio_tran_same.dat v(nABL0) v(nABL1) v(nABL2) v(nABL3) v(nABL4) v(nABL5) v(nABL6) v(nABL7) v(nABH0) v(nABH1) v(nABH2) v(nABH3) v(nABH4) v(nABH5) v(nABH6) v(nABH7) v(cclk) v(cp1)
   quit
 .endc
 .end

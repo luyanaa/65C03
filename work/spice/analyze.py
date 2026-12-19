@@ -73,13 +73,13 @@ def cls(v):
     return 'M'
 
 
-def main(tag='prev', nrec=80):
+def main(tag='prev', nrec=80, rec_path=None):
     names, rows = read_wrdata(os.path.join(S.REPO,
                                            'work/out/spice/ratio_tran_%s.dat' % tag))
     cols = [n.strip() for n in names]
     def col(v):
         return cols.index(v)
-    recs = read_records()
+    recs = read_records(rec_path)
     smp = sample(rows, nrec)
     # map node id -> column, using the deck's own node naming (nABL0 ...)
     import spicenet as S2

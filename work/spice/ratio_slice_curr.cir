@@ -435,7 +435,7 @@ cn_1715_c n_1715 0 4.896000e-13
   linearize v(nABL0) v(nABL1) v(nABL2) v(nABL3) v(nABL4) v(nABL5) v(nABL6) v(nABL7) v(nABH0) v(nABH1) v(nABH2) v(nABH3) v(nABH4) v(nABH5) v(nABH6) v(nABH7) v(cclk) v(cp1) i(vM2445_amp) i(vM2447_amp) i(vM2881_amp) i(vM2882_amp) i(vM2884_amp) i(vM3284_amp) i(vM4544_amp) i(vM4551_amp)
   set wr_singlescale
   set wr_vecnames
-  wrdata /home/debian/6503/work/out/spice/ratio_curr_prev.dat i(vM2445_amp) i(vM2447_amp) i(vM2881_amp) i(vM2882_amp) i(vM2884_amp) i(vM3284_amp) i(vM4544_amp) i(vM4551_amp)
+  wrdata ../out/spice/ratio_curr_prev.dat i(vM2445_amp) i(vM2447_amp) i(vM2881_amp) i(vM2882_amp) i(vM2884_amp) i(vM3284_amp) i(vM4544_amp) i(vM4551_amp)
   quit
 .endc
 .end

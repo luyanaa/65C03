@@ -1,11 +1,14 @@
 # SPEC — register and port contract
 
-> **Measurement history.** The two yardsticks moved on purpose: moving the 10 dynamic/charge-node
+> **Measurement history.** The two yardsticks moved on purpose, twice: moving the 10 dynamic/charge-node
 > equations out of the `if (load)` branch (they were frozen at their load value, and node 248 alone
 > appears in 7 `en/dn/up` terms) took free running **17244 -> 15557** and teacher forced
-> **1966 -> 1878**, and the same flow now synthesises **3300 cells / 4.957 mm2** instead of
-> 3592 / 5.307. Earlier commits and commit messages quote the old numbers; the tables here are the
-> current ones. `work/out/dyn_fix_report.md` has the old->new table per item.
+> **1966 -> 1878**; then the narrow L1 precharge model (`L1_BUS`, now the default) took them to
+> **15557 -> 12694** and **1878 -> 1829**, and the pad-export fix to **12694 -> 10826**. The current
+> pair is **10826 free / 1829 forced (5.58%)**, synthesising **3149 cells / 4.773 mm2** on TR10 and
+> **409 FDRE / 1277 LUT / 107 MUXF** on xc7. Earlier commits and commit messages quote the old
+> numbers. Per item: `work/out/dyn_fix_report.md` (step 1) and `work/out/l1_bus_report.md`,
+> `work/out/pad_export_fix.md` (steps 2-3).
 
 Defines the **register/port boundaries** of the 6502 L2 model: which latch belongs to which
 architectural register, how it is read and written, and the port contract when the model is

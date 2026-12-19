@@ -9,7 +9,12 @@ the point the architectural-contract gate samples.
 Nothing outside the repo is used.  Regenerate everything with
 
 ```
-sh work/spice/run.sh          # ~21 s: builds the decks, runs ngspice 4x, rewrites this file
+sh work/spice/run.sh          # ~45 s: builds the decks, runs ngspice 4x, rewrites this file
+#   no system ngspice?  run.sh falls back to  nix-shell -p ngspice --run ...
+
+Instrument: ngspice-45 : Circuit level simulation program, invoked as `ngspice -n -b` (`-n` keeps an unrelated
+PDK's spiceinit out of the run, so the deck's own model card is the
+only model).
 ```
 
 ## 1. Where the netlist came from

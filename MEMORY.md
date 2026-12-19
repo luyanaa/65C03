@@ -22,17 +22,36 @@ re-running the scripts.
 ## 2 Two yardsticks
 
 ```bash
-cd ~/6503/work && python3 gen_seq.py
+cd ~/6503/work && python3 gen_seq.py          # the checkout is work/, wherever it lives
 iverilog -g2012 -o /tmp/c.vvp -s tb gen/tb_cosim.v gen/nl6502_seq.v && vvp /tmp/c.vvp
-#   expect: errors=17244
+#   expect: errors=10826   (L1_BUS on, the default; L1_BUS=0 gives 15557)
 iverilog -g2012 -o /tmp/f.vvp -s tb gen/tb_force.v gen/nl6502_seq.v && vvp /tmp/f.vvp +dump=out/m2.nodes
-#   expect: errors=1966 (5.99%)
+#   expect: errors=1829 (5.58%)
 ```
 
 Any change in either number means the model was broken (or deliberately improved — then update
-`README.md` §1 and the RTL header too).
+`README.md` §1, `SPEC.md`, `work/zw_gate.py`'s WANT_* and the RTL header too).
+
+The third yardstick is the architectural contract (3 traces, 26 signals, phi2 samples):
+
+```bash
+cd work && python3 gen_pad_cosim.py --tb gen/tb_pad_cosim.v --mem gen/pad_mem.hex
+iverilog -g2012 -o /tmp/pad_m2.vvp -s tb gen/tb_pad_cosim.v gen/nl6502_seq.v
+vvp /tmp/pad_m2.vvp +dump=out/m2.nodes +rtl=/tmp/pad_m2.txt      # 3 traces: see out/pad_contract_report.md
+python3 analyze_pad_cosim.py m2 --dir /tmp
+#   expect: CONTRACT phi2 564 / 1040; the three traces total 9641 / 16640 = 57.94% wrong
+```
+
+`vvp` only writes the model dump when `+rtl=` is given, and the analyzer reads it from `--dir`
+(`/tmp` here); forgetting either prints a `FileNotFoundError` for `pad_m2.txt`, not a wrong number.
 
 ## 3 Tool semantics (mistakes already made)
+
+- **There is no system `ngspice` on this machine** (`sudo apt remove ngspice` is in the history; only
+  `libngspice.so` is left), and an unrelated PDK's `spiceinit` prints 30 osdi/PDK "Error:" lines if it is
+  read. `work/spice/run.sh` therefore falls back to `nix-shell -p ngspice --run ...`, and the decks are
+  invoked as `ngspice -n -b` so the deck's own model card is the only model. Verified: ngspice-45 gives
+  the committed 41841/41884 accepted points and a byte-identical `ratio_perhalf.csv`.
 
 - `trace.c`'s 5th argument is the **number of dumps**, not a stride ("every N half cycles").
 - `initAndResetChip()` needs about **8 cycles** before the chip leaves reset; before that `readX` /
@@ -94,7 +113,7 @@ Any change in either number means the model was broken (or deliberately improved
   the observed pad bit (SPEC §9.9.7: driving it from the trace changes exactly node 89 and nothing
   else; 248/958 are wrong exactly as many halves as `rdy` is low). Fix = classify node 89 as a
   boundary input like `res/irq/nmi/so/clk0` **and** restore node 248's pull-down in `nl_buf`.
-  **Both are done** (guard: with `rdy` high the RTL is md5-identical, so 17244/1966 did not move), and
+  **Both are done** (guard: with `rdy` high the RTL is md5-identical, so the rulers did not move), and
   the freeze now reproduces all nine golden stalls in the teacher-forced protocol.
 - **Next, and it is the real one**: the 13 dynamic/charge nodes are only assigned under `if (load)`, so
   `gen_seq.py`'s `l_items` is empty and 248 and friends are frozen at their load value -- which is why
@@ -110,7 +129,7 @@ Any change in either number means the model was broken (or deliberately improved
   model -- forcing it changes zero address-bus bits. `BLT/BGE/BLE/BGT`, `CMPZ`, `CMPW` and `BRA` all
   wait for the extractor, and even then they would have to steal legal branch opcodes.
 
-## The 5.73% floor is L1, not extraction (work/ab_probe.py, out/ab_divergence_report.md)
+## The 5.58% floor is L1, not extraction (work/ab_probe.py, out/ab_divergence_report.md)
 
 - First divergence is **half cycle 2**: all 8 `idb` have `en` high in 80/80 halves and every miss is a
   lost up/down -- sub-phase charge. The four candidate rules agree on the extracted signals, so no rule
@@ -128,10 +147,10 @@ Any change in either number means the model was broken (or deliberately improved
   31 of them latches and all in slot 0, `sb0` a residual input. The precharge term was already in both
   `up` and `en`; only its *time* was missing, so the fix is two settles per half (precharge, evaluate),
   not a new term.
-- 15557 -> 12694 free, 1878 -> 1829 forced, and it *saves* 151 cells / 0.184 mm2. `L1_BUS` is OFF by
-  default (baseline byte-identical, md5-verified).
-- Next if wanted: flip the default, then re-verify `zw_gate.py` (its WANT_FREE/WANT_FORCED must become
-  12694/1829) and every number in README/SPEC. Not done, deliberately -- do not half-update them.
+- 15557 -> 12694 free, 1878 -> 1829 forced, and it *saves* 151 cells / 0.184 mm2.
+- **Shipped as the default** (`L1_BUS=1`, `L1_PRE=1`): `zw_gate.py` now guards 10826/1829 and
+  README/SPEC carry the new figures (3149 cells / 4.773 mm2, 409 FDRE / 1277 LUT / 107 MUXF). `L1_BUS=0`
+  restores 15557 / 1878 / 3300 / 4.957 / 118 exactly -- use it to compare against anything older.
 - Still L1-adjacent and still not modelled: `pcl`/`pch` (charged through a pass gate, two hops) and the
   keeper/precharge ratio (the 196 remaining group errors). The AB-pad defect at half 7 is separate and
   unaffected.

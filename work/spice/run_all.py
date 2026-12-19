@@ -3,6 +3,11 @@
 
     python3 work/spice/run_all.py            (or: sh work/spice/run.sh)
 
+Needs a `ngspice` on PATH (the wrapper run.sh falls back to
+`nix-shell -p ngspice --run ...`); the decks are invoked as `ngspice -n -b` so
+that no local PDK spiceinit can perturb the run or add lines to the log.
+Override the binary with NGSPICE=/path/to/ngspice.
+
 Builds the slice from the extracted netlist, emits three decks
 (teacher-forced / the same with the RTL instrument's forcing / an instrumented
 copy with ammeters in the ABL0-ABH0 chains), runs ngspice on all three, samples
@@ -27,6 +32,7 @@ import spicenet as S
 OUT = os.path.join(S.REPO, 'work/out')
 SPICEOUT = os.path.join(OUT, 'spice')
 DECKDIR = os.path.join(S.REPO, 'work/spice')
+NGSPICE = os.environ.get('NGSPICE', 'ngspice')
 VDD = 5.0
 VT0 = 1.0                      # .model efet NMOS level=1 vt0=1.0
 V_HI = VDD - VT0               # the deepest level a pass gate can charge to
@@ -34,9 +40,24 @@ KP = 2e-5                      # level-1 default KP, A/V^2
 SMALL_WL = 11280.0 / 7520.0     # the cclk pass gate of ABL0, the reference size
 
 
+def ngspice_version():
+    """The exact instrument, recorded in the report."""
+    try:
+        r = subprocess.run([NGSPICE, '-v'], capture_output=True, text=True)
+    except OSError:
+        return 'ngspice (NOT FOUND)'
+    for ln in (r.stdout + r.stderr).split('\n'):
+        if 'ngspice-' in ln:
+            return ln.strip().lstrip('* ').strip()
+    return 'ngspice (version not reported)'
+
+
 def run(deck):
     log = '/tmp/%s.log' % os.path.basename(deck)[:-4]
-    r = subprocess.run(['ngspice', '-b', '-o', log, os.path.basename(deck)],
+    # -n: do not read the local/user spiceinit.  The decks are self-contained and
+    # an init file from an unrelated PDK install can both perturb the run and
+    # inject osdi/PDK error lines that would be miscounted as convergence failures.
+    r = subprocess.run([NGSPICE, '-n', '-b', '-o', log, os.path.basename(deck)],
                        cwd=DECKDIR, capture_output=True, text=True)
     txt = open(log).read()
     bad = [ln for ln in txt.split('\n')
@@ -211,6 +232,7 @@ def main():
     st = strengths(dev, set(idx))
 
     # ---------------- report ---------------------------------------------
+    version = ngspice_version()
     rp = []
     w = rp.append
     w('# SPICE answer for the 16 address-latch nodes (ABL0..7, ABH0..7)')
@@ -224,7 +246,12 @@ def main():
     w('Nothing outside the repo is used.  Regenerate everything with')
     w('')
     w('```')
-    w('sh work/spice/run.sh          # ~21 s: builds the decks, runs ngspice 4x, rewrites this file')
+    w('sh work/spice/run.sh          # ~45 s: builds the decks, runs ngspice 4x, rewrites this file')
+    w('#   no system ngspice?  run.sh falls back to  nix-shell -p ngspice --run ...')
+    w('')
+    w('Instrument: %s, invoked as `ngspice -n -b` (`-n` keeps an unrelated' % version)
+    w('PDK\'s spiceinit out of the run, so the deck\'s own model card is the')
+    w('only model).')
     w('```')
     w('')
     w('## 1. Where the netlist came from')
