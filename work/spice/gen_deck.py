@@ -210,8 +210,9 @@ def emit(force_prev=True, nrec_want=80, build=None, ammeters=False, save_nodes=N
     # with cwd = work/spice), so a checkout anywhere regenerates byte-identically
     relout = os.path.relpath(OUTSPICE, DECKDIR)
     if save_nodes:
-        w('  wrdata %s/ratio_probe.dat %s'
-          % (relout, ' '.join('v(%s)' % nm(nd) for nd in save_nodes)))
+        w('  wrdata %s/ratio_probe%s.dat %s'
+          % (relout, ('_' + tag_prefix) if tag_prefix else '',
+             ' '.join('v(%s)' % nm(nd) for nd in save_nodes)))
     elif ammeters:
         w('  wrdata %s/ratio_curr_prev.dat %s'
           % (relout, ' '.join('i(v%s_amp)' % k for k in sorted(probe))))
@@ -224,8 +225,9 @@ def emit(force_prev=True, nrec_want=80, build=None, ammeters=False, save_nodes=N
     w('.end')
 
     os.makedirs(OUTSPICE, exist_ok=True)
-    tag = ('probe' if save_nodes else ('curr' if ammeters else
-                                       dat_tag(force_prev, tag_prefix)))
+    base = ('probe' if save_nodes else ('curr' if ammeters else
+                                        dat_tag(force_prev, tag_prefix)))
+    tag = ('%s_%s' % (base, tag_prefix)) if (tag_prefix and base in ('probe', 'curr')) else base
     deck = os.path.join(DECKDIR, 'ratio_slice_%s.cir' % tag)
     open(deck, 'w').write('\n'.join(L) + '\n')
     print('wrote %s  (%d lines, %d devices, %d caps, %d forced sources)'

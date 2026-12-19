@@ -235,3 +235,29 @@ that ever looked at the data bus.
   three levels plus charge (hi-pg / lo-ratio / hi-float), not two.
 - Next: fit the strength model on one trace and validate on the other two (do not fit and validate on
   the same trace).
+
+## The strength model works, and the two bugs to remember (work/strength/, SPEC 9.16)
+
+- Fit on `out/m2.nodes`, validate on `out/m1.nodes` and `out/t300.nodes` -- **0 errors at phi2 on all
+  three** (640, 12784, 4784 samples), and **0 mismatches against the ngspice slice** on 90 nodes x
+  200 halves for both validation traces. Nothing was fitted: strength = `(W/L)*overdrive**2`, tau = 1.
+- The margin is **7.27:1 at worst** over 479 contested decisions, i.e. tau anywhere in 1..7 gives the
+  same answer and tau = 8 breaks it. That is the falsification test; keep it in the report.
+- **Two bugs cost three attempts and will come back if the engine is "simplified":**
+  1. a device whose own Vds is 0 carries no current but *still pins* the node. Evaluate the contest on
+     `Vg - min(vd,vs) - VT0`, never on the present current, or the latch oscillates with period 2;
+  2. an ON transistor **merges** its terminals (union-find), it does not pull one node toward the
+     other's present value. Two pass gates in series (`n1668 -> n705 -> ABH0`, all on in phi1) collapse
+     to 0 under pairwise tug-of-war, while the circuit charges both to 4.0 V.
+- **Two settles per half**, in the deck's order (data at 0..20 ns, clk0 at 50..90 ns). One settle at
+  the end-of-half configuration keeps the old state, because there `q` is already pulled down by
+  `abh0`. Same lesson as `L1_BUS`, two abstraction levels down.
+- The 58 "phi1 errors" of the strength model are the *same set* as the SPICE slice's 58 (halves 1, 3,
+  17, 27, 39, 51, 63, 75). They belong to the instrument, not to either model; do not "fix" them.
+- `out/d4.nodes` is the D=4 sub-phase grid (four records per half) and `out/short.nodes` has clk0 = 1
+  in all six records: neither is a consecutive-half trace, so neither can be replayed per half. Flows
+  that silently treat them as such would produce meaningless numbers.
+- Still open, on purpose: charge sharing when a region has no supply path (members keep their own
+  level, not the C-weighted average), the three time regimes inside a half, `pcl`/`pch`, and the
+  keeper ratio. Feeding three levels back into the synthesizable generator is a new netlist, not a
+  `FEAT=` switch -- do not start it without deciding that first.

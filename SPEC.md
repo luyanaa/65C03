@@ -1063,3 +1063,56 @@ Consequence for the plan: a discrete strength model (Bryant switch-level: max ov
 -> charge retained) is the right next step, and its constants are now measured rather than invented.
 It belongs in a reference model, not in the synthesizable path -- silicon has the physics, we only need
 the model to predict the pins.
+
+### 9.16 The strength model: a level ladder and a charge state, fitted on one trace, validated on two
+
+The instrument 9.15 asked for. `work/strength/swl.py` evaluates the same 175-device slice as a
+switch-level network -- conducting devices **merge** their terminals into one equipotential region,
+the region takes the level of its strongest path to a supply, and a tie leaves the region on its
+charge -- once per half cycle. Nothing is fitted: the strength is `(W/L) * overdrive**P` with P = 2
+(level 1) and the win threshold is tau = 1.
+
+| check | result |
+|---|---|
+| fit trace `m2` (80 halves), vs the golden record | **0 / 640 phi2 samples wrong**; 58 / 1280 wrong on all halves |
+| fit trace `m2`, vs ngspice, all 90 solved nodes | **0 / 1280** (16 nodes) and **0 / 7200** (90 nodes) |
+| the 58 misses | the **same set** of halves as ngspice's own 58 (1, 3, 17, 27, 39, 51, 63, 75) -- the once-per-half forcing artefact of the instrument, not a model error |
+| validation `m1` (1599 halves, never fitted) | **0 / 12784 phi2**; model-vs-ngspice **0 / 25584** (all halves) and **0 / 18000** (all 90 nodes, 200 halves) |
+| validation `t300` (599 halves, never fitted) | **0 / 4784 phi2**; model-vs-ngspice **0 / 9584** and **0 / 18000** nodes |
+| margin of the contest | **no contested decision is closer than 7.27:1** (479 decisions on `m2`, median 14.4) -- independent confirmation of 9.15's >= 6:1, now over a whole trace |
+| falsification (the fit is not vacuous) | every tau from 0.5 to 7 is exact; at tau = 8 the same run breaks (`m2` 640 -> 98 phi2 errors at P = 2) |
+| levels the model uses | 1280 samples: **886 at 4.0 V** (pass-gate high = VDD-VT0) and **394 at 0 V**, none in between -- the discrete counterpart of 9.15's two populations, with the same counts |
+
+Why it works, in the three places the first attempts failed:
+
+1. **A device at Vds = 0 still pins its node.** Evaluating the contest with the current at the
+   present Vds makes a pull-down invisible exactly when it has won, and the engine oscillates with
+   period 2. The overdrive must be `Vg - min(vd,vs) - VT0`.
+2. **Merging, not tug-of-war.** `n1668 -> n705 -> ABH0` is two pass gates in series, all conducting
+   during phi1: pairwise "pull toward the other node" leaves both at 0, while the circuit simply
+   charges both to VDD-VT0 = 4.0 V. Union-find first, strongest-path-second fixes it.
+3. **Two settles per half cycle, in the deck's own order**: the data bus moves at t = 0..20 ns, clk0
+   only at 50..90 ns. ngspice shows the data gate charging ABH0 from 0 to 2.7 V while `cclk` is still
+   low (`cclk` needs ~200 ns: 21.4 pF). One settle at the end-of-half configuration instead keeps the
+   old state, because in that configuration `q` is already pulled down by `abh0` -- the same
+   "one settle is not enough" lesson as `L1_BUS` (9.7), two levels down.
+
+**What this settles**: the address chain is predictable at the pin level with a level ladder and a
+charge state, on traces the model has never seen, at zero fitting cost. The L2 collapse (all 16 pads
+to 0, then to `0xFFFF`) is an *abstraction* failure, not a netlist surprise -- 9.13 suspected it and
+9.15 could only assert it from the ratio measurement.
+
+The ladder also corrects 9.15 in one detail: it predicted *three* levels (`hi-pg`, `lo-ratio`,
+`hi-float`). At the pins, two rungs plus charge are enough -- the 0.17 V ratio level *is* a 0, and
+nothing in these 80 halves needs a distinct level for it. Three levels are needed only to predict the
+analog value, not the bit.
+
+**What it does not settle** (deliberately out of scope here): charge sharing when a region has no
+path to a supply (each node keeps its own level instead of the C-weighted average, so this is a
+reference model, not a charge-conservative one); the three regimes inside a half; `pcl`/`pch` and the
+keeper/precharge ratio, which are outside these 90 nodes; and feeding three-level nodes back into the
+synthesizable L2 generator, which would be a different netlist rather than a `FEAT=` switch.
+
+Traces: `m2` (fit), `m1` and `t300` (validation). `d4` is excluded because it is the D=4 sub-phase
+grid (four records per half cycle) and `short` because all six of its records are clk0-high, so
+neither is a consecutive-half sequence.
