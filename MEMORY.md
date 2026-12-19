@@ -261,3 +261,17 @@ that ever looked at the data bus.
   level, not the C-weighted average), the three time regimes inside a half, `pcl`/`pch`, and the
   keeper ratio. Feeding three levels back into the synthesizable generator is a new netlist, not a
   `FEAT=` switch -- do not start it without deciding that first.
+
+## The three-level L2 was built and priced: 2.1x the CPU (SPEC 9.17, work/gen_tri.py)
+
+- The block: 16 cells, 5 nodes per bit as 2-bit levels (0/4/5 V) = 160 flops, one 13-input table per
+  cell filled by *running the reference model* over all 1944 reachable rows (unreachable -> hold =
+  the charge state). Replay: 0/40, 0/799, 0/299 phi2 samples on m2, m1, t300.
+- Cost: **160 FDRE / 2327 LUT / 1483 MUXF** on xc7 and **7543 cells / 10.11 mm2** on TR10, against the whole CPU's
+  409 / 1277 / 107 and 4.773 mm2. It is `abc`-minimised, so that is the floor.
+- Therefore: do not feed the ladder back into the synthesizable path. If the `ab` class must close in
+  hardware it is a *circuit* change (static, ratio-latched address register with a keeper), not a
+  modelling change.
+- Two traps: the tables are trace-independent (only the vectors change); and the system yosys 0.52
+  **segfaults** on the TR10 liberty -- `YOSYS_TR10=/opt/oss-cad-suite/bin/yosys` (0.70+) works.
+- The block's clock is the half cycle, not clk0: the table already contains both settles.

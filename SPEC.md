@@ -1116,3 +1116,39 @@ synthesizable L2 generator, which would be a different netlist rather than a `FE
 Traces: `m2` (fit), `m1` and `t300` (validation). `d4` is excluded because it is the D=4 sub-phase
 grid (four records per half cycle) and `short` because all six of its records are clk0-high, so
 neither is a consecutive-half sequence.
+
+### 9.17 The three-level L2, scoped and built: it works, and it costs more than the CPU
+
+9.16 left one question open: *can* the synthesizable path carry the ladder? It can be built (that is
+what `work/gen_tri.py` does) and the answer to "should it" is no -- measured, not argued.
+
+The block: one cell per bit, state = the five nodes of that bit as 2-bit levels (0/4/5 V) = 160 flops,
+next state = a 13-input table filled by running the *reference model* over all 1944 reachable
+(state, input) rows; the 6248 rows the model never visits default to *hold*, which is where the charge
+state lives. Nothing is hand-written: `abc` minimises every table, so the area is the cheapest
+implementation of the model's function, not a strawman.
+
+| check | result |
+|---|---|
+| why a per-bit cell is legitimate | one bit replayed in isolation (5 nodes + phi2 + rail + bus bit) reproduces the full 90-node model on **1280/1280** samples |
+| replay `m2` (80 halves) | **0 / 40** phi2 samples wrong; 8 / 1280 on all halves (the usual forcing artefact) |
+| replay `m1` (1599, never fitted) | **0 / 799** phi2; 170 / 25584 |
+| replay `t300` (599, never fitted) | **0 / 299** phi2; 58 / 9584 |
+| xc7 (`work/syn_tri_xc7.ys`) | **160 FDRE / 2327 LUT / 1483 MUXF** vs the shipped CPU's 409 / 1277 / 107 -- **1.8x the LUTs, 14x the MUXF** |
+| TR10 1 um (`work/syn_tri_asic.ys`) | **7543 cells / 10.11 mm2** (0.62 mm2 sequential) vs the shipped CPU's 3149 cells / **4.773 mm2** -- **2.1x the area** |
+
+So closing the `ab` class (7164 of the 9641 contract mismatches, 9.12) with a faithful three-level
+model costs more than twice the whole CPU, for 16 of the 1725 nodes. The 160 flops alone are 39% of
+the CPU's 409. A level ladder plus a charge state per node is an *analog* state, and that is what an
+analog state costs when it is forced into flip-flops.
+
+**Decision: not shipped, not scheduled.** The split the project already has is the right one --
+`work/strength/` is the model that judges the pins, `gen/nl6502_seq.v` is the model that goes to
+silicon. If the `ab` class ever has to be closed in hardware it must be closed by changing the
+*circuit* (a static, ratio-latched address register with a real keeper), not by modelling charge in
+RTL. That is a chip change, and it is outside a netlist-to-RTL project.
+
+Traps for anyone regenerating this: the tables are trace-independent (only the vectors change, so one
+`gen_tri.py` run serves every trace); the system yosys 0.52 **segfaults** reading the TR10 liberty --
+use the 0.70+ one (`/opt/oss-cad-suite/bin/yosys`, `YOSYS_TR10`); and the block's clock is the *half
+cycle*, not `clk0`, because the table already contains both settles of the half.

@@ -49,7 +49,7 @@ measurement cannot identify either: the margin is 7.3:1 at worst.
 | **1** | **0** | **0** | **0** | **0** | **0** | **0** | **0** | 254 | 254 |
 | **2** | **0** | **0** | **0** | **0** | **0** | **0** | **0** | 38 | 254 |
 | **3** | **0** | **0** | **0** | **0** | **0** | **0** | **0** | 59 | 254 |
-| **4** | **0** | **0** | **0** | **0** | **0** | **0** | **0** | 38 | 335 |
+| **4** | **0** | **0** | **0** | **0** | **0** | **0** | **0** | 38 | 336 |
 
 Errors are bit errors on the **phi2 samples** (16 nodes x 40 halves = 640),
 the class the architectural contract reads; on all 1280 samples every cell of
@@ -57,7 +57,7 @@ the table carries the same constant 58, the once-per-half forcing artefact
 that the ngspice slice shares (section 4).  Against the golden record
 (`work/out/m2.nodes`).  The physical point (P = 2, tau = 1) is
 exact, and so is every tau up to 7 -- because **no contested decision in the
-whole trace is closer than 7.27:1** (median 14.4, 479 contested decisions out
+whole trace is closer than 7.27:1** (median 14.4, 484 contested decisions out
 of 80 halves).  The measured ratios of SPEC 9.15 (9.0 and 6.3 for the cross
 pull-down, 1.33 and 0.92 for the data pass gate) come from the same W/L
 numbers, so this is not a coincidence: the design has >= 6:1 margin by

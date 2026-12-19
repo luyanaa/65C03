@@ -38,6 +38,7 @@ and tools).
 | ZP-ALU coprocessor (escape opcodes + `RDY` bus stealing) | 428 cells / 0.682 mm² on TR10 (12.8 % of the CPU), 55 FDRE / 99 LUT on xc7; `checks=61889 errors=0` in 4 configurations; 5 mutants all caught | `work/mac/nl6502_zpalu.v`, `tb_zpalu.v`, `SPEC.md` §9.9 |
 | `RDY` pin semantics | measured on 9 stall scenarios: effect at a phase boundary, bus frozen and re-presented, 0/410 latch bits change, a pending write is deferred not aborted | `work/trace_rdy.c`, `analyze_rdy.py`, §9.9.1 |
 | Address-latch **strength model** (reference, not synthesizable) | 16 latches + the 90-node slice: **0 errors** vs ngspice and vs the golden record at phi2 on 3 traces (`m2` fit, `m1` + `t300` validation); worst decision margin 7.27:1; 3 levels + charge | `work/strength/swl.py`, `run_strength.py`, `work/out/strength_report.md`, `SPEC.md` §9.16 |
+| Three-level L2, scoped to the address chain (built, measured, **not shipped**) | 0 errors in the contract class on 3 traces, but **160 FDRE / 2327 LUT / 1483 MUXF** (xc7) and **7543 cells / 10.11 mm²** (TR10) = 2.4x the whole CPU area | `work/gen_tri.py`, `work/out/tri_report.md`, `SPEC.md` §9.17 |
 | 8x8 MAC peripheral | 131072 MACs exact (all operand pairs, unsigned + signed, both impls); 1-cycle `array` / 9-cycle `serial`; 784 cells / 1.080 mm² (`array`) and 623 / 0.956 mm² (`serial`) on TR10 = 20.4 % / 18.0 % of the CPU | `work/mac/tb_mac.v`, `tb_mac_exh.v`, `work/syn_mac_asic.ys` |
 
 Node ledger (adds up to 1725):

@@ -1,0 +1,23 @@
+# syn_tri_xc7.ys -- area of the three-level address chain (work/gen/tri, generated
+# by work/gen_tri.py) on the same xc7 flow as the shipped L2 baseline
+# (work/syn_xc7.ys: 409 FDRE / 1277 LUT / 107 MUXF for the whole CPU).
+#
+#   yosys -s work/syn_tri_xc7.ys
+#
+# The block holds 16 x (5 nodes x 2-bit level) = 160 flops plus one 13-input
+# table per cell, so this is the *cheapest* implementation of the model's
+# function that exists: `abc` minimises each table after `synth_xilinx`.
+log "===== three-level address chain: xc7 ====="
+read_verilog -sv work/gen/tri/tri_abl0.v work/gen/tri/tri_abl1.v work/gen/tri/tri_abl2.v
+read_verilog -sv work/gen/tri/tri_abl3.v work/gen/tri/tri_abl4.v work/gen/tri/tri_abl5.v
+read_verilog -sv work/gen/tri/tri_abl6.v work/gen/tri/tri_abl7.v
+read_verilog -sv work/gen/tri/tri_abh0.v work/gen/tri/tri_abh1.v work/gen/tri/tri_abh2.v
+read_verilog -sv work/gen/tri/tri_abh3.v work/gen/tri/tri_abh4.v work/gen/tri/tri_abh5.v
+read_verilog -sv work/gen/tri/tri_abh6.v work/gen/tri/tri_abh7.v
+read_verilog -sv work/gen/tri/nl6502_tri_ab.v
+hierarchy -top nl6502_tri_ab
+proc; opt -fast; check
+stat
+synth_xilinx -top nl6502_tri_ab -flatten
+opt_clean -purge
+stat

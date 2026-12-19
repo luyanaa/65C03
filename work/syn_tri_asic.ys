@@ -1,0 +1,25 @@
+# syn_tri_asic.ys -- area of the three-level address chain on the TR10 1 um library,
+# the same flow as work/syn_flat_asic.ys (shipped L2: 3149 cells / 4.773 mm2).
+#
+#   yosys -s work/syn_tri_asic.ys
+#
+# The cell library is the one the existing 1 um numbers come from; point TR10LIB
+# at it if the checkout lives elsewhere.
+log "===== three-level address chain: TR10 1um ====="
+read_verilog -sv work/gen/tri/tri_abl0.v work/gen/tri/tri_abl1.v work/gen/tri/tri_abl2.v
+read_verilog -sv work/gen/tri/tri_abl3.v work/gen/tri/tri_abl4.v work/gen/tri/tri_abl5.v
+read_verilog -sv work/gen/tri/tri_abl6.v work/gen/tri/tri_abl7.v
+read_verilog -sv work/gen/tri/tri_abh0.v work/gen/tri/tri_abh1.v work/gen/tri/tri_abh2.v
+read_verilog -sv work/gen/tri/tri_abh3.v work/gen/tri/tri_abh4.v work/gen/tri/tri_abh5.v
+read_verilog -sv work/gen/tri/tri_abh6.v work/gen/tri/tri_abh7.v
+read_verilog -sv work/gen/tri/nl6502_tri_ab.v
+hierarchy -top nl6502_tri_ab
+proc; opt -fast; check
+stat
+synth -top nl6502_tri_ab -flatten
+read_liberty -lib /home/yanlu/TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+dfflibmap -liberty /home/yanlu/TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+abc -liberty /home/yanlu/TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib
+opt_clean -purge
+stat
+stat -liberty /home/yanlu/TR10/libs.ref/TR10_cmp_sc/lib/TR10_cmp_sc__typ_5p0V_25C.lib

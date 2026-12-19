@@ -195,6 +195,19 @@ class Net:
                 members = cl[root]
                 lv, why = self.eval_cluster(members, v, tau, P)
                 if lv is None:
+                    # no path to a supply (or a tie): the region is left on its
+                    # charge.  Physically a merged region shares that charge, so
+                    # the level is the C-weighted mean -- this is the one place
+                    # the model is analog rather than a ladder.
+                    if why in ('charge', 'tie') and len(members) > 1:
+                        tot = sum(self.C[n] for n in members)
+                        if tot <= 0.0:
+                            continue
+                        avg = sum(self.C[n] * v[n] for n in members) / tot
+                        for n in members:
+                            if abs(avg - v[n]) > EPS:
+                                v[n] = avg
+                                changed += 1
                     continue
                 for n in members:
                     if abs(lv - v[n]) > EPS:

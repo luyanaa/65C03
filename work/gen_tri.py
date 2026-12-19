@@ -1,0 +1,357 @@
+#!/usr/bin/env python3
+"""Generate the scoped three-level L2 block for the 16 address latches.
+
+    python3 work/gen_tri.py            # build the tables, emit work/gen/tri/*.v
+    python3 work/gen_tri.py --verify   # + replay a golden trace (iverilog)
+
+What this is
+------------
+SPEC 9.16 proved that the address chain needs a level ladder and a charge state,
+and that 16 bits of it are *autonomous*: replaying each bit in isolation, with
+only its own five nodes plus (phi2, rail, bus bit) as inputs, reproduces the full
+90-node model on 1280/1280 samples.  That is the licence for this file: a per-bit
+cell whose state is those five nodes as 2-bit levels (0 V / 4 V / 5 V) and whose
+next state is the model's own answer, tabulated.
+
+How the table is built (no hand-written logic)
+----------------------------------------------
+For every combination of the five state levels (3**5), the phase, the data rail
+and the bus bit (13 bits, 1944 reachable rows) the *reference model*
+(`work/strength/swl.py`) is run through one half cycle -- stage A with the clock
+rails of the previous phase, stage B with this phase's, exactly as the ngspice
+deck orders them -- and the resulting five levels are written into a `case`.
+
+Rows the model never visits (6248 of 8192) default to *hold*, which is the
+conservative choice and is where the charge state lives.
+
+So the block is the model, bit for bit; the generator is the proof, and the
+regenerated table is the artifact.  What it costs is the question this file
+answers: run `work/syn_tri_xc7.ys` / `work/syn_tri_asic.ys` and compare with the
+shipped L2 (1277 LUT / 409 FDRE on xc7, 3149 cells / 4.773 mm2 on TR10).
+"""
+import collections
+import os
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, 'strength'))
+
+import swl                                                    # noqa: E402
+import gen_deck as G                                          # noqa: E402
+import slice as SL                                            # noqa: E402
+
+REPO = SL.S.REPO
+OUT = os.path.join(REPO, 'work/gen/tri')
+LEVELS = (0.0, 4.0, 5.0)
+CCLK, CP1 = SL.CCLK, SL.CP1
+PHI2_NODE = 421
+ROLES = ('latch', 'bus', 'partner', 'q', 'z')
+
+
+def bit_net(net, nd):
+    """The five nodes of one bit and the devices between them (derived, not named)."""
+    b = net.b
+    P, Q, Z = b['P'][nd], b['Q'][nd], b['Z'][nd]
+    inner = {nd, P, Q, Z}
+    dev_inner = [x for x in net.devs if (x['d'] in inner or x['s'] in inner)]
+    rail = bus = None
+    for x in dev_inner:
+        for t in (x['d'], x['s'], x['g']):
+            if t in inner:
+                continue
+            nm = net.id2name[t]
+            if nm in ('vss', 'vcc', 'cclk', 'cp1'):
+                continue
+            if nm in ('ADL/ABL', 'ADH/ABH'):
+                rail = t
+            else:
+                bus = t
+    busbit = None
+    for x in net.devs:
+        if net.id2name[x['g']] == 'cp1' and bus in (x['d'], x['s']):
+            busbit = x['d'] if x['s'] == bus else x['s']
+    assert rail and bus and busbit, nd
+    devs = [x for x in net.devs if any(t in inner | {bus} for t in (x['d'], x['s']))]
+    o = object.__new__(swl.Net)
+    o.b = b
+    o.id2name = net.id2name
+    o.C = net.C
+    o.devs = devs
+    o.solve = inner | {bus}
+    o.inc = collections.defaultdict(list)
+    for x in devs:
+        for t in (x['d'], x['s']):
+            if t in o.solve:
+                o.inc[t].append(x)
+    o.order = sorted(o.solve)
+    o.unknown = sorted(o.solve)
+    o.driven = {rail, busbit, CCLK, CP1}
+    o.forced = set()
+    nodes = [nd, bus, P, Q, Z]
+    assert set(nodes) == o.solve, (nd, nodes, o.solve)
+    return o, nodes, rail, busbit
+
+
+def table_for(net, nd):
+    """The model's next state for all 1944 reachable (state, input) combinations."""
+    o, nodes, rail, busbit = bit_net(net, nd)
+    rows = {}
+    for codes in range(3 ** 5):
+        c = [(codes // 3 ** k) % 3 for k in range(5)]
+        for phi2 in (0, 1):
+            for rb in (0, 1):
+                for bb in (0, 1):
+                    v = {n: LEVELS[k] for n, k in zip(nodes, c)}
+                    v[swl.S.VDD], v[swl.S.VSS] = swl.VDD, 0.0
+                    v[rail] = swl.VDD * rb
+                    v[busbit] = swl.VDD * bb
+                    # stage A: the clock rails of the previous phase
+                    v[CCLK] = swl.VDD * (1 - phi2)
+                    v[CP1] = swl.VDD * phi2
+                    v, _ = o.settle(v)
+                    # stage B: this phase
+                    v[CCLK] = swl.VDD * phi2
+                    v[CP1] = swl.VDD * (1 - phi2)
+                    v, _ = o.settle(v)
+                    nx = [0 if v[n] < 2.0 else 1 if v[n] < 4.5 else 2 for n in nodes]
+                    rows[(tuple(c), phi2, rb, bb)] = tuple(nx)
+    return rows, nodes, rail, busbit
+
+
+def emit_cell(name, rows, f):
+    """One cell: case over {state, phi2, rail, busbit} -> next state."""
+    f.write('// generated by work/gen_tri.py -- do not edit\n')
+    f.write('module %s (\n' % name)
+    f.write('    input  wire [1:0] s_l, s_b, s_p, s_q, s_z,\n')
+    f.write('    input  wire       phi2, rail, busbit,\n')
+    f.write('    output reg  [1:0] n_l, n_b, n_p, n_q, n_z);\n')
+    f.write('  always @* begin\n')
+    f.write('    case ({s_l, s_b, s_p, s_q, s_z, phi2, rail, busbit})\n')
+    for key in sorted(rows):
+        c, phi2, rb, bb = key
+        pat = ''.join(format(k, '02b') for k in c) + '%d%d%d' % (phi2, rb, bb)
+        nx = rows[key]
+        out = ''.join(format(k, '02b') for k in nx)
+        f.write("      13'b%s: {n_l, n_b, n_p, n_q, n_z} = 10'b%s;\n" % (pat, out))
+    f.write("      default: {n_l, n_b, n_p, n_q, n_z} = {s_l, s_b, s_p, s_q, s_z};\n")
+    f.write('    endcase\n')
+    f.write('  end\n')
+    f.write('endmodule\n\n')
+
+
+def emit_wrapper(names, f):
+    f.write('// generated by work/gen_tri.py -- the 16-bit three-level address chain.\n')
+    f.write('// State per bit: five 2-bit levels (0 V / 4 V / 5 V).  Inputs: the phase\n')
+    f.write('// (phi2), the two data rails and the 16 precharged bus bits, all taken from\n')
+    f.write('// the same record the L2 model is fed.  Output: ab[15:0], the pin value\n')
+    f.write('// (a level above 2.5 V reads as 1).\n')
+    f.write('module nl6502_tri_ab (\n')
+    f.write('    input  wire        clk, phi2, load,\n')
+    f.write('    input  wire        rail_l, rail_h,\n')
+    f.write('    input  wire [7:0]  dbus_l, dbus_h,\n')
+    f.write('    input  wire [159:0] q_init,\n')
+    f.write('    output wire [15:0] ab\n')
+    f.write(');\n')
+    for i, nm in enumerate(names):
+        f.write('  wire [1:0] n_l_%d, n_b_%d, n_p_%d, n_q_%d, n_z_%d;\n'
+                % (i, i, i, i, i))
+        f.write('  reg  [1:0] s_l_%d, s_b_%d, s_p_%d, s_q_%d, s_z_%d;\n'
+                % (i, i, i, i, i))
+    for i, nm in enumerate(names):
+        rail = 'rail_l' if i < 8 else 'rail_h'
+        bit = 'dbus_l[%d]' % i if i < 8 else 'dbus_h[%d]' % (i - 8)
+        f.write('  %s c%d (s_l_%d, s_b_%d, s_p_%d, s_q_%d, s_z_%d, phi2, %s, %s,\n'
+                '          n_l_%d, n_b_%d, n_p_%d, n_q_%d, n_z_%d);\n'
+                % (nm, i, i, i, i, i, i, rail, bit, i, i, i, i, i))
+    f.write('  always @(posedge clk) begin\n')
+    f.write('    if (load) begin\n')
+    for i in range(len(names)):
+        f.write('      {s_l_%d, s_b_%d, s_p_%d, s_q_%d, s_z_%d} <= q_init[%d +: 10];\n'
+                % (i, i, i, i, i, 10 * i))
+    f.write('    end else begin\n')
+    for i in range(len(names)):
+        f.write('      {s_l_%d, s_b_%d, s_p_%d, s_q_%d, s_z_%d} <= '
+                '{n_l_%d, n_b_%d, n_p_%d, n_q_%d, n_z_%d};\n'
+                % (i, i, i, i, i, i, i, i, i, i))
+    f.write('    end\n')
+    f.write('  end\n')
+    f.write('endmodule\n\n')
+
+
+def emit_wrapper(names, f):
+    f.write('// generated by work/gen_tri.py -- the 16-bit three-level address chain.\n')
+    f.write('// State per bit: five 2-bit levels (0 V / 4 V / 5 V).  Inputs: the phase\n')
+    f.write('// (phi2), the two data rails and the 16 precharged bus bits, all taken from\n')
+    f.write('// the same record the L2 model is fed.  Output: ab[15:0], the pin value\n')
+    f.write('// (a level above 2.5 V reads as 1).\n')
+    f.write('module nl6502_tri_ab (\n')
+    f.write('    input  wire        clk, phi2, load,\n')
+    f.write('    input  wire        rail_l, rail_h,\n')
+    f.write('    input  wire [7:0]  dbus_l, dbus_h,\n')
+    f.write('    input  wire [159:0] q_init,\n')
+    f.write('    output wire [15:0] ab\n')
+    f.write(');\n')
+    for i, nm in enumerate(names):
+        f.write('  wire [1:0] n_l_%d, n_b_%d, n_p_%d, n_q_%d, n_z_%d;\n'
+                % (i, i, i, i, i))
+        f.write('  reg  [1:0] s_l_%d, s_b_%d, s_p_%d, s_q_%d, s_z_%d;\n'
+                % (i, i, i, i, i))
+    for i, nm in enumerate(names):
+        rail = 'rail_l' if i < 8 else 'rail_h'
+        bit = 'dbus_l[%d]' % i if i < 8 else 'dbus_h[%d]' % (i - 8)
+        f.write('  %s c%d (s_l_%d, s_b_%d, s_p_%d, s_q_%d, s_z_%d, phi2, %s, %s,\n'
+                '          n_l_%d, n_b_%d, n_p_%d, n_q_%d, n_z_%d);\n'
+                % (nm, i, i, i, i, i, i, rail, bit, i, i, i, i, i))
+    f.write('  always @(posedge clk) begin\n')
+    f.write('    if (load) begin\n')
+    for i in range(len(names)):
+        f.write('      {s_l_%d, s_b_%d, s_p_%d, s_q_%d, s_z_%d} <= q_init[%d*5 +: 5*%d];\n'
+                % (i, i, i, i, i, i, i) if False else
+                '      {s_l_%d, s_b_%d, s_p_%d, s_q_%d, s_z_%d} <= q_init[%d +: 5];\n'
+                % (i, i, i, i, i, 5 * i) if False else
+                '      {s_l_%d, s_b_%d, s_p_%d, s_q_%d, s_z_%d} <= q_init[%d:%d];\n'
+                % (i, i, i, i, i, 5 * i + 4, 5 * i))
+    f.write('    end else begin\n')
+    for i in range(len(names)):
+        f.write('      {s_l_%d, s_b_%d, s_p_%d, s_q_%d, s_z_%d} <= '
+                '{n_l_%d, n_b_%d, n_p_%d, n_q_%d, n_z_%d};\n'
+                % (i, i, i, i, i, i, i, i, i, i))
+    f.write('    end\n')
+    f.write('  end\n')
+    for i in range(len(names)):
+        f.write('  assign ab[%d] = (s_l_%d != 2\'b00);\n' % (i, i))
+    f.write('endmodule\n')
+
+
+def read_records(path):
+    return G.read_records(path)
+
+
+def emit_vectors(recs, nrec, net, bits, path):
+    """Line 0 = the initial 160-bit state; then one line per half.
+
+    Per half: {phi2, rail_l, rail_h, dbus_l[7:0], dbus_h[7:0]} (19 bits) and the
+    expected ab[15:0] straight from the golden record -- the same reference the
+    L2 model and the strength model are judged against.
+    """
+    def init_word():
+        w = 0
+        for i, (nd, nodes, rail, busbit, rows) in enumerate(bits):
+            for k, n in enumerate(nodes):
+                code = 0 if recs[0][n] == 0 else 2      # the model starts at VDD*bit
+                w |= code << (10 * i + 2 * (4 - k))
+        return w
+
+    lines = []
+    for h in range(1, nrec + 1):
+        phi2 = recs[h][PHI2_NODE]
+        rail_l = recs[h - 1][bits[0][2]]
+        rail_h = recs[h - 1][bits[8][2]]
+        dl = sum(recs[h - 1][bits[i][3]] << i for i in range(8))
+        dh = sum(recs[h - 1][bits[8 + i][3]] << i for i in range(8))
+        exp = sum(recs[h][bits[i][0]] << i for i in range(16))
+        word = (phi2 << 18) | (rail_l << 17) | (rail_h << 16) | (dl << 8) | dh
+        lines.append((word, exp, h, phi2))
+    with open(path, 'w') as f:
+        f.write('%040x %0d\n' % (init_word(), len(lines)))
+        for w, e, h, p in lines:
+            f.write('%05x %04x\n' % (w, e))
+    return lines
+
+
+TB = r"""// generated by work/gen_tri.py -- replay a golden trace through the block.
+`timescale 1ns/1ps
+module tb;
+  reg clk = 0, phi2 = 0, load = 1, rail_l = 0, rail_h = 0;
+  reg [7:0] dbus_l = 0, dbus_h = 0;
+  reg [159:0] q_init = 0;
+  wire [15:0] ab;
+  reg [22:0] vin;
+  reg [15:0] vexp;
+  integer fd, r, h, errors, samples, samples_phi2, errors_phi2, nhalves;
+  nl6502_tri_ab dut (.clk(clk), .phi2(phi2), .load(load), .rail_l(rail_l),
+                     .rail_h(rail_h), .dbus_l(dbus_l), .dbus_h(dbus_h),
+                     .q_init(q_init), .ab(ab));
+  initial begin
+    errors = 0; samples = 0; samples_phi2 = 0; errors_phi2 = 0; h = 0;
+    fd = $fopen(`VEC, "r");
+    if (fd == 0) begin $display("tb: cannot open vector file"); $finish; end
+    r = $fscanf(fd, "%h %d\n", q_init, nhalves);   // record 0 + the length
+    #5 clk = 1; #5 clk = 0;                  // one load pulse
+    load = 0;
+    repeat (nhalves) begin
+      r = $fscanf(fd, "%h %h\n", vin, vexp);
+      if (r == 2) begin
+        h = h + 1;
+        {phi2, rail_l, rail_h, dbus_l, dbus_h} = vin[18:0];
+        #5 clk = 1; #1;                      // the edge: state <- next
+        samples = samples + 1;
+        if (ab !== vexp) begin
+          errors = errors + 1;
+          if (errors < 6) $display("half %0d phi2=%b ab=%h exp=%h", h, phi2, ab, vexp);
+        end
+        if (phi2) begin
+          samples_phi2 = samples_phi2 + 1;
+          if (ab !== vexp) errors_phi2 = errors_phi2 + 1;
+        end
+        #4 clk = 0; #5;
+      end
+    end
+    $display("tri: halves=%0d errors=%0d (phi2 %0d / %0d)", samples, errors,
+             errors_phi2, samples_phi2);
+    $finish;
+  end
+endmodule
+"""
+
+
+def main():
+    net = swl.Net(verbose=False)
+    os.makedirs(OUT, exist_ok=True)
+    bits = []
+    names = []
+    for i, nd in enumerate(swl.LATCH):
+        rows, nodes, rail, busbit = table_for(net, nd)
+        name = 'tri_%s' % net.id2name[nd].lower().replace('/', '_')
+        names.append(name)
+        bits.append((nd, nodes, rail, busbit, rows))
+        with open(os.path.join(OUT, '%s.v' % name), 'w') as f:
+            emit_cell(name, rows, f)
+        print('table %-6s %-12s rows=%d  rail=%-9s busbit=%-6s  bus=%s'
+              % (i, net.id2name[nd], len(rows), net.id2name[rail],
+                 net.id2name[busbit], net.id2name[nodes[1]]))
+    with open(os.path.join(OUT, 'nl6502_tri_ab.v'), 'w') as f:
+        emit_wrapper(names, f)
+    print('wrote %s/nl6502_tri_ab.v (%d cells)' % (OUT, len(names)))
+
+    trace = os.path.join(REPO, 'work/out/m2.nodes')
+    tag = 'm2'
+    for a in sys.argv[1:]:
+        if a.startswith('--trace='):
+            trace = os.path.join(REPO, a.split('=', 1)[1])
+            tag = os.path.basename(trace).replace('.nodes', '')
+    recs = read_records(trace)
+    nrec = len(recs) - 1
+    # one bit of margin: the tables are trace-independent, only the vectors change
+    vec = os.path.join(OUT, 'tri_vectors_%s.hex' % tag)
+    lines = emit_vectors(recs, nrec, net, bits, vec)
+    print('wrote %s (%d halves of %s)' % (vec, len(lines), tag))
+    with open(os.path.join(OUT, 'tb_tri.v'), 'w') as f:
+        f.write(TB)
+
+    if '--verify' in sys.argv:
+        files = [os.path.join(OUT, '%s.v' % n) for n in names] + \
+                [os.path.join(OUT, 'nl6502_tri_ab.v'), os.path.join(OUT, 'tb_tri.v')]
+        cmd = ['iverilog', '-g2012', '-D', 'VEC="%s"' % vec,
+               '-o', '/tmp/tri.vvp', '-s', 'tb'] + files
+        print(' '.join(cmd))
+        subprocess.run(cmd, check=True)
+        out = subprocess.run(['vvp', '/tmp/tri.vvp'], capture_output=True, text=True)
+        print(out.stdout.strip())
+        if out.returncode != 0:
+            print(out.stderr)
+
+
+if __name__ == '__main__':
+    main()
