@@ -200,3 +200,19 @@ that ever looked at the data bus.
   gate 1 (equivalence) intact.
 - Still required by somebody else: a real POR cell on the res pin, RAM initialisation, and the 13
   loop_q registers (4 of 13 disagree with the record -- pre-existing, documented here).
+
+## The address chain is ratio-deterministic -- measured in ngspice (SPEC 9.15)
+
+- 175-device slice from the pmonta SPICE extraction (node numbering maps to netlist_6502.h: 2865/2869
+  resolvable devices land on a transdef, the 541 unmappable ones touch nothing in the slice).
+- ngspice: 80/80 halves converge, 1280/1280 samples clean, two populations only (3.97-4.00 V and
+  0-0.17 V). NOTE the high level is VDD-VT0 = 4.0 V (pass-gate source follower) -- do not test against
+  0.9*VDD.
+- Agreement 1222/1280 overall and **640/640 at phi2** (the class the contract compares); the 58 misses
+  are phi1-only and are a once-per-half forcing artefact (data arrives inside the half), proven by the
+  20 ns flip when applied one half later.
+- Ratios measured with 0 V ammeters: cross pull-down 9.0 (ABL) / 6.3 (ABH) against a data pass gate of
+  1.33 / 0.92 -- every decision won by >= 6:1. So a discrete strength model is viable, and L2 needs
+  three levels plus charge (hi-pg / lo-ratio / hi-float), not two.
+- Next: fit the strength model on one trace and validate on the other two (do not fit and validate on
+  the same trace).

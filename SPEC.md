@@ -1021,3 +1021,42 @@ pre-existing dynamic-node defect, so the *423-bit* state never equals it exactly
 a device driving the bus during the window is unprotected; and the model's two 0-delay rings
 (`nl_buf y[9]<->y[120]`, `nl_cloud n[206]`) block arbitrary-state simulation of the cloud -- which is
 why the state claim is proven on POR + `nl6502_synth_ff` (where `gin` is free, so nothing is lost).
+
+### 9.15 Transistor-level answer for the address chain: it is ratio-deterministic, L2 is the problem
+
+Before writing any strength model, the 16 address latches were measured in ngspice: `work/spice/`
+builds a 175-device slice (118 enhancement + 57 depletion, 90 solved nodes, each node carrying its
+extracted capacitance) out of the pmonta SPICE extraction, whose node numbering maps onto
+`netlist_6502.h` -- 2865 of 2869 resolvable devices land exactly on a transdef, and the 541
+unmappable devices touch nothing in the slice, so the cut has no hole. Parameters are the extraction's
+own (`.model efet NMOS level=1 vt0=1.0`, `.model dfet NMOS level=1 vt0=-3.0`, `scale=0.001u`,
+`rshunt=1e12`), with `cp1`/`cclk` solved rather than driven, and the slice teacher-forced from
+`out/m2.nodes` on the trace's own clock.
+
+| question | answer |
+|---|---|
+| does it converge | **yes**, 80/80 halves, 41841 accepted points, zero warnings |
+| are the levels clean | **yes**, 1280/1280: two populations only, 3.97-4.00 V (n=886) and -0.00-0.17 V (n=394), nothing between. The high is **VDD-VT0 = 4.0 V**, not 5 V -- the pass-gate source-follower limit, i.e. the design level of this node class (a 0.9*VDD rule would misread all 886) |
+| does it agree with the golden records | **1222/1280 overall, and 640/640 of the phi2 samples** -- i.e. every sample the contract gate compares. `ABL0..7` exact in all 80 halves |
+| what are the 58 disagreements | `ABH0..7` on halves 1,3,17,27,39,51,63,75, all **phi1**, all "SPICE 0 V / record 1": a once-per-half boundary forcing cannot express that `n_1668` rises *inside* the half the latch must take it. Applying it one half later flips the latch 0 -> 3.06 V in **20 ns** and it settles at 3.975 V. Slice artefact, not a ratio problem |
+
+**The ratio itself**, measured with 0 V ammeters in the chains (cclk pass gate normalised to 1.0):
+
+| quantity | ABL | ABH |
+|---|---|---|
+| cclk pass gate into the latch | 1.00 | 1.00 |
+| data pass gate into the latch | 1.33 | 0.92 |
+| cross-coupled pull-down of the latch | **9.0** | **6.3** |
+| `q_cclk` depletion pull-up / pull-down | 1.13 / 14.7 | same |
+
+Every decision is won by **>= 6:1** (peak currents corroborate: cross pull-down 0.23 mA vs data pass
+gate 43 uA; `q_cclk` pull-down 0.92 mA vs pull-up 0.41 mA). So the real circuit *is*
+ratio-deterministic at the phi2 sample, and the L2 collapse to zero is an abstraction failure, not a
+netlist surprise: this node class needs **three** levels plus a charge state --
+`hi-pg = VDD - VT0`, `lo-ratio ~ 0.17 V`, and `hi-float` (the no-rail charge state L2 has no fixed
+point for). At half 7 the slice agrees with `out/m2.nodes`, i.e. **SPICE right, model wrong**.
+
+Consequence for the plan: a discrete strength model (Bryant switch-level: max over forcing paths, tie
+-> charge retained) is the right next step, and its constants are now measured rather than invented.
+It belongs in a reference model, not in the synthesizable path -- silicon has the physics, we only need
+the model to predict the pins.
