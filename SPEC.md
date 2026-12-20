@@ -1445,16 +1445,28 @@ So the lag class the branch path lives in is a 5-node set, not a diffuse backgro
 **`n_937` is not a sixth node -- it is `pcl0`'s inverter.** `gen/nl6502_seq.v:1070` is
 `cn_937 = ~((v[1139]));`, and the census row is pcl0's row exactly (15 behind, 4 ahead, 5 other).
 `cloud` means *computed here*; a node computed from a lagging state inherits its lag bit for bit, and a
-falling/rising edge inversion cannot hide it.  The real set is four nodes, all latches: `pcl0` (1139),
-`sync` (539), `n106` (426) and `n246` (1008) -- the PC bit, `sync`, and two control latches of the
-data-path clock chain (`en246 = cclk` alone, i.e. a plain cclk-sampled bit).
+falling/rising edge inversion cannot hide it.  The real set is four **state nodes**, and the id a
+sub-phase or an enable knob has to be given is the *latch* id, not the node id (this is the one place
+where the two numbering schemes bite -- `v[106] = d_30` and `v[246] = d_62`, while `v[426] = d_106` and
+`v[1008] = d_246` are the neighbouring latches and are *not* the lagging nodes):
+
+| census node | name | latch id | q index | en |
+|---|---|---|---|---|
+| 539 | `sync` | 130 | 539 | `n417` or `z_445` |
+| 1139 | `pcl0` | 273 | 1139 | `dpc40_ADLPCL` or `dpc39_PCLPCL` |
+| 106 | `n106` | 30 | 106 | `z_715` or `z_1316` |
+| 246 | `n246` | 62 | 246 | `n639` or `n710` |
+
+Note that latch 246 -- whose `en` *is* `cclk` alone -- is the neighbour of the lagging node 246, not its
+keeper: the lagging `n246` is latch 62, enabled by `n639 | n710`.  Mixing the two numbering schemes
+here is what makes an experiment look inert when it was simply aimed at the wrong flop.
 
 **The miss is not the enable.** `ENUNION_SET` (new `gen_seq.py` knob, default empty, byte-identical
 when empty) commits one latch list in the enable-envelope form of 7.1, `v[k] = (en | ep) ? (~dn & up) :
 v[k]` with `ep` sampled at the start of the half cycle:
 
 ```
-ENUNION_SET=273 / =130 / =106 / =246 / =273,130,106,246     -> 1829 / 10826 each time
+ENUNION_SET=273 / =130 / =30 / =62 / =273,130,30,62          -> 1829 / 10826 each time
 ```
 
 not merely the same score: for the four-latch run the forced trace `out/force_pair.csv` (32800
@@ -1483,3 +1495,52 @@ write a node on a pulse narrower than a half cycle.  Recovering those 4 nodes / 
 fidelity level rather than a knob -- and no measured lever exists today.  Item 0 of 9.9.5 therefore
 closes as: the branch fanout was never the blocker; the blocker is a half-cycle sampling floor, and
 this census is its evidence.
+
+**A sub-phase does move them -- and it is the only lever that has.** The verdict above says the cost of
+recovering these halves is a second sampling instant, so build it and measure it: `SUBPHASE_SET` (new
+`gen_seq.py` knob, default empty, byte-identical when empty) gives each listed latch two instants -- the
+network evaluated *before* the clock chain flips and the settled network *after* it -- and lets the
+charge rule of 7.1 decide, which is the shape `L1_BUS` already uses for the precharged buses:
+
+```
+v[q] = (dn_start | dn_end) ? 1'b0 : (up_start | up_end) ? 1'b1 : v[q]
+```
+
+pulled down at either instant reads 0, pulled up at either instant and never down reads 1, held
+otherwise.  Nothing outside the set is written and the commit schedule is untouched; the cost is 2 flops
+per listed latch (`dna_k`, `upa_k`) and one extra settle pass per half cycle.
+
+| `SUBPHASE_SET` | forced | free |
+|---|---|---|
+| empty (shipped) | 1829 (5.58%) | 10826 |
+| `273` (`pcl0` only) | 1805 (5.50%) | 10759 |
+| `130` (`sync` only) | 1817 (5.54%) | 10814 |
+| `30,62` (`n106`, `n246`) | 1824 (5.56%) | 10819 |
+| `273,130,30,62` (all four) | **1788 (5.45%)** | **10740** |
+| `all` (all 410 latches -- the control) | 2075 (6.33%) | 13754 |
+
+Both rulers move, the four contributions add up, and the control matters: applying the same sub-phase to
+*every* latch is much worse (2075 / 13754), so this is not a generic "sample more" relaxation -- it pays
+only where the write really is narrower than a half cycle.  The census after the change confirms it on
+the nodes themselves:
+
+| node | shipped | with `SUBPHASE_SET=273,130,30,62` |
+|---|---|---|
+| 539 `sync` | 58 / 22 / 0 / 0 | **69 / 11 / 0 / 0** |
+| 106 `n106` | 65 / 15 / 0 / 0 | **73 / 7 / 0 / 0** |
+| 1139 `pcl0` | 56 / 15 / 4 / 5 | 56 / **2** / 3 / **19** |
+| 937 `z_937` | 56 / 15 / 4 / 5 | 56 / 2 / 3 / 19 |
+| 246 `n246` | 39 / 15 / 13 / 13 | 39 / 15 / 13 / 13 |
+
+(match / behind / ahead / other).  `sync` and `n106` convert lag into matches, `z_937` tracks `pcl0`
+bit for bit as it must, and `pcl0` trades lag for scatter -- 15 behind becomes 2 behind but 19 other, so
+its second instant is the right *idea* and the wrong *phase* for that bit (the `PCLPCL` increment needs
+the pre-flip sample, the `ADLPCL` load the post-flip one, and one instant pair cannot tell them apart).
+`n246` does not move at all: latch 62 remains exactly as it was, which is why the `30,62` row of the
+table above gains only the `n106` half.
+
+**Why this is a lever and not the shipped model.** `SUBPHASE_SET=census` is left off by default: every
+number in 9.10, 9.18 and in this section is quoted against the 1829 / 10826 baseline, and switching the
+default would invalidate all of them at once.  Turning it on is a two-line decision (`SUBPHASE_SET` ->
+`census` in `gen_seq.py`) plus a re-measurement of the contract figures -- the entry point for whoever
+picks this up.

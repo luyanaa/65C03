@@ -400,3 +400,25 @@ that ever looked at the data bus.
   (2) `+dump=` in these tbs is the golden **input**; a bad path makes the tb print nothing and truncate
   `out/force_pair.csv` / `out/force_val.csv` to 0 bytes (restore with `git checkout --`);
   (3) `%h` prints `x` for undriven bits, which the census counts as `other`.
+
+## Correction: node ids are not latch ids -- and the sub-phase is the lever that works
+
+- **The trap.** The census names *state nodes* (539, 1139, 106, 246).  Every knob takes *latch* ids.
+  They are not the same numbers: `v[106] = d_30`, `v[246] = d_62`, while `v[426] = d_106` and
+  `v[1008] = d_246` are the neighbours.  So the four latches are **130, 273, 30, 62** -- and the first
+  ENUNION_SET run (273,130,106,246) was aimed at two wrong flops.  Its 1829 / 10826 still reproduces
+  with 273,130,30,62 (and the forced trace is byte-identical again), so the conclusion survived, but
+  only by luck of the neighbours being irrelevant.  Always resolve node -> latch with
+  `grep -n 'v\[<node>\] = d_'`, never by the node number.
+- `SUBPHASE_SET` (new knob, default empty, byte-identical when empty): two sampling instants per listed
+  latch, the network before the clock-chain flip and the settled network after, decided by the 7.1
+  charge rule `v[q] = (dnA|dn) ? 0 : (upA|up) ? 1 : v[q]`.  Measured forced/free:
+  `273` 1805/10759, `130` 1817/10814, `30,62` 1824/10819, `273,130,30,62` **1788/10740**,
+  `all` (410 latches, the control) **2075/13754**.  First lever in this whole thread that moves both
+  rulers down; the `all` control is what shows it is not a generic "sample more".
+- Per-node effect (`SUBPHASE_SET=273,130,30,62`, match/behind/ahead/other): sync 58/22/0/0 -> 69/11/0/0,
+  n106 65/15/0/0 -> 73/7/0/0, pcl0 56/15/4/5 -> 56/2/3/19 (lag converted to scatter -- its two controls
+  need opposite instants), n246 unchanged (latch 62 inert), z_937 identical to pcl0 as always.
+- **Default is still off.**  Every number in 9.10 / 9.18 / 9.19 is quoted against 1829/10826; turning the
+  knob on by default means re-measuring the contract figures (9641/16640) in the same commit.  The
+  one-line change is `SUBPHASE_SET = {130, 273, 30, 62}` unconditionally in `gen_seq.py`.

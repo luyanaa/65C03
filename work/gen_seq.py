@@ -37,8 +37,8 @@ ENUNION = int(os.environ.get('ENUNION', '0'))
 # per-node question: for a latch that lags a whole half cycle, is the miss in the
 # *enable* (the pulse has already gone by the time we capture) or in the *drive
 # cone* (en is high and neither dn nor up moves)?  One latch at a time:
-#     ENUNION_SET=273          pcl0   (q 1139)
-#     ENUNION_SET=130,106,246  sync, n106, n246
+#     ENUNION_SET=273            pcl0   (q 1139)
+#     ENUNION_SET=130,30,62      sync (q 539), n106 (q 106), n246 (q 246)
 ENUNION_SET = {int(x) for x in
                os.environ.get('ENUNION_SET', '').replace(' ', '').split(',') if x}
 
@@ -230,6 +230,38 @@ print('latches with en/dn/up form: %d' % len(has_enup))
 for _k in sorted(ENUNION_SET):
     if _k not in has_enup:
         sys.exit('ENUNION_SET: latch %d has no en/dn/up factorization' % _k)
+
+# SUBPHASE_SET (SPEC.md 9.19): the sub-phase model of a state node whose write is a
+# pulse *narrower* than a half cycle.  The census puts four latches in that class --
+# latch 130 (q 539, sync), 273 (q 1139, pcl0), 30 (q 106, n106), 62 (q 246, n246),
+# ids are the *latch* ids, the census rows are on their state nodes -- and shows the
+# miss is neither the enable
+# (ENUNION_SET is bit-identical) nor the drive cone (sync's cone is 80/80 exact), so
+# the only thing left is that one capture per half aliases the write.  A sub-phase
+# gives the node two sampling instants -- the network evaluated before the clock
+# chain flips and after it -- and lets the *charge* rule decide, which is the same
+# rule L1_BUS uses for the precharged buses (SPEC.md 7.1):
+#
+#     v[q] = (dn_start | dn_end) ? 1'b0 : (up_start | up_end) ? 1'b1 : v[q]
+#
+# i.e. a node pulled down at either instant reads 0, pulled up at either instant and
+# never down reads 1, and is held otherwise.  This is a second sampling instant for
+# the affected latch, not a second slot for the half cycle: nothing outside the set
+# is written and the commit schedule is untouched.
+#     SUBPHASE_SET=130,273,30,62        the four lagging latches
+#     SUBPHASE_SET=273                  pcl0 alone
+_sps = os.environ.get('SUBPHASE_SET', '').replace(' ', '')
+if _sps == 'all':               # control: every latch, no selection at all
+    SUBPHASE_SET = set(has_enup)
+elif _sps == 'census':          # the four the census names
+    SUBPHASE_SET = {130, 273, 30, 62}
+else:
+    SUBPHASE_SET = {int(x) for x in _sps.split(',') if x}
+
+for _k in sorted(SUBPHASE_SET):
+    if _k not in has_enup:
+        sys.exit('SUBPHASE_SET: latch %d has no en/dn/up factorization' % _k)
+
 
 # ---------------------------------------------------------------- rewriting
 def rewrite(expr, cloudview=False):
@@ -927,6 +959,9 @@ w += decl(w_items)
 w += decl(['d_%d' % k for k in d_items])
 if ENUNION or ENUNION_SET:
     w += decl(['ep_%d' % k for k in d_items])
+if SUBPHASE_SET:
+    w += decl(['dna_%d' % k for k in sorted(SUBPHASE_SET)])
+    w += decl(['upa_%d' % k for k in sorted(SUBPHASE_SET)])
 w.append('  reg [7:0] dout_r, oe_r;')
 w.append('  reg [15:0] ab_r;')
 w.append('  reg we_r, sync_r;')
@@ -1100,6 +1135,12 @@ elif SEQ_MODE == 4:
         for k in sorted(q_map):
             if k in has_enup and enunion(k):
                 w.append('      ep_%d = en%d;   // enable at the start of the half cycle' % (k, k))
+    if SUBPHASE_SET:
+        for k in sorted(SUBPHASE_SET):
+            if k not in q_map:
+                sys.exit('SUBPHASE_SET: latch %d is not in the commit schedule' % k)
+            w.append('      dna_%d = dn%d; upa_%d = up%d;   // drive before the clock '
+                     'chain flips (sub-phase sample A)' % (k, k, k, k))
     emit_slot(0)
     for i, n in enumerate(togg):
         w.append('      // ---- clock chain: node %d flips' % n)
@@ -1110,6 +1151,13 @@ elif SEQ_MODE == 4:
             w.append('      settle;')
             emit_slot(i + 1)
     w.append('      settle;')
+    if SUBPHASE_SET:
+        w.append('      // ---- SUBPHASE: %d latches see two sampling instants, the '
+                 'charge rule decides' % len(SUBPHASE_SET))
+        for k in sorted(SUBPHASE_SET):
+            w.append("      v[%d] = (dna_%d | dn%d) ? 1'b0 : ((upa_%d | up%d) ? 1'b1 : v[%d]);"
+                     % (q_map[k], k, k, k, k, q_map[k]))
+        w.append('      settle;')
     if (L1_BUS or L1_AB) and l1_eval:
         emit_l1_subphase()
     if ds_nodes:
