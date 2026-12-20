@@ -1286,3 +1286,65 @@ duration question, and the leverage is in stopping the divergence in the 16 addr
 `gen/tb_cosim.v` -- so the committed file is a stale output of neither script and `l1_variants.csv`'s
 "608 nodes" cannot be reproduced.  Not patched here: regenerating either TB rewrites artefacts several
 documents quote.  The numbers above do not depend on it (they come from `gen/tb_resid.v`).
+
+### 9.19 The branch-decision fanout is two charge nodes -- modelling them is necessary and not sufficient
+
+SPEC 9.9.5 item 0 said `v[1544]` (`#BRtaken`) "has no consumer the extraction resolves".  That is
+wrong in one word: the consumers are *there*, they are just not modelled.  Walking the extracted
+devices with the right dependency rule (gate forces its channel; channel joins its two ends; d/s to
+gate is not a dependency) gives a **10-hop** path from `#BRtaken` to `pcl0`:
+
+```
+BRtaken(1544,cloud) -M3539-> n586(cloud) -M3654-> pipeIPCrelated(832,RESID)
+  -M3664-> n1275(cloud) -M3672-> q_cp1_1581(lat) -M4093-> dpc36_#IPC(379,cloud)
+  -M4727-> n1500(cloud) -M4730-> q_cclk_526(526,RESID) -M4735-> pclp0_1227(cloud)
+  -M4737-> pclp0_488(cloud) -M4762-> pcl0(lat)
+```
+
+Exactly **two** residue nodes sit on it, and both have the same shape -- a single enhancement pass gate
+gated by `cclk` and nothing else: `pipeIPCrelated` (832, 88 fF, from n586) and `q_cclk_526` (526,
+39.8 fF, from n1500).  So the "missing fanout" is two nodes, not a dead end.
+
+**The knob.** `work/gen_seq.py` gained `DYN_PASS`, which turns such a residue into state with the
+netlist's own form -- `dn ? 1'b0 : up ? 1'b1 : hold`, where `up` is the OR of the pass gates bringing a
+one in (`gate & src`), `dn` the OR of those bringing a zero in (`gate & ~src`) plus direct pull-downs.
+Unset it reproduces `gen/nl6502_seq.v` byte for byte (checked).  Measured, both yardsticks, m2:
+
+| `DYN_PASS` | teacher-forced | free running |
+|---|---|---|
+| unset (shipped) | **1829 (5.58%)** | **10826** |
+| `832,526` | **1817 (5.54%)** | 10925 |
+| `40,537` | 1876 | 10826 |
+| `40,537,967,832,526` | 1864 | 10925 |
+| `967` | 1829 | 10826 |
+| `all` (183 nodes) | 2863 | 27693 |
+
+So modelling the two nodes on the path is *functionally* better (the best teacher-forced number in the
+repo, -12) and *dynamically* worse (+99 free), and the blanket version is catastrophic -- the 183
+residues are not a homogeneous class.  It therefore stays off by default, like every other variant.
+
+**But the PC still does not move.** Forcing `cn_1544 = 1'b0` in the knobbed model changes **no address
+bus bit** on either stimulus:
+
+* on `m2`, forcing `#BRtaken` changes exactly one node, `1544` itself (22 records), and nothing else;
+* on the probe's own BCC trace (`branch_probe.py --trace`), it changes `1544` and `922` only.
+
+The reason is visible in the emitted equations:
+
+```
+cn_586  = ~((cn_1619) | (cn_967 & cn_1544));
+cn_1085 = ~((cn_372 & cn_646) | (v[248] & cn_862) | (cn_372 & cn_967 & cn_1544));
+```
+
+the decision term is **masked**: it can only act while `nnT2BR` (967) is 1 *and* `z_1619` / `z_372` are
+0, and on both traces that window never opens.  `967` is itself a residue, i.e. the T-state window that
+would carry a branch is supplied by the trace.  So the branch cannot be decided at L2 for a second,
+independent reason -- not a missing wire but a missing *timing* cone -- and any future attempt has to
+model the PLA pipeline class (`pipeT2out` 40, `pipeT-SYNC` 537, `pipeUNK*`, `pipeIPCrelated` 832, ...)
+as sampled charge nodes with a proper per-half-cycle seed, not the whole residue set (`all` measures
+2863 / 27693).
+
+Environment note found on the way: `src/perfect6502/perfect6502.o` was an **aarch64** object inside an
+x86-64 tree, so `branch_probe.py --trace`, `sweep7` and any `trace.c` build failed to link with
+"Relocations in generic ELF (EM: 183)".  `cc -O3 -c src/perfect6502/perfect6502.c -o
+src/perfect6502/perfect6502.o` fixes it; the object is not tracked.

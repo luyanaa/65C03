@@ -495,6 +495,55 @@ FEATURES['zw'] = _zw_feature()
 resid_of = {n: i for i, n in resid_map.items()}
 for n in sorted(drv_res):
     item['N%d' % n] = 'resid_in[%d]' % resid_of[n]
+
+# DYN_PASS (work/gen_seq.py knob): charge nodes whose only drivers are pass gates
+# plus a pull-down are *state*, not inputs.  That shape is exactly a residue the
+# extractor cannot promote to 'buf' (nothing local pulls it up, so there is no
+# push-pull structure), and it is the shape that breaks the #BRtaken -> PCL fan
+# out: the decision node is computed, but its two consumers are charge nodes and
+# take their value from the trace, so the model carries no path.
+#
+# The netlist form of such a node is one line:
+#     dn ? 1'b0 : up ? 1'b1 : hold
+# where `up` is the OR of the pass gates that bring a one in (`gate & src`),
+# `dn` the OR of those that bring a zero in (`gate & ~src`) plus any direct
+# pull-down, and `hold` keeps the charge.  The settle loop iterates, so chains of
+# these nodes resolve in one sweep like every other charge node.
+#     DYN_PASS=832,526   the two nodes on the #BRtaken -> PCL path (SPEC 9.19)
+#     DYN_PASS=all       every residue of this shape
+DYN_PASS = os.environ.get('DYN_PASS', '')
+dp_nodes = []
+if DYN_PASS:
+    import collections as _c7
+    import nl as _nl
+    _p = _nl.load_perfect6502()
+    _VSS, _VCC = _p['vss'], _p['vcc']
+    _touch = _c7.defaultdict(list)
+    for _g, _a, _b in _p['transistors']:
+        _touch[_a].append((_g, _b))
+        _touch[_b].append((_g, _a))
+    _want = (sorted(drv_res) if DYN_PASS == 'all' else
+             [int(x) for x in DYN_PASS.split(',') if x.strip()])
+    for n in _want:
+        if n not in drv_res:               # only nodes taken from outside today
+            print('DYN_PASS: node %d is not a residue, skipped' % n)
+            continue
+        ups, dns = [], []
+        for g, o in _touch[n]:
+            if g == _VSS:                  # always-off dummy device
+                continue
+            if o == _VSS:
+                dns.append('v[%d]' % g)
+            elif o == _VCC:
+                ups.append('v[%d]' % g)
+            else:
+                ups.append('(v[%d] & v[%d])' % (g, o))
+                dns.append('(v[%d] & ~v[%d])' % (g, o))
+        item['N%d' % n] = "(%s) ? 1'b0 : ((%s) ? 1'b1 : v[%d])" % (
+            ' | '.join(dns) or "1'b0", ' | '.join(ups) or "1'b0", n)
+        dp_nodes.append(n)
+    print('DYN_PASS=%s: %d charge nodes modelled as state: %s'
+          % (DYN_PASS, len(dp_nodes), dp_nodes))
 for name, rhs in cloud_w.items():
     item['W' + name] = rewrite(rhs, cloudview=True)
 for name, rhs in ff_wire.items():

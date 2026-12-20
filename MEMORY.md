@@ -327,3 +327,22 @@ that ever looked at the data bus.
   device/keeper listings were empty before and are not now; (2) `m1`/`t300`/`a20k` share their first
   81 records with `m2` byte for byte, so they are *deeper*, not independent -- "validated on m1" means
   halves 81..200 of the same run.
+
+## The branch fanout is two charge nodes, and the mask is the T-state cone (SPEC 9.19)
+
+- 9.9.5 item 0 said `v[1544]` (`#BRtaken`) has no resolvable consumer. With the right dependency rule
+  (gate -> its channel, channel joins its ends, d/s -> gate is *not* a dependency) there is a **10-hop**
+  path to `pcl0`, and exactly **two** residue nodes sit on it: `pipeIPCrelated` (832) and
+  `q_cclk_526` (526), each a single `cclk` pass gate and nothing else.
+- `work/gen_seq.py` has a `DYN_PASS` knob that models such a residue as `dn ? 0 : up ? 1 : hold` (up =
+  OR of `gate & src`, dn = OR of `gate & ~src` plus pull-downs). Off = byte identical. Measured:
+  unset 1829/10826, `832,526` **1817**/10925, `40,537` 1876/10826, `967` 1829/10826, `all` 2863/27693.
+  So it is the best teacher-forced number in the repo and still not shippable: +99 free, and the 183
+  residues are not one class (blanket = catastrophic).
+- Forcing `#BRtaken` still moves no address bit, on `m2` **or** on the probe's BCC trace: the decision
+  term is masked (`cn_586 = ~(cn_1619 | (cn_967 & cn_1544))`), and `967` (nnT2BR) is itself a residue.
+  The next attempt must model the PLA pipeline class as sampled charge nodes; `all` shows that doing it
+  by brute force is worse.
+- Environment trap: `src/perfect6502/perfect6502.o` shipped as an **aarch64** object in an x86-64 tree,
+  so `branch_probe.py --trace`, `sweep7` and every `trace.c` build failed to link
+  ("Relocations in generic ELF (EM: 183)"). Rebuild it with `cc -O3 -c src/perfect6502/perfect6502.c`.
