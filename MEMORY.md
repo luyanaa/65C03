@@ -376,3 +376,27 @@ that ever looked at the data bus.
   shipped; `SETTLE_ITER` 6/8 likewise. In SEQ_MODE=4 the half cycle is a pure fixpoint of its inputs at
   the sample point, so commit order / slot / phase cannot move a value. The residual lag (pcl0 15 halves
   behind) is therefore structural: which nodes are state, not when they are captured.
+
+## The lag census, and why the 4 lagging nodes cannot be fixed by a commit form (SPEC 9.19)
+
+- New instrument `work/lag_census.py`: patches one `$display("F %0d %h", h, nd_dbg)` into
+  `gen/tb_cosim.v` at the golden-record comparison point, compiles it with `--model`, and classifies all
+  1725 nodes as match/behind/ahead/other over the 80 halves in **11 s**.  `--nodes 413,414` adds rows.
+  It reproduces the 9.19 numbers exactly (935 exact, 5 with behind >= 15), so it is the reference tool
+  for any future lag claim -- do not recount by hand.
+- The lag set is **4 nodes plus an echo**: `sync` 539 (22 behind), `pcl0` 1139 (15), `n246` 246 (15),
+  `n106` 106 (15); `z_937` is literally `cn_937 = ~v[1139]`, so its row is pcl0's row (15/4/5).  Stop
+  treating `n_937` as an independent node.
+- `ENUNION_SET=<latch ids>` (new, default empty, byte-identical when empty) = `ENUNION` for an explicit
+  list, commit form `(en | ep) ? (~dn & up) : v[q]`.  Measured 273 / 130 / 106 / 246 and all four:
+  **1829 / 10826 every time**, and `out/force_pair.csv` (32800 transitions) byte-identical for the
+  four-latch run.  So the enable is *not* the miss -- `en_start == en_now` at the sample point.  Any
+  future "the pulse closed before we sampled" story must beat this.
+- `sync`'s `en`/`dn`/`up` cone (`n417` | `z_445`, `z_445`, `n417`) is 80/80 exact and it still lags 22
+  halves: the drive cone is not the miss either.  What is left is one capture per node per half cycle,
+  which is a fidelity level (`L1_BUS` sub-phase shape), not a knob.
+- Traps: (1) **both** `gen/nl6502_seq.v` and `gen/nl6502_flat.v` declare `module nl6502_flat`, so every
+  tb silently measures whichever file you pass -- `grep -n '^module'` before trusting a number;
+  (2) `+dump=` in these tbs is the golden **input**; a bad path makes the tb print nothing and truncate
+  `out/force_pair.csv` / `out/force_val.csv` to 0 bytes (restore with `git checkout --`);
+  (3) `%h` prints `x` for undriven bits, which the census counts as `other`.

@@ -1413,3 +1413,73 @@ result above, that says the half cycle in SEQ_MODE=4 is a pure fixpoint of its i
 point: commit order, capture slot and phase grouping cannot change a value, so the residual `behind`
 class (pcl0 15 halves behind) is **structural** -- it is which nodes are state versus which are
 combinational, not when they are captured.
+
+**The whole lag census, not just the branch path.** The table above asks the question on 10 nodes.
+`work/lag_census.py` (new instrument, SPEC 9.19) asks it on all 1725: it reuses `gen/tb_cosim.v` with
+one inserted line -- `$display("F %0d %h", h, nd_dbg);` at the exact point where the golden record is
+compared -- so the full 1725-bit state is visible per half cycle, and then classifies every node as
+match / behind / ahead / other over the 80 halves.  It runs in 11 s:
+
+```
+python3 lag_census.py --model gen/nl6502_seq.v --dump /tmp/t_notaken.nodes            # the table
+python3 lag_census.py --model gen/nl6502_seq.v --dump /tmp/t_notaken.nodes --nodes 413,414,488,898
+```
+
+On the shipped model (1725 nodes, 80 halves): **935 nodes are exact 80/80**, 615 have at least one
+half cycle of lag, and only **5** have 15 or more:
+
+| node | name | owner | match | behind | ahead | other |
+|---|---|---|---|---|---|---|
+| 539 | `sync` | lat | 58 | **22** | 0 | 0 |
+| 1139 | `pcl0` | lat | 56 | **15** | 4 | 5 |
+| 937 | `z_937` | cloud | 56 | **15** | 4 | 5 |
+| 246 | `n246` | lat | 39 | **15** | 13 | 13 |
+| 106 | `n106` | lat | 65 | **15** | 0 | 0 |
+| 153 | `ABL0` | lat | 36 | 14 | 13 | 17 |
+| 268 | `ab0` | buf | 36 | 14 | 13 | 17 |
+| 1500 | `n1500` | cloud | 54 | 14 | 4 | 8 |
+
+So the lag class the branch path lives in is a 5-node set, not a diffuse background: after `ABL0` and
+`ab0` (14 halves, and they swing both ways) nothing in the chip is more than a few halves off.
+
+**`n_937` is not a sixth node -- it is `pcl0`'s inverter.** `gen/nl6502_seq.v:1070` is
+`cn_937 = ~((v[1139]));`, and the census row is pcl0's row exactly (15 behind, 4 ahead, 5 other).
+`cloud` means *computed here*; a node computed from a lagging state inherits its lag bit for bit, and a
+falling/rising edge inversion cannot hide it.  The real set is four nodes, all latches: `pcl0` (1139),
+`sync` (539), `n106` (426) and `n246` (1008) -- the PC bit, `sync`, and two control latches of the
+data-path clock chain (`en246 = cclk` alone, i.e. a plain cclk-sampled bit).
+
+**The miss is not the enable.** `ENUNION_SET` (new `gen_seq.py` knob, default empty, byte-identical
+when empty) commits one latch list in the enable-envelope form of 7.1, `v[k] = (en | ep) ? (~dn & up) :
+v[k]` with `ep` sampled at the start of the half cycle:
+
+```
+ENUNION_SET=273 / =130 / =106 / =246 / =273,130,106,246     -> 1829 / 10826 each time
+```
+
+not merely the same score: for the four-latch run the forced trace `out/force_pair.csv` (32800
+transitions) is **byte-identical** to the shipped one (`cmp` clean).  At the sample point `en_start`
+already equals `en_now`, i.e. the clock pulse does not open and close inside one half cycle, so no
+hold-branch form can recover these halves.  Note this does *not* rehabilitate the global switch:
+`ENUNION=1` over all latches is still the 7.32% of 7.1, worse than 5.73%.
+
+**And it is not the drive cone either, at least for `sync`.** Its factorization is
+`en539 = n417 | z_445`, `dn539 = z_445`, `up539 = n417`, and all three inputs are **80/80 exact** in
+the same census (`n417` is a buf node, `z_445` a cloud node).  A node with exact enable, exact
+pull-down, exact pull-up and the right capture slot is still 22 halves late.  `n106` is the same shape
+(`en = z_715 | z_1316`, both 79-80/80) and is the cleanest row in the table: 15 behind, 0 ahead,
+0 other -- a pure one-half delay, nothing else wrong.
+
+**`pcl0`'s own data input is late, but not one-for-one.** `en273 = dpc40_ADLPCL | dpc39_PCLPCL`, both
+80/80 exact; `pclp0_488` 79/0/0/1; the data input `adl0` (413) is 66/6/4/4.  pcl0 is 15 halves behind,
+adl0 only 6, so the bit does not simply echo its source -- but the region is right: the lag lives in the
+PC/ADL chain and bottoms out at `adl0`, not at the branch.
+
+**Verdict.** The `behind` class is not the enable (bit-identical), not the drive cone (`sync`), not the
+commit order, the settle count or the phase grouping (measured inert, above), and not the fanout (9.19).
+What is left is the model's floor: **one capture per state node per half cycle**, while the chip can
+write a node on a pulse narrower than a half cycle.  Recovering those 4 nodes / 30 halves costs a
+*sub-phase* per affected latch -- the shape `L1_BUS` already uses for the precharged buses (7.1), a
+fidelity level rather than a knob -- and no measured lever exists today.  Item 0 of 9.9.5 therefore
+closes as: the branch fanout was never the blocker; the blocker is a half-cycle sampling floor, and
+this census is its evidence.

@@ -31,6 +31,24 @@ CITER = int(os.environ.get('COMMIT_ITER', '2'))
 DOUBLE = int(os.environ.get('DOUBLE', '0'))
 ENUNION = int(os.environ.get('ENUNION', '0'))
 
+# ENUNION_SET (SPEC.md 9.19): ENUNION restricted to an explicit latch list.  The
+# global switch -- `en_now | en_start`, the enable envelope of the half cycle --
+# is measured and rejected (7.32% vs 5.73%, SPEC.md 7.1), so it cannot answer the
+# per-node question: for a latch that lags a whole half cycle, is the miss in the
+# *enable* (the pulse has already gone by the time we capture) or in the *drive
+# cone* (en is high and neither dn nor up moves)?  One latch at a time:
+#     ENUNION_SET=273          pcl0   (q 1139)
+#     ENUNION_SET=130,106,246  sync, n106, n246
+ENUNION_SET = {int(x) for x in
+               os.environ.get('ENUNION_SET', '').replace(' ', '').split(',') if x}
+
+
+def enunion(k):
+    """True when latch k takes the enable-envelope commit form."""
+    return bool(ENUNION) or k in ENUNION_SET
+
+
+
 # DYN_HOLD (M25): form of the 10 dynamic charge nodes that the cloud feeds back
 # into and that are now re-evaluated in the settle loop.
 #   0 : the buf block's own evaluate term, `up & ~dn`           (measured best)
@@ -208,6 +226,10 @@ ff_wire = {mm.group(1): mm.group(2).strip()
 
 has_enup = {int(n[2:]) for n in ff_wire if n.startswith('en')}
 print('latches with en/dn/up form: %d' % len(has_enup))
+
+for _k in sorted(ENUNION_SET):
+    if _k not in has_enup:
+        sys.exit('ENUNION_SET: latch %d has no en/dn/up factorization' % _k)
 
 # ---------------------------------------------------------------- rewriting
 def rewrite(expr, cloudview=False):
@@ -903,7 +925,7 @@ w.append('  reg [409:0] nq;')
 w += decl(['cn_%d' % n for n in sorted(cloud_node)])
 w += decl(w_items)
 w += decl(['d_%d' % k for k in d_items])
-if ENUNION:
+if ENUNION or ENUNION_SET:
     w += decl(['ep_%d' % k for k in d_items])
 w.append('  reg [7:0] dout_r, oe_r;')
 w.append('  reg [15:0] ab_r;')
@@ -982,7 +1004,7 @@ def emit_slot(sl, ind='      '):
         if L1_HOLD and k in l1_hold:
             w.append('%sv[%d] = en%d ? (~dn%d & up%d) : 1\'b1;   // L1_HOLD: no hold on a dynamic bus'
                      % (ind, q_map[k], k, k, k))
-        elif ENUNION and k in has_enup:
+        elif enunion(k) and k in has_enup:
             w.append('%sv[%d] = (en%d | ep_%d) ? (~dn%d & up%d) : v[%d];'
                      % (ind, q_map[k], k, k, k, k, q_map[k]))
         else:
@@ -1074,9 +1096,9 @@ elif SEQ_MODE == 4:
     togg = [n for n in sorted(dyn_expr) if dyn_rule.get(n) == 'togg']
     w.append('      // ---- %d clock-chain nodes, flipped one at a time' % len(togg))
     w.append('      settle;')
-    if ENUNION:
+    if ENUNION or ENUNION_SET:
         for k in sorted(q_map):
-            if k in has_enup:
+            if k in has_enup and enunion(k):
                 w.append('      ep_%d = en%d;   // enable at the start of the half cycle' % (k, k))
     emit_slot(0)
     for i, n in enumerate(togg):
