@@ -314,6 +314,10 @@ that ever looked at the data bus.
   remaining 73 halves, the 78 nodes with >=50 errors carry 46.5%, half the budget is in 87 nodes, and the
   top of the list is `ab8` (71, first at 7) with its two drivers right behind it. Leverage = stop the
   divergence in the 16 address latches; a level question only decides whether a divergence is avoidable.
+- Two claims in the open-issues list were re-measured against the shipped netlist and one changed:
+  "12 nodes wrong in all 80 samples" is **stale** (now no node at 80; max 71 = `ab8`; 1151 nodes at 0),
+  and the `q60 -> slot 3` snapshot fix is still worth exactly **1 error** (`try_slot.py slot q60=3`:
+  free 10826 -> 10825, forced 1829 unchanged) -- so `ab8`'s half-7 divergence is not the snapshot bug.
 - Open defect, found on the way and *not* patched: `gen/tb_cosim.v` prints `nodes_with_errors=0`
   because `nerr[]` is never initialised (X+1 stays X, `X != 0` is false). `gen_rdy_cosim_tb.py` does
   initialise it but writes `gen/tb_rdy_cosim.v`; `gen_cosim_tb.py` writes a *different* TB to the same

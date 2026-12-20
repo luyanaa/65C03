@@ -217,7 +217,13 @@ in as an unmeasurable "improvement".
 
 - Nodes 695 / 700 are charge nodes classified as combinational (`q_C34_619` is 100% wrong);
   the fix belongs in the extractor.
-- 12 nodes are wrong in all 80 samples; the list is `out/resid_node.csv` (`errors==80`).
+- ~~12 nodes are wrong in all 80 samples~~ -- **stale with the shipped netlist**: regenerating
+  `out/resid_node.csv` (9.18) gives **no** node at 80 and a maximum of **71** (`ab8`), with 1151 nodes
+  at zero, 120 at 2, 66 at 1.  The 12-at-80 list was a property of the pre-`L1_BUS` two-phase model.
+- The `q60 -> slot 3` snapshot fix (7.5) was re-measured on the *shipped* netlist with
+  `python3 try_slot.py slot q60=3`: **free 10826 -> 10825, forced 1829 unchanged, nodes 574**, i.e.
+  still exactly one error, even though `ab8` now sits at the top of the budget with 71.  So `ab8`'s
+  half-7 divergence is *not* the snapshot defect; the fix stays deliberately unapplied.
 
 ---
 
