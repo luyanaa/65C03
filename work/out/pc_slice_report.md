@@ -184,3 +184,66 @@ mechanism measured instead of assumed.
 * **The address-chain instrument is unchanged.** After the `deck_names()`
   refactor in `gen_deck.py`, `ratio_slice_prev.cir` regenerates byte-identically
   (md5 `6adce3cca76f150b1afe5f6ca00f9c7f`), so SPEC 9.15's numbers still stand.
+
+## 8. Joined to the RTL's own error budget: no-level nodes carry 6x the error
+
+`work/analyze_rung.py` joins this slice's per-sample analog levels to
+`work/out/resid_node.csv` (the shipped netlist's per-node free-running error
+count).  Two things had to be fixed to make the join honest: the committed
+residual tables were still the **pre-`L1_BUS`** run (15557 errors on 618 nodes),
+so they were regenerated on the shipped netlist (`python3 gen_resid_tb.py &&
+iverilog ... gen/tb_resid.v ... && vvp && python3 analyze_resid.py`) and now sum
+to **10826 on 574 nodes**, matching the headline; and the join reads the role
+column of `resid_class.csv`, which is column 4, not 3.
+
+| within slice 2's 56 nodes | nodes | errors | errors per node-sample |
+|---|---|---|---|
+| always a level (`mid == 0` of 80) | 28 | 31 | **1.38%** |
+| mixed (0 < mid < 40) | 2 | 0 | 0.00% |
+| mostly no level (`mid >= 40`) | 26 | 172 | **8.27%** |
+
+A node whose analog samples never leave the cleanliness band is wrong 6.0x less
+often than a node that spends most of its time at 0.9-2 V.  The 48 PC nodes and
+the 8 `adh` bits carry 203 of the 10826 free errors (1.9%), so this group is not
+where the budget lives -- but the *density* result is what generalises: the
+errors are not spread evenly over nodes, they concentrate on the ones without a
+level.
+
+The budget as a whole, by the role table (per node, from `resid_class.csv`):
+
+| role | errors | share |
+|---|---|---|
+| latch-phi2 | 4710 | 43.5% |
+| leaf | 2730 | 25.2% |
+| cloud | 2490 | 23.0% |
+| latch-phi1 | 508 | 4.7% |
+| buf | 370 | 3.4% |
+| latch | 12 | 0.1% |
+| dyn | 6 | 0.1% |
+
+The `pad` and `rail` roles carry **zero** errors in this run, checked node by
+node (pads 1005/82/945/650/1393/175/1591/1349 and rails 558/657 all count 0):
+the pad-export fix of SPEC 9.12, visible in the shipped netlist.  The committed
+tables could not show it because they predate the fix and the `L1_BUS` default
+(their role split is cloud 4109 / leaf 4414 / latch-phi2 5344 / latch-phi1 1073
+/ buf 379 / latch 43 / dyn 21, plus 174 errors on nodes their class file did not
+name).
+
+## 9. One defect found on the way, left open on purpose
+
+The shipped `gen/tb_cosim.v` prints `cosim: nodes_with_errors=0 of 1725` for a
+run that has 10826 errors.  Cause: `nerr[]` is never initialised in that file,
+and Verilog arithmetic does not launder X -- `nerr[i] = nerr[i] + 1` keeps X, and
+`if (nerr[i] != 0)` on X is X, i.e. false (`vvp` proof: `nerr[0]=x nerr[13]=x`).
+The generator that owns this instrument, `work/gen_rdy_cosim_tb.py`, *does*
+initialise it (line 162) and writes `gen/tb_rdy_cosim.v` by default, while
+`work/gen_cosim_tb.py` writes a different, unpinned TB to the *same* filename
+`gen/tb_cosim.v` -- so the committed file is a stale output of neither exact
+script, and the count in `out/l1_variants.csv` (608) cannot be reproduced today.
+
+It is left open rather than patched because regenerating either TB rewrites
+artefacts that several documents quote; the numbers in this report do not depend
+on it (the residual tables come from `gen/tb_resid.v`, which initialises `nerr`
+and is byte-reproducible: regenerating it gives an empty `git diff`, and the run
+reproduces 10826 / 574).  The fix is one line in whichever generator is declared
+to own `gen/tb_cosim.v`, plus naming the other script's output something else.

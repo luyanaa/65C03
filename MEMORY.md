@@ -302,6 +302,16 @@ that ever looked at the data bus.
   against one pull-down (W/L 1.75) settles at **~1.1 V** (measured median 0.90 V), and the golden
   phases do not overlap (5/35 halves with 0/1 pull-downs while cclk is high). A bit at 0.9 V has no
   boolean value. Same conclusion as 9.17 from the other end: it is a circuit change, not a model fix.
+- Joined to the RTL budget (`work/analyze_rung.py`): the committed `out/resid_*.csv` were the
+  pre-`L1_BUS` run (15557 / 618 nodes) -- regenerating them (`gen_resid_tb.py` is byte-reproducible)
+  gives **10826 on 574 nodes**, and within slice 2's 56 nodes the ones that *always* end in the clean
+  band carry **1.38%** errors per node-sample while the ones that live at 0.9-2 V carry **8.27%**
+  (**6.0x**). The group is only 1.9% of the budget; the budget is `latch-phi2` 43.5%, `leaf` 25.2%,
+  `cloud` 23.0%, `latch-phi1` 4.7%, `buf` 3.4%, and **pad/rail are now zero** (9.12's fix).
+- Open defect, found on the way and *not* patched: `gen/tb_cosim.v` prints `nodes_with_errors=0`
+  because `nerr[]` is never initialised (X+1 stays X, `X != 0` is false). `gen_rdy_cosim_tb.py` does
+  initialise it but writes `gen/tb_rdy_cosim.v`; `gen_cosim_tb.py` writes a *different* TB to the same
+  name `gen/tb_cosim.v`. Decide the owner before touching it -- regenerating rewrites quoted artefacts.
 - Two traps: (1) `probe_pcl.py` first walked the *cut's* 175 devices, so its hop table described the
   cut, not the netlist -- it now walks `b['D']` and the hop count happens to be the same, but the
   device/keeper listings were empty before and are not now; (2) `m1`/`t300`/`a20k` share their first

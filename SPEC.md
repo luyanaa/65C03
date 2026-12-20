@@ -1249,3 +1249,22 @@ and `m1`/`t300`/`a20k` share their first 81 records with `m2`, so "validated on 
 halves 81..200 of the same run" (255/4800 phi2, 109/4800 phi1 -- the same 5%/2%).  The address-chain
 instrument is untouched: `ratio_slice_prev.cir` still regenerates byte-identically after the
 `deck_names()` refactor (md5 `6adce3cca76f150b1afe5f6ca00f9c7f`).
+
+**Joined to the RTL's budget (`work/analyze_rung.py`).** The shipped netlist's per-node free-running
+error count was regenerated for the first time since `L1_BUS` shipped (`gen/tb_resid.py` is byte
+reproducible, so the tables now sum to **10826 on 574 nodes** instead of the pre-`L1_BUS` 15557 on
+618).  Against that, within slice 2's 56 nodes: the 28 nodes whose analog samples *always* end in the
+clean band carry 31 errors (**1.38%** of their node-samples), the 26 nodes that spend most of their
+time at 0.9-2 V carry 172 (**8.27%**) -- a **6.0x** error density on nodes that have no level.  The
+group itself is only 203 of 10826 (1.9%), so this is a statement about *where* errors concentrate, not
+about where the budget is: that is still `latch-phi2` 4710 (43.5%), `leaf` 2730 (25.2%), `cloud` 2490
+(23.0%), `latch-phi1` 508, `buf` 370, `latch` 12, `dyn` 6 -- with **`pad` and `rail` at zero** (the
+pad-export fix of 9.12 finally visible in the residual, node by node).
+
+**One defect left open.** `gen/tb_cosim.v` prints `nodes_with_errors=0` on a run with 10826 errors:
+`nerr[]` is never initialised there, `nerr[i]+1` keeps X, and `if (X != 0)` is false (`vvp` shows
+`nerr[0]=x`).  The instrument's owner (`gen_rdy_cosim_tb.py`) does initialise it, but writes
+`gen/tb_rdy_cosim.v` by default, while `gen_cosim_tb.py` writes a different TB to the *same* filename
+`gen/tb_cosim.v` -- so the committed file is a stale output of neither script and `l1_variants.csv`'s
+"608 nodes" cannot be reproduced.  Not patched here: regenerating either TB rewrites artefacts several
+documents quote.  The numbers above do not depend on it (they come from `gen/tb_resid.v`).
