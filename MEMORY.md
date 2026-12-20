@@ -346,3 +346,15 @@ that ever looked at the data bus.
 - Environment trap: `src/perfect6502/perfect6502.o` shipped as an **aarch64** object in an x86-64 tree,
   so `branch_probe.py --trace`, `sweep7` and every `trace.c` build failed to link
   ("Relocations in generic ELF (EM: 183)"). Rebuild it with `cc -O3 -c src/perfect6502/perfect6502.c`.
+
+## The PLA pipeline class, and where the branch is really lost (SPEC 9.19 continued)
+
+- `DYN_SAMPLE` models a single-pass residue as a *sampled* charge node (hold through the half cycle,
+  sample its source at the end = a half-cycle-delayed sample, the PLA's pipeline delay). Measured
+  forced/free: `40,537` 1875/10826, `832,526` 1876/10935, `pipe` (16) 2813/19106, `cclk` (74)
+  3486/21475, all worse than the residue (1829/10826). `DYN_PASS=pipe` (transparent) 1876 forced.
+  Conclusion: leave the class as residues; a delay is not what they do.
+- The branch is lost in **two half cycles**: on the BCC trace, halves 37 and 38 are the only ones where
+  `nnT2BR`(967)=1 and `z_1619`(1619)=0 -- the only ones where the mask opens -- and the model is wrong
+  on 967 exactly there (1544 at 32,33; 1619 at 29,30 and 63,64). Everything else matches the trace.
+  So it is the `behind` (one-settle) class at the window edges, not a missing node or a missing mask.

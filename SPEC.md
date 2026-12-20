@@ -1348,3 +1348,37 @@ Environment note found on the way: `src/perfect6502/perfect6502.o` was an **aarc
 x86-64 tree, so `branch_probe.py --trace`, `sweep7` and any `trace.c` build failed to link with
 "Relocations in generic ELF (EM: 183)".  `cc -O3 -c src/perfect6502/perfect6502.c -o
 src/perfect6502/perfect6502.o` fixes it; the object is not tracked.
+
+**The PLA pipeline class, modelled two ways (both worse than the residue).** `work/gen_seq.py` also
+gained `DYN_SAMPLE`, which makes a single-pass residue a *sampled* charge node: it holds through the
+half cycle (`N<n> = v[n]`) and samples at the end of it (`v[n] = v[cclk] ? v[src] : v[n]; settle;`),
+i.e. a half-cycle-delayed sample -- the PLA's own pipeline delay, which the trace input cannot express.
+Measured, m2, teacher-forced / free:
+
+| model of the class | teacher-forced | free |
+|---|---|---|
+| residue (shipped) | **1829** | **10826** |
+| `DYN_SAMPLE=40,537` (delayed) | 1875 | 10826 |
+| `DYN_SAMPLE=832,526` (delayed) | 1876 | 10935 |
+| `DYN_SAMPLE=pipe` (16 nodes, delayed) | 2813 | 19106 |
+| `DYN_SAMPLE=cclk` (74 nodes, delayed) | 3486 | 21475 |
+| `DYN_PASS=pipe` (16 nodes, transparent) | 1876 | -- |
+
+So the class is best left as a residue: a delay is not what these nodes do, and transparency is only
+useful for the two on the branch path (`DYN_PASS=832,526` = 1817, the best forced number, at +99 free).
+
+**Where the branch is actually lost: two half cycles.** On the probe's BCC trace the branch window is
+**halves 37 and 38**, the only two where `nnT2BR` (967) is 1 and `z_1619` (1619) is 0, i.e. the only two
+where the mask opens. Comparing the model against that trace node by node:
+
+| node | model != trace at halves |
+|---|---|
+| 967 nnT2BR | **37, 38** |
+| 1544 #BRtaken | 32, 33 |
+| 1619 z_1619 | 29, 30, 63, 64 |
+| 586 n586 | 29, 30, 37, 38, 63, 64 |
+
+Everything agrees except at the edges of the windows. The model is one settle behind there -- the same
+`behind` class `work/analyze_resid.py` names -- and since 967 is *itself* wrong exactly in the window
+that would carry a branch, no amount of modelling on `#BRtaken`'s side can help. The blocker is the
+**phase alignment of the T-state cone**, not the fanout.

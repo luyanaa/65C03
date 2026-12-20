@@ -544,6 +544,52 @@ if DYN_PASS:
         dp_nodes.append(n)
     print('DYN_PASS=%s: %d charge nodes modelled as state: %s'
           % (DYN_PASS, len(dp_nodes), dp_nodes))
+
+# DYN_SAMPLE (work/gen_seq.py knob): the PLA pipeline class.  A `pipe*` node is a
+# float: one pass gate gated by cclk and nothing else, so in silicon it takes the
+# value that was on its source when cclk was last high and holds it for the rest
+# of the phase.  Modelled as a *sampled* charge node -- hold through the half
+# cycle, then sample at its end:
+#
+#     every settle :  v[n] keeps its charge            (item 'N<n>' = v[n])
+#     end of half  :  v[n] = v[gate] ? v[src] : v[n]; settle;
+#
+# That is a half-cycle-delayed sample, which is the PLA's pipeline delay and is
+# what the residue input cannot express: the trace gives the *result*, this gives
+# the mechanism plus one half cycle of latency.
+#     DYN_SAMPLE=pipe        the 16 `pipe*` residues (the PLA pipeline)
+#     DYN_SAMPLE=cclk        all 74 residues that are one cclk pass gate
+#     DYN_SAMPLE=40,537      an explicit list
+DYN_SAMPLE = os.environ.get('DYN_SAMPLE', '')
+ds_nodes = []
+if DYN_SAMPLE:
+    import collections as _c8
+    import nl as _nl2
+    _q = _nl2.load_perfect6502()
+    _VSS2 = _q['vss']
+    _names = _nl2.load_v6502_names()
+    _t2 = _c8.defaultdict(list)
+    for _g, _a, _b in _q['transistors']:
+        _t2[_a].append((_g, _b))
+        _t2[_b].append((_g, _a))
+    _shape = {n for n in drv_res
+              if len(_t2[n]) == 1 and _t2[n][0][0] not in (_VSS2, n)}
+    if DYN_SAMPLE == 'pipe':
+        _sel = sorted(n for n in _shape
+                      if _names.get(n, [''])[0].startswith('pipe'))
+    elif DYN_SAMPLE == 'cclk':
+        _sel = sorted(n for n in _shape if _t2[n][0][0] == 943)
+    else:
+        _sel = [int(x) for x in DYN_SAMPLE.split(',') if x.strip()]
+    for n in _sel:
+        if n not in drv_res or len(_t2[n]) != 1:
+            print('DYN_SAMPLE: node %d is not a single-pass residue, skipped' % n)
+            continue
+        g, o = _t2[n][0]
+        item['N%d' % n] = 'v[%d]' % n          # charge: hold through the half cycle
+        ds_nodes.append((n, g, o))
+    print('DYN_SAMPLE=%s: %d sampled charge nodes (half-cycle delayed): %s'
+          % (DYN_SAMPLE, len(ds_nodes), [n for n, _g, _o in ds_nodes]))
 for name, rhs in cloud_w.items():
     item['W' + name] = rewrite(rhs, cloudview=True)
 for name, rhs in ff_wire.items():
@@ -1044,6 +1090,12 @@ elif SEQ_MODE == 4:
     w.append('      settle;')
     if (L1_BUS or L1_AB) and l1_eval:
         emit_l1_subphase()
+    if ds_nodes:
+        w.append('      // ---- DYN_SAMPLE sub-phase: %d sampled charge nodes sample '
+                 'their source and hold it' % len(ds_nodes))
+        for n, g, o in ds_nodes:
+            w.append('      v[%d] = v[%d] ? v[%d] : v[%d];' % (n, g, o, n))
+        w.append('      settle;')
 else:
     sys.exit('unknown SEQ_MODE %d' % SEQ_MODE)
 w.append('      // ---- outputs')
