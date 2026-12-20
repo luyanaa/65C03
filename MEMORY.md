@@ -422,3 +422,21 @@ that ever looked at the data bus.
 - **Default is still off.**  Every number in 9.10 / 9.18 / 9.19 is quoted against 1829/10826; turning the
   knob on by default means re-measuring the contract figures (9641/16640) in the same commit.  The
   one-line change is `SUBPHASE_SET = {130, 273, 30, 62}` unconditionally in `gen_seq.py`.
+
+## Per-path split of the two sub-phase instants: a no-op (SPEC 9.19)
+
+- `SUBPHASE_SPLIT=<latch>:<node>` restricts the *pre-flip* drive sample to the terms of one pass path
+  (the `|` terms of `dn/up` that read that node); the other path then acts only at the post-flip sample.
+  For pcl0 both assignments are generated correctly (`dna_273 = (v[898] & ~v[488])` for `273:898`,
+  `(v[414] & ~v[413])` for `273:414`) and both measure **1805 / 10759** -- exactly the un-split union.
+  With the other three latches: **1788 / 10740**, again unchanged.
+- Read this together with the inert enable envelope: the network's drive at the pre-flip instant already
+  equals the drive at the post-flip instant for these latches, so no assignment of instants can move a
+  value.  pcl0's 19 `other` halves are the *cost* of taking a second sample at all, not a phase error.
+  Do not re-open this from the "wrong instant" angle; the lever is finished.
+- The `SUBPHASE_SET=census` default flip is **not** done: it needs the third ruler (contract
+  9641/16640), which comes from `analyze_pad_cosim.py` over the three pad-cosim traces and therefore a
+  regeneration of `out/pad_*.nodes` with the new model.  Recipe when someone does it: flip the default,
+  rerun `gen_pad_cosim.py` + the pad cosim for each of the three traces, then `analyze_pad_cosim.py`,
+  and re-quote every 1829/10826/9641 in 9.10 / 9.18 / 9.19 in the same commit (26 + 17 occurrences
+  in SPEC/MEMORY -- grep them first).

@@ -1544,3 +1544,31 @@ number in 9.10, 9.18 and in this section is quoted against the 1829 / 10826 base
 default would invalidate all of them at once.  Turning it on is a two-line decision (`SUBPHASE_SET` ->
 `census` in `gen_seq.py`) plus a re-measurement of the contract figures -- the entry point for whoever
 picks this up.
+
+**Splitting the two instants per pass path does not change anything, either.** `pcl0`'s scatter looked
+like a phase-assignment problem -- `PCLPCL` increments from `pclp0`, `ADLPCL` loads from `adl0`, and one
+instant pair cannot serve both -- so `SUBPHASE_SPLIT` (new knob, `latch:node`) restricts the *pre-flip*
+sample to the terms of one path and leaves the other path to act only at the post-flip sample:
+
+```
+dn273 = (v[414] & ~v[413]) | (v[898] & ~v[488])     ADLPCL -> adl0
+up273 = (v[414] &  v[413]) | (v[898] &  v[488])     PCLPCL -> pclp0
+
+SUBPHASE_SPLIT=273:898 ->  dna_273 = (v[898] & ~v[488]); upa_273 = (v[898] & v[488]);
+SUBPHASE_SPLIT=273:414 ->  dna_273 = (v[414] & ~v[413]); upa_273 = (v[414] & v[413]);
+```
+
+| configuration | forced | free |
+|---|---|---|
+| `SUBPHASE_SPLIT=273:898` (PCLPCL pre-flip) | 1805 (5.50%) | 10759 |
+| `SUBPHASE_SPLIT=273:414` (ADLPCL pre-flip) | 1805 (5.50%) | 10759 |
+| `SUBPHASE_SET=273` (union, no split) | 1805 (5.50%) | 10759 |
+| `SUBPHASE_SET=census SUBPHASE_SPLIT=273:898` | 1788 (5.45%) | 10740 |
+| `SUBPHASE_SET=census` (union) | 1788 (5.45%) | 10740 |
+
+Three different assignments and one union, four identical scores.  So the two instants already agree on
+both paths: for latch 273 the drive is the same before and after the clock-chain flip, which is the same
+statement as the inert enable envelope above, seen from the other side.  `pcl0`'s 19 `other` halves are
+therefore not a phase-assignment artefact -- they are the cost of the second instant being taken at all:
+a sample the transistor netlist does not make, which sometimes overwrites a value the chip kept.  That is
+the honest ceiling of this lever and the reason the remaining gap is not chased further here.

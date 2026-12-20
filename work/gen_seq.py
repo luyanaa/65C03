@@ -262,6 +262,43 @@ for _k in sorted(SUBPHASE_SET):
     if _k not in has_enup:
         sys.exit('SUBPHASE_SET: latch %d has no en/dn/up factorization' % _k)
 
+# SUBPHASE_SPLIT (SPEC.md 9.19): the sub-phase with the two instants assigned
+# *per pass path* instead of per latch.  pcl0 (latch 273) is the case that needs
+# it: its drive is an OR of two pass gates with opposite timing,
+#
+#     dn273 = (v[414] & ~v[413]) | (v[898] & ~v[488])      ADLPCL uses adl0
+#     up273 = (v[414] &  v[413]) | (v[898] &  v[488])      PCLPCL uses pclp0
+#
+# and one instant pair cannot satisfy both.  `latch:node` restricts the *pre-flip*
+# sample to the terms of one path (the terms that read that node); the other path
+# then acts only at the post-flip sample.  Every latch named here is added to
+# SUBPHASE_SET.
+#     SUBPHASE_SPLIT=273:898    pclp0 pre-flip, ADLPCL post-flip
+#     SUBPHASE_SPLIT=273:414    the other way round
+SUBPHASE_SPLIT = {}
+for _sp in os.environ.get('SUBPHASE_SPLIT', '').replace(' ', '').split(','):
+    if _sp:
+        _k, _n = _sp.split(':')
+        SUBPHASE_SPLIT[int(_k)] = int(_n)
+SUBPHASE_SET |= set(SUBPHASE_SPLIT)
+
+
+def split_terms(txt, node, empty="1'b0"):
+    """the terms of a dn/up OR that read v[node], i.e. one pass path only"""
+    terms, depth, cur = [], 0, ''
+    for ch in txt:
+        if ch == '(':
+            depth += 1
+        elif ch == ')':
+            depth -= 1
+        if ch == '|' and depth == 0:
+            terms.append(cur.strip()); cur = ''
+        else:
+            cur += ch
+    terms.append(cur.strip())
+    hit = [x for x in terms if ('v[%d]' % node) in x]
+    return ' | '.join(hit) if hit else empty
+
 
 # ---------------------------------------------------------------- rewriting
 def rewrite(expr, cloudview=False):
@@ -1139,8 +1176,14 @@ elif SEQ_MODE == 4:
         for k in sorted(SUBPHASE_SET):
             if k not in q_map:
                 sys.exit('SUBPHASE_SET: latch %d is not in the commit schedule' % k)
-            w.append('      dna_%d = dn%d; upa_%d = up%d;   // drive before the clock '
-                     'chain flips (sub-phase sample A)' % (k, k, k, k))
+            if k in SUBPHASE_SPLIT:
+                _n = SUBPHASE_SPLIT[k]
+                w.append('      dna_%d = %s; upa_%d = %s;   // sub-phase sample A, '
+                         'node %d path only' % (k, split_terms(item['Wdn%d' % k], _n),
+                                                k, split_terms(item['Wup%d' % k], _n), _n))
+            else:
+                w.append('      dna_%d = dn%d; upa_%d = up%d;   // drive before the clock '
+                         'chain flips (sub-phase sample A)' % (k, k, k, k))
     emit_slot(0)
     for i, n in enumerate(togg):
         w.append('      // ---- clock chain: node %d flips' % n)
