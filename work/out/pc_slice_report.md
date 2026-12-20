@@ -185,49 +185,68 @@ mechanism measured instead of assumed.
   refactor in `gen_deck.py`, `ratio_slice_prev.cir` regenerates byte-identically
   (md5 `6adce3cca76f150b1afe5f6ca00f9c7f`), so SPEC 9.15's numbers still stand.
 
-## 8. Joined to the RTL's own error budget: no-level nodes carry 6x the error
+## 8. Joined to the RTL's own error budget: the levels do not predict the budget
 
-`work/analyze_rung.py` joins this slice's per-sample analog levels to
-`work/out/resid_node.csv` (the shipped netlist's per-node free-running error
-count).  Two things had to be fixed to make the join honest: the committed
-residual tables were still the **pre-`L1_BUS`** run (15557 errors on 618 nodes),
-so they were regenerated on the shipped netlist (`python3 gen_resid_tb.py &&
-iverilog ... gen/tb_resid.v ... && vvp && python3 analyze_resid.py`) and now sum
-to **10826 on 574 nodes**, matching the headline; and the join reads the role
-column of `resid_class.csv`, which is column 4, not 3.
+`work/analyze_rung.py` joins per-node analog levels to `work/out/resid_node.csv`
+(the netlist's per-node free-running error count).  The committed residual tables
+had to be regenerated first: they were still the **pre-`L1_BUS`** run (15557 on
+618 nodes), and they now sum to **10826 on 574 nodes**, matching the headline.
+The flow is reproducible (`python3 gen_resid_tb.py` rewrites `gen/tb_resid.v`
+with an empty `git diff`).
 
-| within slice 2's 56 nodes | nodes | errors | errors per node-sample |
+| group | nodes | errors | share of 10826 | errors per node-sample |
+|---|---|---|---|---|
+| slice 1, address latch chain | 80 | 4330 | **40.0%** | 67.5% |
+| slice 2, PCL/PCH + `adh` | 56 | 203 | 1.9% | 3.2% |
+
+Split by whether the node ever leaves the clean band:
+
+| | nodes | errors | per sample |
 |---|---|---|---|
-| always a level (`mid == 0` of 80) | 28 | 31 | **1.38%** |
-| mixed (0 < mid < 40) | 2 | 0 | 0.00% |
-| mostly no level (`mid >= 40`) | 26 | 172 | **8.27%** |
+| slice 1, always a level | 48 | 2593 | 67.5% |
+| slice 1, mostly no level | 30 | 1713 | 71.4% |
+| slice 2, always a level | 28 | 31 | 1.38% |
+| slice 2, mostly no level | 26 | 172 | 8.27% |
 
-A node whose analog samples never leave the cleanliness band is wrong 6.0x less
-often than a node that spends most of its time at 0.9-2 V.  The 48 PC nodes and
-the 8 `adh` bits carry 203 of the 10826 free errors (1.9%), so this group is not
-where the budget lives -- but the *density* result is what generalises: the
-errors are not spread evenly over nodes, they concentrate on the ones without a
-level.
+So the "no level" split explains the *PC group* well (6.0x) and the address chain
+**not at all** (67.5% vs 71.4%).  The reason is visible in the first-error column:
+a node that diverges stays diverged.  `ABH0` first goes wrong at half 7 and then
+mismatches 69 of the 73 halves that are left; the same holds for its partner
+`abh0`, its inverter `z_1315`, the `q_cclk_381` latch and so on.  The budget is
+therefore a *divergence-duration* quantity, not a per-sample difficulty one:
 
-The budget as a whole, by the role table (per node, from `resid_class.csv`):
+* the 78 nodes with 50 or more errors carry **5033 (46.5%)** of the budget;
+* **half the budget is reached after 87 nodes** out of the 574 that have any;
+* 244 nodes whose first error is at or before half 12 carry 6222 (57.5%).
 
-| role | errors | share |
-|---|---|---|
-| latch-phi2 | 4710 | 43.5% |
-| leaf | 2730 | 25.2% |
-| cloud | 2490 | 23.0% |
-| latch-phi1 | 508 | 4.7% |
-| buf | 370 | 3.4% |
-| latch | 12 | 0.1% |
-| dyn | 6 | 0.1% |
+The top of that list is the address chain, and it starts with the node SPEC 7.5
+already named:
 
-The `pad` and `rail` roles carry **zero** errors in this run, checked node by
-node (pads 1005/82/945/650/1393/175/1591/1349 and rails 558/657 all count 0):
-the pad-export fix of SPEC 9.12, visible in the shipped netlist.  The committed
-tables could not show it because they predate the fix and the `L1_BUS` default
-(their role split is cloud 4109 / leaf 4414 / latch-phi2 5344 / latch-phi1 1073
-/ buf 379 / latch 43 / dyn 21, plus 174 errors on nodes their class file did not
-name).
+```
+ab8           71  first  7       q_cclk_381    70  first  7
+n826          70  first  7       ABH0          69  first  7
+z_1315        69  first  7       abh0          69  first  7
+```
+
+`ab8`'s own equation is exact in all 81 golden records (`ab8 = ~n_381 & n_826`)
+and its two drivers are the next two entries, which is the snapshot-ordering
+defect of SPEC 7.5 showing up at the top of the error budget.
+
+What this means for the group work: *whether* a divergence is preventable is a
+level question (the PC/`adh` group: no, the bits have no level, so 6x density and
+a floor), but *how large* the budget is, is a duration question -- and 40% of it
+sits on the 80 nodes of the address chain, which are level-clean and
+ratio-deterministic.  Leverage therefore comes from stopping the divergence in
+those 16 latches, not from per-sample fidelity anywhere else.
+
+The whole budget by role (per node, `resid_class.csv`): `latch-phi2` 4710 (43.5%),
+`leaf` 2730 (25.2%), `cloud` 2490 (23.0%), `latch-phi1` 508, `buf` 370, `latch`
+12, `dyn` 6 -- with **`pad` and `rail` at exactly zero**, checked node by node
+(pads 1005/82/945/650/1393/175/1591/1349, rails 558/657), which is SPEC 9.12's
+pad-export fix visible in the residual at last.  The stale tables could not show
+it: their role split was cloud 4109 / leaf 4414 / latch-phi2 5344 / latch-phi1
+1073 / buf 379 / latch 43 / dyn 21, plus 174 errors on nodes their class file
+did not name.
 
 ## 9. One defect found on the way, left open on purpose
 

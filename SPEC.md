@@ -1261,6 +1261,18 @@ about where the budget is: that is still `latch-phi2` 4710 (43.5%), `leaf` 2730 
 (23.0%), `latch-phi1` 508, `buf` 370, `latch` 12, `dyn` 6 -- with **`pad` and `rail` at zero** (the
 pad-export fix of 9.12 finally visible in the residual, node by node).
 
+**And the level question does not predict the budget.** The same join run on slice 1 (the address chain,
+80 nodes) gives **4330 errors = 40.0% of the whole budget**, split 67.5% per sample on nodes that always
+end in the clean band and 71.4% on nodes that never do -- i.e. no discrimination at all.  The reason is
+in the first-error column: a node that diverges stays diverged (`ABH0` first fails at half 7, then
+mismatches 69 of the 73 remaining halves).  So the budget is a *divergence-duration* quantity: the 78
+nodes with >= 50 errors carry 5033 (46.5%), half the budget is reached after 87 of the 574 nodes, and
+244 nodes whose first error is at or before half 12 carry 6222 (57.5%).  The top of that list is the
+address chain and it begins with `ab8` (71 errors, first at 7) whose two drivers, `n826` (70) and
+`q_cclk_381` (70), are the next entries -- 7.5's snapshot-ordering defect, at the top of the budget.
+Consequence: *whether* a divergence can be prevented is a level question, *how big* the budget is is a
+duration question, and the leverage is in stopping the divergence in the 16 address latches.
+
 **One defect left open.** `gen/tb_cosim.v` prints `nodes_with_errors=0` on a run with 10826 errors:
 `nerr[]` is never initialised there, `nerr[i]+1` keeps X, and `if (X != 0)` is false (`vvp` shows
 `nerr[0]=x`).  The instrument's owner (`gen_rdy_cosim_tb.py`) does initialise it, but writes

@@ -33,6 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, 'spice'))
 import gen_deck as G
 import slice2 as SL2
+import slice as SL
 
 REPO = os.path.dirname(HERE)
 T_HALF = 500e-9
@@ -67,7 +68,7 @@ def read_roles(path):
     return role
 
 
-def read_dat(path, names_of):
+def read_dat(path, nrec):
     names, rows = None, []
     for ln in open(path):
         p = ln.split()
@@ -78,33 +79,18 @@ def read_dat(path, names_of):
             continue
         rows.append([float(x) for x in p])
     idx = {round(r[0] / 1e-9): i for i, r in enumerate(rows)}
-    smp = [rows[idx[round(h * T_HALF / 1e-9)]] for h in range(1, 81)]
+    smp = [rows[idx[round(h * T_HALF / 1e-9)]] for h in range(1, nrec + 1)]
     return names, smp
 
 
-def main():
-    b = SL2.build(hops=1, verbose=False)
+def slice_rows(dat, b, watch, nrec, errs, first):
+    """per-node analog rung statistics from one deck's wrdata dump."""
     nm = G.deck_names(b)
-    pc = sorted(b['seeds'])
-    adh = sorted(nd for nd, n in b['id2name'].items()
-                 if n.lower() in tuple('adh%d' % i for i in range(8)))
-    watch = pc + adh
-
-    errs, first = read_resid(os.path.join(REPO, 'work/out/resid_node.csv'))
-    role = read_roles(os.path.join(REPO, 'work/out/resid_class.csv'))
-    names, smp = read_dat(os.path.join(REPO, 'work/out/spice/ratio_probe_pcadh.dat'), nm)
-
-    total = sum(errs.values())
-    covered = sum(errs.get(nd, 0) for nd in watch)
-    print('shipped netlist, free running: %d errors on %d nodes'
-          % (total, sum(1 for v in errs.values() if v)))
-    print('slice 2 covers %d nodes; they carry %d of those errors (%.1f%%)'
-          % (len(watch), covered, 100.0 * covered / total))
-
+    names, smp = read_dat(dat, nrec)
     rows = []
     for nd in watch:
         col = names.index('v(%s)' % nm[nd])
-        vs = [smp[h][col] for h in range(80)]
+        vs = [smp[i][col] for i in range(nrec)]
         rung = collections.Counter()
         for v in vs:
             for lo, hi, tag in RUNG:
@@ -112,35 +98,68 @@ def main():
                     rung[tag] += 1
                     break
         clean = sum(1 for v in vs if v >= HI or v <= LO)
-        mid = 80 - clean
         rows.append(dict(nd=nd, name=b['id2name'][nd], err=errs.get(nd, 0),
-                         first=first.get(nd, -1), mid=mid,
+                         first=first.get(nd, -1), mid=nrec - clean,
                          mean=sum(vs) / len(vs),
                          rung=' '.join('%s:%d' % kv for kv in
                                        sorted(rung.items(), key=lambda t: -t[1]))))
-    rows.sort(key=lambda r: -r['err'])
-    print('\n  node        errors  first  mid/80  mean V  rungs')
+    rows.sort(key=lambda r: (-r['err'], r['name']))
+    return rows
+
+
+def print_rows(label, rows, nrec):
+    print('\n%s (%d nodes, %d halves)' % (label, len(rows), nrec))
+    print('  node        errors  first  mid/n  mean V  rungs')
     for r in rows:
-        print('  %-11s %5d  %5d  %5d  %6.2f  %s'
-              % (r['name'], r['err'], r['first'], r['mid'], r['mean'], r['rung']))
+        if r['err'] or r['mid'] > nrec // 8:
+            print('  %-11s %5d  %5d  %5d  %6.2f  %s'
+                  % (r['name'], r['err'], r['first'], r['mid'], r['mean'], r['rung']))
 
-    # does "no level" predict "errors" across these 56 nodes?
-    def rate(group):
-        e = sum(r['err'] for r in group)
-        s = sum(80 for r in group)
-        return e, len(group), (100.0 * e / s if s else 0.0)
-    never = [r for r in rows if r['mid'] == 0]
-    always = [r for r in rows if r['mid'] >= 40]
-    some = [r for r in rows if 0 < r['mid'] < 40]
-    print('\n  group                     nodes  errors  errors/node-sample')
-    for label, g in (('always a level (mid 0)', never),
-                     ('mixed (0 < mid < 40)', some),
-                     ('mostly no level (mid>=40)', always)):
-        e, n, pct = rate(g)
-        print('  %-25s %5d  %6d  %5.2f%%' % (label, n, e, pct))
 
-    # and the same question the other way round: where does the whole error
-    # budget sit, by the role table of analyze_resid.py
+def print_groups(label, rows, nrec):
+    groups = [('always a level (mid 0)', [r for r in rows if r['mid'] == 0]),
+              ('mixed', [r for r in rows if 0 < r['mid'] < nrec // 2]),
+              ('mostly no level', [r for r in rows if r['mid'] >= nrec // 2])]
+    print('\n  %s' % label)
+    print('    %-22s %5s %7s %10s' % ('group', 'nodes', 'errors', 'per sample'))
+    for name, g in groups:
+        e = sum(r['err'] for r in g)
+        n = len(g) * nrec
+        print('    %-22s %5d %7d %9.2f%%'
+              % (name, len(g), e, (100.0 * e / n if n else 0.0)))
+
+
+def main():
+    errs, first = read_resid(os.path.join(REPO, 'work/out/resid_node.csv'))
+    role = read_roles(os.path.join(REPO, 'work/out/resid_class.csv'))
+    total = sum(errs.values())
+    print('shipped netlist, free running: %d errors on %d nodes'
+          % (total, sum(1 for v in errs.values() if v)))
+
+    # slice 1: the address-latch chain (ratio-deterministic, SPEC 9.15)
+    b1 = SL.build(verbose=False)
+    w1 = sorted(set(b1['solve']) - set(SL.CLK_NODES))
+    r1 = slice_rows(os.path.join(REPO, 'work/out/spice/ratio_probe_all.dat'),
+                    b1, w1, 80, errs, first)
+
+    # slice 2: the PCL/PCH group and the adh bus (SPEC 9.18)
+    b2 = SL2.build(hops=1, verbose=False)
+    w2 = sorted(b2['seeds']) + sorted(nd for nd, n in b2['id2name'].items()
+                                      if n.lower() in tuple('adh%d' % i for i in range(8)))
+    r2 = slice_rows(os.path.join(REPO, 'work/out/spice/ratio_probe_pcadh.dat'),
+                    b2, w2, 80, errs, first)
+
+    for label, rows in (('slice 1 -- address latch chain', r1),
+                        ('slice 2 -- PCL/PCH + adh', r2)):
+        cov = sum(r['err'] for r in rows)
+        print('%s: %d nodes, %d errors (%.1f%% of the budget), mean V %.2f, '
+              'mid-band %d of %d samples'
+              % (label, len(rows), cov, 100.0 * cov / total,
+                 sum(r['mean'] for r in rows) / len(rows),
+                 sum(r['mid'] for r in rows), 80 * len(rows)))
+        print_groups('errors by whether the node has a level', rows, 80)
+        print_rows(label, rows, 80)
+
     by_role = collections.Counter()
     for nd, e in errs.items():
         if e:

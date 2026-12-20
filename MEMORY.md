@@ -308,6 +308,12 @@ that ever looked at the data bus.
   band carry **1.38%** errors per node-sample while the ones that live at 0.9-2 V carry **8.27%**
   (**6.0x**). The group is only 1.9% of the budget; the budget is `latch-phi2` 43.5%, `leaf` 25.2%,
   `cloud` 23.0%, `latch-phi1` 4.7%, `buf` 3.4%, and **pad/rail are now zero** (9.12's fix).
+- But the level split does **not** generalise: slice 1 (address chain, 80 nodes) carries **4330 = 40.0%**
+  of the budget with 67.5% per sample on level-clean nodes vs 71.4% on no-level nodes -- no
+  discrimination. The budget is a *divergence-duration* quantity: a diverged node mismatches ~69 of its
+  remaining 73 halves, the 78 nodes with >=50 errors carry 46.5%, half the budget is in 87 nodes, and the
+  top of the list is `ab8` (71, first at 7) with its two drivers right behind it. Leverage = stop the
+  divergence in the 16 address latches; a level question only decides whether a divergence is avoidable.
 - Open defect, found on the way and *not* patched: `gen/tb_cosim.v` prints `nodes_with_errors=0`
   because `nerr[]` is never initialised (X+1 stays X, `X != 0` is false). `gen_rdy_cosim_tb.py` does
   initialise it but writes `gen/tb_rdy_cosim.v`; `gen_cosim_tb.py` writes a *different* TB to the same
