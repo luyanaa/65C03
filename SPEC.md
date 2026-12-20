@@ -1337,8 +1337,10 @@ cn_1085 = ~((cn_372 & cn_646) | (v[248] & cn_862) | (cn_372 & cn_967 & cn_1544))
 ```
 
 the decision term is **masked**: it can only act while `nnT2BR` (967) is 1 *and* `z_1619` / `z_372` are
-0, and on both traces that window never opens.  `967` is itself a residue, i.e. the T-state window that
-would carry a branch is supplied by the trace.  So the branch cannot be decided at L2 for a second,
+0.  (Correction to an earlier reading of this section: `967` is **not** a residue -- `flat_residual.csv`
+gives it `cloud`, and the emitted model computes it as `cn_967 = ~cn_636`, `cn_636 = ~cn_1239`,
+`cn_1239 = ~(cn_996 | cn_971 | cn_26 | cn_1576 | cn_1384)`.  The whole T-state cone on this path is
+computed; it is simply wrong at the edges.  See below.)  So the branch cannot be decided at L2 for a second,
 independent reason -- not a missing wire but a missing *timing* cone -- and any future attempt has to
 model the PLA pipeline class (`pipeT2out` 40, `pipeT-SYNC` 537, `pipeUNK*`, `pipeIPCrelated` 832, ...)
 as sampled charge nodes with a proper per-half-cycle seed, not the whole residue set (`all` measures
@@ -1382,3 +1384,24 @@ Everything agrees except at the edges of the windows. The model is one settle be
 `behind` class `work/analyze_resid.py` names -- and since 967 is *itself* wrong exactly in the window
 that would carry a branch, no amount of modelling on `#BRtaken`'s side can help. The blocker is the
 **phase alignment of the T-state cone**, not the fanout.
+
+**The `behind` class on the branch path, quantified.** On the probe's BCC trace, per node, over 80 halves:
+
+| node | name | match | behind | ahead | other |
+|---|---|---|---|---|---|
+| 971 | `t2` | **80** | 0 | 0 | 0 |
+| 26 | `notir4` | **80** | 0 | 0 | 0 |
+| 943 | `cclk` | 80 | 0 | 0 | 0 |
+| 1670 | `pch0` | 80 | 0 | 0 | 0 |
+| 1239 | `op-T2-branch` | 78 | 1 | 1 | 0 |
+| 636 | (PLA row inverter) | 78 | 1 | 1 | 0 |
+| 967 | `nnT2BR` | 78 | 1 | 1 | 0 |
+| 1619 | `z_1619` | 76 | 2 | 0 | 2 |
+| 586 | `n586` | 74 | 2 | 0 | 4 |
+| 1139 | `pcl0` | **56** | **15** | 4 | 5 |
+
+So the T-state inputs are exact, the PLA row is off by exactly one half cycle at the two records where
+the branch window opens and closes, and everything downstream inherits it.  More settle iterations do
+not help -- `SETTLE_ITER=6` and `=8` both measure 1829 / 10826, i.e. the sweep is already at its
+fixpoint and the residual lag is a *schedule* property, not a convergence one.  `pcl0` is the node the
+lag actually lives in (15 halves behind), which is also the node the branch would have to move.

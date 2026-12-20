@@ -358,3 +358,14 @@ that ever looked at the data bus.
   `nnT2BR`(967)=1 and `z_1619`(1619)=0 -- the only ones where the mask opens -- and the model is wrong
   on 967 exactly there (1544 at 32,33; 1619 at 29,30 and 63,64). Everything else matches the trace.
   So it is the `behind` (one-settle) class at the window edges, not a missing node or a missing mask.
+
+## Correction and the lag census on the branch path (SPEC 9.19 continued)
+
+- `nnT2BR` (967) is **cloud, not resid** (`cn_967 = ~cn_636`, `cn_636 = ~cn_1239`,
+  `cn_1239 = ~(cn_996 | cn_971 | cn_26 | cn_1576 | cn_1384)`): the whole T-state cone on that path is
+  computed. My earlier "967 is a residue, the window is supplied by the trace" was wrong; fixed in SPEC.
+- Per-node lag on the BCC trace (80 halves): `t2`/`notir4`/`cclk`/`pch0` are 80/80 exact, the PLA row
+  (1239/636/967) is 78/80 with 1 behind + 1 ahead, `z_1619` 76/80, `n586` 74/80, and **`pcl0` 56/80
+  with 15 halves behind** -- the lag lives in the PC bit itself.
+- `SETTLE_ITER=6` and `=8` both give exactly 1829 / 10826: the sweep is already at its fixpoint, so the
+  residual lag is a *schedule* property, not a convergence one. Don't "just iterate more".
