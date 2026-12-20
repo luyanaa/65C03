@@ -61,23 +61,16 @@ def san(name):
     return s
 
 
-def emit(force_prev=True, nrec_want=80, build=None, ammeters=False, save_nodes=None,
-         rec_path=None, tag_prefix=None):
-    """Emit one deck.  rec_path picks the golden trace (default out/m2.nodes) and
-    tag_prefix the deck/dat names, so the same instrument can be pointed at a
-    validation trace without touching the m2 run (tag_prefix=None reproduces it)."""
-    b = build or SL.build(verbose=True)
-    id2name, solve, forced = b['id2name'], b['solve'], b['forced']
-    rec_path = rec_path or REC
-    recs = read_records(rec_path)
-    nrec = min(nrec_want, len(recs) - 1)
-    trace_rel = os.path.relpath(rec_path, S.REPO)
+def deck_names(b):
+    """node id -> ngspice node name for every solved/forced node of a build.
 
-    # ---- node names ------------------------------------------------------
-    # ngspice node names are case-insensitive, and perfect6502's name table has
-    # 16 case-only collisions (ABL0 the identity node vs abl0 the cross-coupled
-    # partner).  The extraction itself keeps them apart as nABL0 / abl0, so use
-    # the extraction's own token and fall back to name_id.
+    ngspice node names are case-insensitive, and perfect6502's name table has
+    16 case-only collisions (ABL0 the identity node vs abl0 the cross-coupled
+    partner).  The extraction itself keeps them apart as nABL0 / abl0, so use
+    the extraction's own token and fall back to name_id.  Kept as one function
+    so that the analysis side reads the same names the deck was written with.
+    """
+    id2name, solve, forced = b['id2name'], b['solve'], b['forced']
     tok_of = {}
     for tok, nd in b['tok2id'].items():
         tok_of.setdefault(nd, []).append(tok)
@@ -95,6 +88,21 @@ def emit(force_prev=True, nrec_want=80, build=None, ammeters=False, save_nodes=N
         low[nm.lower()] = nd
         names[nd] = nm
     names[S.VSS], names[S.VDD] = 'vss', 'vcc'
+    return names
+
+
+def emit(force_prev=True, nrec_want=80, build=None, ammeters=False, save_nodes=None,
+         rec_path=None, tag_prefix=None):
+    """Emit one deck.  rec_path picks the golden trace (default out/m2.nodes) and
+    tag_prefix the deck/dat names, so the same instrument can be pointed at a
+    validation trace without touching the m2 run (tag_prefix=None reproduces it)."""
+    b = build or SL.build(verbose=True)
+    id2name, solve, forced = b['id2name'], b['solve'], b['forced']
+    rec_path = rec_path or REC
+    recs = read_records(rec_path)
+    nrec = min(nrec_want, len(recs) - 1)
+    trace_rel = os.path.relpath(rec_path, S.REPO)
+    names = deck_names(b)
 
     def nm(nd):
         return names[nd]

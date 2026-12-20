@@ -245,17 +245,22 @@ class Net:
         return v, info_b
 
 
-def run(net, recs, nrec, tau=1.0, P=2):
-    """Replay a golden trace through the strength model, half by half."""
+def run(net, recs, nrec, tau=1.0, P=2, watch=None):
+    """Replay a golden trace through the strength model, half by half.
+
+    `watch` is the node list the rows report on; it defaults to the 16 address
+    latches, and any other slice (slice2, the PC group) passes its own seeds.
+    """
+    watch = list(LATCH if watch is None else watch)
     v = {nd: VDD * recs[0][nd] for nd in net.solve}
     v[S.VDD], v[S.VSS] = VDD, 0.0
     rows = []
     for h in range(1, nrec + 1):
         v, info = net.half(v, recs[h - 1], recs[h], tau=tau, P=P)
-        lv = [v[nd] for nd in LATCH]
-        bit = [1 if lv[k] > VDD / 2 else 0 for k in range(16)]
+        lv = [v[nd] for nd in watch]
+        bit = [1 if x > VDD / 2 else 0 for x in lv]
         rows.append(dict(h=h, phi2=recs[h][PHI2_NODE], lv=lv, bit=bit,
-                         bits=[recs[h][nd] for nd in LATCH],
+                         bits=[recs[h][nd] for nd in watch],
                          conv=info['converged'], iters=info['iters']))
     return rows
 
@@ -265,7 +270,7 @@ def score(rows, phi2_only=False):
     for r in rows:
         if phi2_only and not r['phi2']:
             continue
-        for k in range(16):
+        for k in range(len(r['bit'])):
             tot += 1
             err += (r['bit'][k] != r['bits'][k])
     return err, tot

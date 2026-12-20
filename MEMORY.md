@@ -277,3 +277,33 @@ that ever looked at the data bus.
   the absolute area is tool-dependent (0.62: CPU 3879 cells, chain 9216 / 12.03 mm2; 0.70: chain
   7543 / 10.11 mm2), so quote the **ratio** (2.4x) with the tool, never the absolute alone.
 - The block's clock is the half cycle, not clk0: the table already contains both settles.
+
+## The second slice (PCL/PCH): the ratio is 1.38:1, and two level models agree against the golden trace (SPEC 9.18)
+
+- Slice 1 cannot see the PC group: walking **all 3918** devices from the 16 latches, the closure is
+  16+32+16 = 64 nodes and hop 3 is empty. `pcl`/`pch` are 48 nodes, none reachable. A second cut
+  (`work/spice/slice2.py`, seeded on the names) is hop 1 = 90 solved / 289 devices / 103 forced.
+- Same instrument as 9.15 (teacher forcing + sample at the end of each half), new node set:
+  **ngspice 130/3840 wrong (3.4%)**, strength model 142/3840 (3.7%), but **the two models agree on
+  3697/3840 (96.3%)** and **129 of their disagreements with golden are the same samples**. Over PC +
+  `adh`: 4462/4480 agree (99.6%), 244 of 262 golden disagreements shared. So the open question in this
+  group is why `perfect6502` writes a different value on a node both level models agree about.
+- Answer: the levels are a 4-rung ladder {0, ~0.9, ~2, 4} V with **0 of 4480 samples within 0.2 V of
+  the 2.5 V threshold**. The ~2 V rung is a *ratio equilibrium* (18% of PC samples, 30% of `adh`); the
+  strength model has no rung for it and rounds it to the held charge (0 V x 2648 / 4 V x 404 / 5 V x
+  1428), which is exactly where the golden trace parts company. Golden's value there is a charge
+  statement, not a level.
+- The debt item "keeper/precharge ratio" is now a number: **min 1.38:1, median 1.92, 388 of 534
+  decisions under 2:1** in this group, against 7.27:1 minimum on the address chain. The tightest fight
+  is not the keeper but **two pass gates writing one node at once** (M5076 W/L 3.14 from 5 V vs M4232
+  W/L 2.29 to 0 V, both gates at 5 V = 1.37:1), and the self-gated depletion keeper (W/L 0.56-0.68,
+  overdrive `v-2`) is weaker than both.
+- `adh` is why the 196 group errors cannot be closed in RTL: precharge `M4464` (cclk -> vcc, W/L 3.29)
+  against one pull-down (W/L 1.75) settles at **~1.1 V** (measured median 0.90 V), and the golden
+  phases do not overlap (5/35 halves with 0/1 pull-downs while cclk is high). A bit at 0.9 V has no
+  boolean value. Same conclusion as 9.17 from the other end: it is a circuit change, not a model fix.
+- Two traps: (1) `probe_pcl.py` first walked the *cut's* 175 devices, so its hop table described the
+  cut, not the netlist -- it now walks `b['D']` and the hop count happens to be the same, but the
+  device/keeper listings were empty before and are not now; (2) `m1`/`t300`/`a20k` share their first
+  81 records with `m2` byte for byte, so they are *deeper*, not independent -- "validated on m1" means
+  halves 81..200 of the same run.

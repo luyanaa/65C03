@@ -196,7 +196,9 @@ headline figures in this file are therefore **10826 free / 1829 forced (5.58%)**
 the previous 15557 / 1878 / 3300 / 4.957 / 118 exactly, and that is the switch to use when comparing
 against anything measured before this commit.
 The remaining 196 group errors are a keeper-vs-precharge *ratio* pattern (all 8 `adh` in halves 7 and
-9) -- a level **below** the sub-phase, not a schedule defect.
+9) -- a level **below** the sub-phase, not a schedule defect.  Measured in 9.18: the `adh` node
+settles at a **0.90 V** equilibrium (precharge W/L 3.29 against one W/L 1.75 pull-down), so those bits
+have no boolean value at all; 30% of the `adh` samples sit on that rung.
 
 **One genuine generator defect sits on top of it.** `ab8 == ~n_381 & n_826` in all 81 golden records --
 the equation is exact, the *snapshot* is not: `ab8` is committed in slot 0 together with its two
@@ -1158,3 +1160,92 @@ Traps for anyone regenerating this: the tables are trace-independent (only the v
 `gen_tri.py` run serves every trace); the system yosys 0.52 **segfaults** reading the TR10 liberty --
 use the 0.70+ one (`/opt/oss-cad-suite/bin/yosys`, `YOSYS_TR10`); and the block's clock is the *half
 cycle*, not `clk0`, because the table already contains both settles of the half.
+
+### 9.18 The second slice: PCL/PCH, and the keeper ratio measured (48 nodes, 1.38:1)
+
+`probe_pcl.py` and `slice2.py` (`work/spice/`), `pc_run.py` (ngspice),
+`pc_strength.py` (the strength model plus a margin instrument), report in
+`work/out/pc_slice_report.md`.  Everything below regenerates with
+
+```
+python3 work/spice/slice2.py
+python3 work/spice/pc_run.py --halves=80 --tag=pcadh --save=both
+python3 work/strength/pc_strength.py --halves=80 --tag=pcadh --save=both
+```
+
+**A second cut was required, and the first cut proves it.** Slice 1 grows one channel hop out of the
+16 address latches; walking *all* 3918 extracted devices (not the 175 inside the cut), the reachable
+set is 16 + 32 + 16 = 64 nodes and hop 3 is empty.  None of the 48 `pcl*`/`pch*` nodes is reachable,
+so "make slice 1 bigger" cannot see them.  Slice 2 seeds on the netlist's own `pcl`/`pch` names (48
+nodes, 3 per bit) and grows the same way: hop 1 gives **90 solved nodes / 289 devices / 103 forced
+sources** -- the same size as the address slice.  Hop 2 is *worse*, not better (57/960 phi2 vs 34/960
+at hop 1), because the added nodes load the precharge nodes further.
+
+| measurement (m2, 80 halves) | PC group (48 nodes, 3840 samples) | `adh` bus (8 nodes, 640) |
+|---|---|---|
+| ngspice wrong vs golden | 130 (3.4%) | 119 (18.6%) |
+| strength model wrong vs golden | 142 (3.7%) | 115 (18.0%) |
+| the two models agree with each other | 3697/3840 (96.3%) | 521/640 (81.4%) |
+| wrong on the **same** sample in both | 129 | 115 |
+| wrong only in ngspice / only in the model | 1 / 13 | 4 / 0 |
+
+So 4462 of 4480 samples agree between an analog level-1 simulation and a Bryant strength ladder
+(99.6%), and **244 of the 262** golden disagreements are the *same* samples in both.  On this group
+the open question is not which level model is right; it is why `perfect6502` writes a different value
+on a node both level models agree about.
+
+**The answer is a level rung, and it is why the group is not digital.** No sample out of 4480 sits
+within 0.2 V of the 2.5 V scoring threshold, so the bits are not coin flips; they land on four rungs:
+
+| rung | PC | `adh` |
+|---|---|---|
+| 0.0 - 0.5 V | 38.9% | 30.8% |
+| 0.5 - 1.5 V | 0.8% | 10.2% |
+| 1.5 - 2.3 V | **18.0%** | **29.7%** |
+| 3.5 - 4.5 V | 10.5% | 28.1% |
+| 4.5 - 5.0 V | 31.9% | 1.2% |
+
+The address chain's ladder was {0, 3, 4, 5} and every decision was won by >= 6:1.  Here the ~2 V rung
+is a *ratio equilibrium* (18% of PC samples, 30% of `adh`): the strength model has no rung for it and
+rounds it to its held charge (0 V x 2648, 4 V x 404, 5 V x 1428), which is exactly the population on
+which the two level models and the golden trace part company.  The golden value there is a statement
+about charge, not about a level, and a two-valued node cannot distinguish the two.
+
+**The keeper/precharge ratio, as a number.** For every settle the margin instrument ranks the
+strongest pull-up against the strongest pull-down on a watched node:
+
+| | address chain (9.15) | PCL/PCH (here) |
+|---|---|---|
+| decisions scored | 479 | 534 |
+| minimum ratio | 7.27:1 | **1.38:1** |
+| median / p90 | -- / -- | **1.92** / 26.7 |
+| decisions under 2:1 | 0 | **388 (73%)** |
+
+The tightest fight is *not* the keeper: it is two pass gates writing one node at once --
+`M5076 efet W/L 3.14` delivering from 5 V against `M4232 efet W/L 2.29` pulling to 0 V, both gates at
+5 V, **1.37:1**, and the identical value recurs for every bit (the rungs 1.4/1.6/1.9/2.0 each appear
+97 times in a 40-half run).  The self-gated depletion keeper (W/L 0.56-0.68, overdrive `v(node) - 2`)
+is weaker than both and gives up as the node falls, which is why the cross-coupled 10.17 pull-downs
+decide the pair.  Wrong bits are enriched in tight halves (5.1% of wrong samples are in a half whose
+tightest margin is under 2:1, versus 1.0% of right ones) but 95% of them are decided above 2:1, so the
+divergence is a regime difference, not a knife edge.
+
+**`adh` has no boolean value, and that closes 7.5's question.** `adh0` is a 1179 fF bus precharged
+through `M4464 efet cclk -> vcc, W/L 3.29` and pulled down by `M4474`/`M4481` (W/L 1.75) from the PC
+pair.  With one pull-down asserted the equilibrium is `3.29*(4-v)^2 = 1.75*16`, i.e. **v ~ 1.1 V**;
+the measured median of the sub-rail rung is 0.90 V.  The golden trace does not overlap the phases
+(over its 40 cclk-high halves, exactly 0 or 1 pull-down gates are high -- 5 and 35 halves), so this is
+a genuine precharge-vs-data fight and not a schedule artifact.  SPEC 7.5's "keeper-vs-precharge ratio
+pattern ... a level below the sub-phase" is therefore confirmed *and* sharpened: the 196 group errors
+are on bits that live at 0.9-2 V, so no two-valued function of the same inputs can be made to agree
+with the golden trace on them.  Same verdict as 9.17, from the other end: not a modelling debt.  If
+those bits ever have to be closed in hardware, they are closed by changing the circuit (a static,
+ratio-latched precharge with a real keeper), not by modelling charge in RTL.
+
+Caveats, kept on purpose: 103 boundary nodes are ideal 0/5 V sources, which on a 1.4:1 group is
+stronger than any on-chip device -- so the shared 244 disagreements are reported as a fact about the
+two models, not as a verdict on the silicon; the cut's frontier is not closed (32 nodes at hop 1);
+and `m1`/`t300`/`a20k` share their first 81 records with `m2`, so "validated on m1" means "holds for
+halves 81..200 of the same run" (255/4800 phi2, 109/4800 phi1 -- the same 5%/2%).  The address-chain
+instrument is untouched: `ratio_slice_prev.cir` still regenerates byte-identically after the
+`deck_names()` refactor (md5 `6adce3cca76f150b1afe5f6ca00f9c7f`).

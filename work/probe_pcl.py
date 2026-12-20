@@ -6,6 +6,10 @@ The two items MEMORY.md still lists as "L1-adjacent and not modelled":
     gate **two hops** from the address chain, so a per-bit cell cannot see them;
   * the keeper/precharge **ratio** -- the 196 remaining L2 group errors (SPEC 7.5).
 
+The walk is over *all* 3918 extracted devices (SL.build's 'D'), not over the
+175 devices slice 1 cut out: a hop count measured inside the cut would just
+describe the cut.  Slice 1's own device list is used only for the last line.
+
 This prints, from the netlist and never from a name list:
   * the pcl/pch nodes and the devices that charge them,
   * how many hops they are from the 16 latches,
@@ -26,9 +30,10 @@ import spicenet as S
 def main():
     b = SL.build(verbose=False)
     id2name, C = b['id2name'], b['C']
-    devs = b['dev']
+    devs = b['dev']          # devices inside slice 1 (the cut)
+    net = b['D']             # every extracted device (the graph to walk)
     inc = collections.defaultdict(list)
-    for x in devs:
+    for x in net:
         for t in (x['d'], x['s']):
             inc[t].append(x)
     latch = set(SL.L_ID) | set(SL.H_ID)
