@@ -1405,3 +1405,11 @@ the branch window opens and closes, and everything downstream inherits it.  More
 not help -- `SETTLE_ITER=6` and `=8` both measure 1829 / 10826, i.e. the sweep is already at its
 fixpoint and the residual lag is a *schedule* property, not a convergence one.  `pcl0` is the node the
 lag actually lives in (15 halves behind), which is also the node the branch would have to move.
+
+**The phase lever is inert.** `PHI2_CONC` / `PHI2_MINFAIL` select the phi2 latch group out of
+`gen/latch_phase.csv`.  Moving 191 latches into phi2 instead of the default 53 (`PHI2_MINFAIL=1`)
+measures **exactly 1829 / 10826** -- the same as the shipped 53.  Together with the `SETTLE_ITER`
+result above, that says the half cycle in SEQ_MODE=4 is a pure fixpoint of its inputs at the sample
+point: commit order, capture slot and phase grouping cannot change a value, so the residual `behind`
+class (pcl0 15 halves behind) is **structural** -- it is which nodes are state versus which are
+combinational, not when they are captured.

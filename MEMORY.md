@@ -369,3 +369,10 @@ that ever looked at the data bus.
   with 15 halves behind** -- the lag lives in the PC bit itself.
 - `SETTLE_ITER=6` and `=8` both give exactly 1829 / 10826: the sweep is already at its fixpoint, so the
   residual lag is a *schedule* property, not a convergence one. Don't "just iterate more".
+
+## The phase/slot levers are inert -- the `behind` class is structural (SPEC 9.19)
+
+- `PHI2_MINFAIL=1` (191 latches in phi2 instead of 53) measures **exactly** 1829 / 10826, same as
+  shipped; `SETTLE_ITER` 6/8 likewise. In SEQ_MODE=4 the half cycle is a pure fixpoint of its inputs at
+  the sample point, so commit order / slot / phase cannot move a value. The residual lag (pcl0 15 halves
+  behind) is therefore structural: which nodes are state, not when they are captured.
