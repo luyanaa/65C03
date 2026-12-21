@@ -1572,3 +1572,25 @@ statement as the inert enable envelope above, seen from the other side.  `pcl0`'
 therefore not a phase-assignment artefact -- they are the cost of the second instant being taken at all:
 a sample the transistor netlist does not make, which sometimes overwrites a value the chip kept.  That is
 the honest ceiling of this lever and the reason the remaining gap is not chased further here.
+
+**The third ruler, pinned.** `work/contract_ruler.sh` now names the trace triple that 9.10 quotes, and it
+is *not* m1/t300: it is the reference trace plus the two long ones, 600 halves each --
+
+| trace | window | phi2 samples (26 signals x halves) |
+|---|---|---|
+| `out/m2.nodes` | whole (40 phi2 halves) | 1040 |
+| `out/pad_klaus.nodes` | first 600 records | 7800 |
+| `out/pad_sweep256.nodes` | first 600 records | 7800 |
+| | | **16640** |
+
+Taking the *phi2* field and multiplying by the 26 contract signals reproduces the published figure to
+three samples: **9638 / 16640** against the 9641 of 9.10 (same three traces, `+max=600` on the long two,
+`+align=0`).  The 3-sample residue is a window/align detail, not a different corpus.  Runtime 2 min 50 s.
+
+**And the sub-phase does not move this ruler at all** -- `SUBPHASE_SET=census` measures 9638 / 16640 with
+identical per-trace rows (564 / 4579 / 4495).  `sync` is one of the 26 contract signals and the sub-phase
+does help it on the 80-half trace (22 behind -> 11), but these three windows run different programs
+(AllSuiteA, Klaus, the 256-opcode sweep) and that improvement does not reach the pads there.  So the
+lever is worth 41 forced / 86 free halves and **0 contract samples**: shipping it by default would move
+the 9.10 headline number not at all and invalidate 26 SPEC + 17 MEMORY figures for nothing.  It stays a
+knob; the default-flip question of the previous paragraph is answered **no**.
